@@ -2,7 +2,7 @@
 
 ## Project goal and current state
 
-Build a Thai-first, responsive programming-lab frontend for university courses. Students should be able to sign in, choose a course, open a problem, write and submit code, see safe test results, request gradual hints, and check progress.
+Build a Thai-first, responsive programming-lab frontend for university Data Structures and Algorithms courses. Students should browse courses/problems by topic and difficulty, edit code, run visible examples, submit to the full test suite, request hints on demand one level at a time, and review progress. First-version recommendations can use simple topic/difficulty rules and should briefly explain each suggestion.
 
 **Current state:** this repository contains documentation only. No frontend app, routes, package scripts, API contract, or checks have been verified. Treat every app feature as planned until its implementation is present and inspected.
 
@@ -11,7 +11,8 @@ Build a Thai-first, responsive programming-lab frontend for university courses. 
 - Planned frontend: Next.js, TypeScript, and Monaco Editor.
 - Planned backend: FastAPI with PostgreSQL; backend integrates Judge0 and Gemini/fine-tuned models.
 - Target: about three months; desktop and mobile; Thai interface.
-- User expects the complete described student flow to be production quality. Backend endpoint details and several integration choices are open.
+- First-version focus: course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand hint levels, and basic progress. Adaptive recommendations can start as explainable topic/difficulty rules and become more sophisticated later.
+- Google sign-in, topic/difficulty/completion metadata, compile-error and test-result fields, AI models, and data sources must follow decisions and contracts agreed by the team; backend endpoint details remain open.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
@@ -21,7 +22,10 @@ Build a Thai-first, responsive programming-lab frontend for university courses. 
 - Never put secrets, credentials, API keys, database connection strings, or hidden test data in browser code, public environment variables, committed examples, logs, or UI.
 - Authentication, authorization, judging, hidden-test isolation, and AI-provider access belong to the backend. Do not invent endpoint paths, payloads, or session behavior; obtain them from the real contract.
 - Show public examples as provided, but show hidden-test outcomes only as safe aggregate/status information. Never reveal hidden inputs or expected outputs.
-- Tutor help should reveal one useful hint at a time. Do not provide a full solution by default; send tutor requests through FastAPI.
+- Keep visible-example runs distinct from full-suite submissions in labels, API calls, and results. Both must go through FastAPI; Judge0 remains backend-only.
+- A failed submission may offer a help action, but never display a hint automatically. Tutor help is requested by the student, reveals one useful hint level at a time, and does not provide a full solution by default. Send tutor requests through FastAPI with only contract-approved context.
+- Progress may include attempts, solved problems, hint requests, and topic progress. Recommendations can suggest reviewing a skill, practicing a similar problem, or trying a harder problem; include a short reason and do not present unagreed rules as implemented.
+- Fine-tuning data may combine project-created and external data, but data sourcing, usage rights, and model selection are open decisions owned by backend/AI work. Do not put training data or model credentials in frontend code.
 - Keep controls keyboard accessible, use clear labels/status text, visible focus, and responsive layouts for desktop and mobile. Do not rely on color alone.
 
 ## Conventions and checks

@@ -29,12 +29,12 @@
 ## Student journeys
 
 1. **Google sign-in:** Student starts sign-in from the frontend. FastAPI owns the OAuth exchange, provider secrets, callback, and agreed session mechanism. Frontend handles pending, success, cancellation, and error states, then loads the student's available data.
-2. **Choose a course:** Fetch the student's courses from the API, show loading/empty/error states, and open a selected course's lab/problem list.
-3. **Open a problem:** Load the statement, constraints, examples, supported language choices, and any starter code the backend marks public. If loading fails, allow retry and preserve navigation context.
+2. **Choose a course and problem:** Fetch courses and problems from the API. Present topic, difficulty, and completion status to help students browse. Show loading/empty/error states and open a selected problem.
+3. **Open a problem:** Load the description, constraints, public examples, supported language choices, and starter code. If loading fails, allow retry and preserve navigation context.
 4. **Write code:** Monaco is the editing surface in the lab workspace. Show language and editor labels, keyboard-accessible controls, and a clear draft state. Save drafts locally per user/course/problem/language after the persistence policy is agreed; never treat a browser draft as a submission.
-5. **Submit and see results:** Send problem identifier, chosen language, and code to the documented FastAPI endpoint. Show submitting/queued/running/completed states only as supported by the contract. Display public sample details and safe aggregate hidden-test results (for example, passed count and a generic failure label). Never display hidden test input or expected output. Distinguish compile/runtime/time-limit errors only when the API provides safe fields.
-6. **Request gradual hints:** Send a context-limited request through FastAPI. Start with a conceptual nudge, then offer a more specific next hint when requested. Show each hint separately; do not reveal full code/solution by default. Backend policy and response shape need agreement.
-7. **Check progress:** Fetch server-owned completion/progress information and show loading, empty, error, and refreshed states. Do not infer official progress solely from local drafts.
+5. **Run and submit:** A **Run** action checks code against the problem's visible examples; **Submit** asks the backend to run the full test suite, including hidden tests. Both go to FastAPI, which orchestrates Judge0. Keep their status/results distinct. Show compile errors and safe pass/fail outcomes. Never display hidden inputs or expected outputs.
+6. **Request gradual hints:** After a failure, the interface may offer a “get help” action, but does not reveal a hint automatically. When requested, send problem context, student code, and only permitted test feedback through FastAPI. Reveal one hint level at a time, from a broad nudge to more specific guidance; do not reveal a full solution by default.
+7. **Check progress and recommendations:** Fetch server-owned attempts, solved-problem counts, hint-request counts, and topic progress. Show loading, empty, error, and refreshed states. Offer a simple first-version recommendation to review a skill, try a similar problem, or attempt a harder one, with a short explanation based on topic/difficulty rules. Do not infer official progress solely from local drafts.
 
 ## Proposed page and component structure
 
@@ -42,12 +42,12 @@ These names describe an intended organization, not existing files or routes. Con
 
 - **Sign-in page:** Google sign-in button, pending/error feedback.
 - **Course page:** course cards/list, loading skeleton, empty state, retry action.
-- **Course labs page:** problem list with completion states returned by the backend.
-- **Lab workspace:** problem statement and examples; language selector; Monaco editor; draft indicator; submit/run controls; results panel; tutor hint panel.
-- **Progress page:** course-level summary and links back to work.
+- **Course problems page:** problem list with topic, difficulty, and completion status returned by the backend.
+- **Lab workspace:** problem description, constraints, examples, and starter code; language selector; Monaco editor; draft indicator; separate run-visible-examples and submit-full-suite controls; results panel; on-demand hint panel.
+- **Progress page:** attempts, solved problems, hint requests, topic progress, and explainable review/similar/harder recommendations.
 - **Shared components:** site navigation, accessible page headings, error/empty/loading states, confirmation/status messages, and language control.
 
-Suggested conceptual component boundaries: `CourseList`, `ProblemList`, `ProblemStatement`, `CodeEditor`, `SubmissionControls`, `SubmissionResults`, `HintPanel`, and `ProgressSummary`. They should be created only when useful in the actual app structure.
+Suggested conceptual component boundaries: `CourseList`, `ProblemList`, `ProblemStatement`, `CodeEditor`, `RunSubmitControls`, `RunResults`, `SubmissionResults`, `HintPanel`, `ProgressSummary`, and `RecommendationCard`. They should be created only when useful in the actual app structure.
 
 ## API communication and states
 
@@ -59,14 +59,16 @@ For every data action, design explicit states: initial loading, success, empty (
 
 ## Editor drafts and lab experience
 
-Monaco is planned for code editing, not code execution. The backend/Judge0 workflow runs submitted code. Start with a deliberate submit action and a clear language selection. Keep a local draft keyed by user, problem, and language only after resolving logout/shared-device behavior and draft expiry. Restore drafts with a visible notice and allow clearing them. Do not overwrite a recovered draft silently with starter code. Debounce local writes to avoid excessive storage work, and handle storage unavailable/quota errors without losing the editor session. Server-side draft sync is a later option unless the team explicitly includes it in the API.
+Monaco is planned for code editing, not code execution. The backend/Judge0 workflow handles both **Run** (visible examples) and **Submit** (full suite). Keep the actions and their results clearly distinct. Keep a local draft keyed by user, problem, and language only after resolving logout/shared-device behavior and draft expiry. Restore drafts with a visible notice and allow clearing them. Do not overwrite a recovered draft silently with starter code. Debounce local writes to avoid excessive storage work, and handle storage unavailable/quota errors without losing the editor session. Server-side draft sync is a later option unless the team explicitly includes it in the API.
 
-## Safe results and progressive tutoring
+## Safe results, progressive tutoring, and recommendations
 
-- The API must return a display-safe result model. Frontend rendering should use an allowlist of public fields, not display arbitrary raw judge output.
+- Run results concern visible examples. Full submission results concern the complete test suite. The API must distinguish these actions and return a display-safe result model. Frontend rendering should use an allowlist of public fields, not display arbitrary raw judge output.
 - Public examples can show their inputs/outputs if they are part of the problem statement. Hidden cases may show aggregate counts and generic status only. No hidden inputs, expected outputs, or secret test names should be included in browser responses, logs, telemetry, or UI.
-- Hint requests and responses go through FastAPI. Present one hint at a time with a clear “next hint” action. Keep full solutions hidden by default and avoid putting secrets or answer keys into frontend code.
-- The backend owns model choice, prompt policy, rate limits, and safe hint content. Fine-tuning is a backend/model project and is not a frontend dependency.
+- Compile errors and passed/failed test summaries may be displayed when returned by the agreed safe API schema. Do not expose raw internal judge data.
+- A failed result may enable an optional help action; never open or display a hint without a student request. Hint requests and responses go through FastAPI. Present one hint at a time with a clear next-level action. Keep full solutions hidden by default and avoid putting secrets or answer keys into frontend code.
+- The tutor may analyze the problem, student code, and available safe test feedback. The backend owns model choice (Gemini plus one or more fine-tuned models), prompt policy, rate limits, and safe hint content. Fine-tuning data is expected to combine project-created data and externally gathered data; source selection, usage rights, and governance remain open. Fine-tuning is a backend/model project, not a frontend dependency.
+- First-version recommendations can use simple topic and difficulty rules. Each recommendation needs a brief explanation, such as a topic gap or recent problem outcome. More adaptive/personalized ranking is later work; do not invent recommendation endpoints or input fields before agreement.
 
 ## Accessibility, responsiveness, and basic security
 
@@ -96,19 +98,20 @@ Assumption: approximately 12 weeks remain, with two student contributors. Re-pla
 - **Depends on:** Phase 1 routes/data shape decisions.
 - **Risks:** polishing mock data while API changes; keep mock fixtures separate and disposable.
 
-### Phase 3 — Editor and submission journey (Weeks 5–7)
+### Phase 3 — Editor, visible runs, and full submissions (Weeks 5–7)
 
-- Add Monaco, supported language selection, local draft recovery, submit action, submission status display, and safe results UI.
-- Connect to the agreed FastAPI contract; handle pending states and network/server failures.
-- **Milestone:** one supported course problem can be submitted end-to-end and display public/aggregate outcomes.
+- Add Monaco, supported language selection, local draft recovery, separate run-visible-examples and submit-full-suite actions, status display, compile-error feedback, and safe results UI.
+- Connect to the agreed FastAPI contract; handle pending states and network/server failures for both actions.
+- **Milestone:** one supported course problem can run its public examples and submit the full suite end-to-end while keeping hidden data private.
 - **Depends on:** backend submission and safe-result endpoints being usable.
 - **Risks:** judge latency or changing response shapes. Use a stable contract and realistic pending/error handling.
 
-### Phase 4 — Tutor, authentication, and progress (Weeks 8–9)
+### Phase 4 — Tutor, authentication, progress, and starter recommendations (Weeks 8–9)
 
-- Complete Google sign-in return/session handling, progressive hints, and server-backed progress view.
-- Test session expiry, cancellation, empty progress, hint errors, and repeated requests.
-- **Milestone:** core student journey works for an authenticated account from sign-in through review.
+- Complete Google sign-in return/session handling, on-demand progressive hints (including optional help after a failure), and server-backed progress metrics.
+- Add simple topic/difficulty recommendations with a short explanation.
+- Test session expiry, cancellation, empty progress, hint errors, recommendation empty states, and repeated requests.
+- **Milestone:** core student journey works for an authenticated account from sign-in through review and next-step recommendation.
 - **Depends on:** backend auth, tutor, and progress endpoints/policies.
 - **Risks:** OAuth callback/deployment configuration and model latency. Validate on the intended origins early.
 
@@ -123,11 +126,11 @@ Assumption: approximately 12 weeks remain, with two student contributors. Re-pla
 
 ## MVP versus later work
 
-**MVP for the three-month target:** Thai-first responsive UI; Google sign-in through FastAPI; course and lab browsing; problem statement; Monaco with agreed language(s); local draft recovery; submission lifecycle; visible samples and hidden-test aggregate results only; progressive hints via backend; progress page; accessible loading/empty/error states; documented setup; and a stable end-to-end demo.
+**MVP for the three-month target:** Thai-first responsive UI; Google sign-in through FastAPI; course/problem browsing with topic, difficulty, and completion status; problem description, constraints, examples, and starter code; Monaco with agreed language(s); local draft recovery; separate visible-example run and full-suite submit flows; compile errors and safe pass/fail results with hidden data kept private; optional help prompt after a failure and on-demand progressive hints via backend; progress for attempts, solved problems, hint requests, and topic completion; simple topic/difficulty recommendations with explanations; accessible loading/empty/error states; documented setup; and a stable end-to-end demo.
 
 This is an ambitious scope for two beginners. If integration time shrinks, protect one complete, reliable course-to-submission journey first, then add sign-in/progress/hints based on what the project evaluation requires. That fallback is a planning decision for the team, not an assumption that a feature is excluded.
 
-**Stretch goals (only after MVP is stable):** multiple language support beyond the required first language; server-synced drafts and cross-device resume; richer visual analytics; streaming tutor responses; hint personalization; instructor/authoring tools; offline behavior; advanced editor customization; and broader automated end-to-end coverage. Fine-tuning, model hosting, and judge infrastructure are backend work and must not be treated as frontend tasks.
+**Stretch goals (only after MVP is stable):** multiple language support beyond the required first language; server-synced drafts and cross-device resume; richer visual analytics; more sophisticated adaptive recommendations; streaming tutor responses; hint personalization; instructor/authoring tools; offline behavior; advanced editor customization; and broader automated end-to-end coverage. Fine-tuning data curation, model hosting, and judge infrastructure are backend/AI work and must not be treated as frontend tasks.
 
 ## Open decisions
 
@@ -135,6 +138,9 @@ This is an ambitious scope for two beginners. If integration time shrinks, prote
 - API endpoints, schemas, versioning, error format, CORS policy, and submission completion mechanism.
 - Google OAuth callback and browser session design (secure cookie or another documented approach).
 - Required first programming language(s), course/problem content, and public example data.
+- Exact compile-error and result fields safe for the client; whether visible-example runs and full submissions use separate endpoints or an action field.
+- Which Gemini and fine-tuned model(s) are selected; externally gathered fine-tuning data sources and usage rights; backend hint safety and evaluation policy.
+- Initial topic/difficulty recommendation rules and the explanation shown to students.
 - Whether both Thai and English content are required, and who reviews Thai technical terminology. Current direction is Thai interface; English content need remains unsettled.
 - Draft lifetime, logout cleanup, shared-device behavior, and whether drafts stay local or sync.
 - Exact definition of production readiness, hosting/deployment target, supported browsers, and privacy/retention policy for submitted code.

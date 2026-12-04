@@ -4,7 +4,7 @@
 
 **Implemented:** This repository currently contains project documentation only. It has no frontend source code, dependency manifest, runnable pages, setup scripts, or checks. The previous title-only README has been replaced with this guide.
 
-**Planned:** A Thai-first, responsive website for university programming labs. Students will sign in, choose a course, work on a problem in a code editor, submit code for judging, see safe test summaries, request gradual hints, and review progress. The frontend will call the FastAPI backend; it will not connect directly to PostgreSQL, Judge0, Gemini, or a fine-tuned model.
+**Planned:** A Thai-first, responsive website for university Data Structures and Algorithms labs. Students will sign in, browse courses and problems by topic and difficulty, edit code, run it against visible examples, submit it to the full test suite, request tutor hints one level at a time, and review learning progress. The site may offer simple topic/difficulty recommendations with a short explanation. The frontend will call the FastAPI backend; it will not connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
 
 ## Prerequisites (planned)
 
@@ -37,15 +37,15 @@ There are no implemented pages to use yet. The intended student journey is:
 
 1. Open the site and choose **Sign in with Google**. The browser starts the backend-defined sign-in flow; the backend handles OAuth and returns the agreed session result.
 2. Browse available courses and open a course's lab list.
-3. Open a problem, read its statement and constraints, choose a supported language, and write code in Monaco Editor.
-4. Submit code to the backend. The page shows that submission is queued/running/completed where supported, prevents confusing duplicate actions, and gives a retry path for network errors.
-5. Review public sample results and aggregate hidden-test outcomes. Hidden inputs and expected outputs must never be sent to or rendered by the frontend.
-6. Ask the tutor for a hint. Hints should advance one step at a time and avoid revealing a complete solution by default.
-7. Visit progress to review completed work and course progress returned by the backend.
+3. Browse problems by topic and difficulty, and use completion status to choose what to practice.
+4. Open a problem, read its description, constraints, examples, and starter code, choose a supported language, and write code in Monaco Editor.
+5. Use **Run** to check against visible examples. Use **Submit** to send code for the full test suite. Both actions go through FastAPI; the backend invokes Judge0. Show compile errors and safe pass/fail summaries. Hidden inputs and expected outputs must never be sent to or rendered by the frontend.
+6. After a failed submission, the page may offer a help action, but it must not show a hint automatically. The student requests hints on demand and reveals them one level at a time.
+7. Visit progress to review attempts, solved problems, hint requests, and topic progress. Recommendations may suggest reviewing a skill, practicing a similar problem, or trying a harder one, with a short reason.
 
 ## Frontend and backend responsibilities
 
-The frontend renders pages, validates simple form input, keeps an editor draft, and makes requests to FastAPI. The backend authenticates users, authorizes access, stores courses/problems/submissions/progress, sends code to Judge0, protects hidden tests, and brokers tutor requests to Gemini or a fine-tuned model. PostgreSQL, Judge0, and AI providers are server-side services only.
+The frontend renders pages, validates simple form input, keeps an editor draft, and makes requests to FastAPI. The backend authenticates users, authorizes access, stores courses/problems/submissions/progress, sends run and submit requests to Judge0, protects hidden tests, and brokers tutor requests to Gemini or one or more fine-tuned models. The tutor can use the problem, student code, and available safe test feedback to form progressive hints. Model choices and fine-tuning data (project-created plus externally gathered data) are backend decisions still to be confirmed. PostgreSQL, Judge0, and AI providers are server-side services only.
 
 ## Checks and common problems
 
@@ -60,5 +60,5 @@ The frontend renders pages, validates simple form input, keeps an editor draft, 
 ## Implemented, planned, and open
 
 - **Implemented:** Only this documentation set (this README, `PLAN.md`, and `AGENTS.md`) exists after this documentation task. No application feature is implemented.
-- **Planned:** Next.js + TypeScript UI, Monaco editor, Google sign-in via backend, course/problem pages, code submission/results, gradual tutor hints, and progress view.
-- **Open decisions:** Backend endpoint/request/response contract; OAuth callback and browser session design; supported programming languages; submission status delivery (polling, streaming, or another documented method); persistence and recovery rules for drafts; exact package manager/check scripts; deployment origins and production environment configuration; final Thai wording and whether English content is also needed.
+- **Planned:** Next.js + TypeScript UI, Monaco editor, Google sign-in via backend, topic/difficulty course and problem library, visible-example run and full-suite submit, safe results, on-demand progressive hints, progress metrics, and explainable starter recommendations.
+- **Open decisions:** Backend endpoint/request/response contract; OAuth callback and browser session design; supported programming languages; submission status delivery; persistence and recovery rules for drafts; exact package manager/check scripts; deployment origins; model selection; fine-tuning data sources and usage rights; recommendation rules; final Thai wording and whether English content is also needed.
