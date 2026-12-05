@@ -10,7 +10,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - Backend: FastAPI with PostgreSQL; FastAPI owns authentication and calls Judge0 and AI models.
 - The browser must communicate only with FastAPI. It must never connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
 - Confirmed target: Thai interface; desktop and mobile; about three months; two student contributors.
-- Confirmed local backend address: `http://localhost:8000`. The OpenAPI schema request timed out during inspection, so its API contract is still unknown.
+- Confirmed local backend address: `http://localhost:8000`. No service was listening during the latest check, so its API contract is still unknown.
 - MVP goal: course/problem pages, editor, separate visible-example run and full-suite submit, safe results, on-demand hint levels, basic progress, and explainable starter recommendations.
 
 ## Progress snapshot
@@ -21,9 +21,11 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Set Thai document language and Lab Tutor page metadata; remove the starter's remote Google font dependency.
 - [x] Confirm `npm ls --depth=0` succeeds.
 - [x] Run `npm run typecheck` successfully.
-- [ ] **Blocked:** Get a clean Windows install and dev-server startup. `npm ci` did not complete successfully; `npm run dev` reports an invalid Windows SWC binary.
-- [ ] **Blocked:** Restore lint. `npm run lint` cannot find `es-abstract/2025/ToString` in the installed dependency tree.
-- [ ] Obtain the FastAPI API schema and a sample safe response. Request to `http://localhost:8000/openapi.json` timed out during inspection.
+- [x] Add `.npmrc` for the peer-dependency resolution required by this scaffold and complete a clean `npm ci`.
+- [x] Start the dev server; confirm `GET /` returns HTTP 200.
+- [x] Run `npm run lint` successfully.
+- [x] Run `npm run build` successfully.
+- [ ] **Waiting on backend:** Obtain the FastAPI API schema and a sample safe response. No service was listening at `http://localhost:8000` during the latest check.
 - [ ] Agree the remaining product and integration decisions listed below.
 
 ## Phase 1 — Confirm scope and unblock integration (Weeks 1–2)
@@ -31,16 +33,17 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Capture the initial student journey, security boundaries, proposed pages, and MVP scope in the project docs.
 - [x] Record the agreed Thai interface, desktop/mobile support, three-month target, and local backend port.
 - [x] Set up the starter app, lockfile, project metadata, and TypeScript check script.
-- [ ] Repair dependency installation and the Windows SWC problem; confirm the app can start locally.
-- [ ] Repair ESLint and confirm `npm run lint` succeeds.
+- [x] Repair dependency installation and the Windows SWC problem; confirm the app can start locally.
+- [x] Repair ESLint and confirm `npm run lint` succeeds.
 - [ ] Agree the first course/problem and supported programming language(s).
 - [ ] Agree the API contract for sign-in/session, course/problem browsing, visible-example runs, full submissions, hints, progress, and recommendations.
 - [ ] Agree safe result/error fields; confirm hidden tests never expose inputs or expected outputs.
 - [ ] Agree Google OAuth callback and browser session handling with the backend owner.
 - [ ] Agree draft retention/recovery rules, supported browsers, and production origins.
 - [ ] Record example non-secret request/response payloads from the agreed API schema.
-- **Milestone:** frontend starts locally; checks run; the backend contract and sample safe responses are documented.
-- **Depends on:** backend owner supplies API/auth details; team chooses the initial language and problem; dependency install is repaired.
+- **Local setup milestone:** complete; clean install, lint, typecheck, build, and local HTTP startup pass.
+- **Integration milestone:** still open; it depends on the backend owner supplying API/auth details and the team choosing the initial language and problem.
+- **Depends on:** backend owner supplies API/auth details; team chooses the initial language and problem.
 
 ## Phase 2 — Core pages and navigation (Weeks 3–4)
 
@@ -121,7 +124,7 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 
 ## Decisions and inputs still needed
 
-- [ ] **Backend owner:** provide an OpenAPI schema or endpoint/request/response examples. The local address is known, but the schema was not reachable during inspection.
+- [ ] **Backend owner:** provide an OpenAPI schema or endpoint/request/response examples. The local address is known, but no service was listening during the latest check.
 - [ ] **Backend owner:** confirm the Google OAuth callback/session mechanism, CORS origins, and submission completion method (polling, streaming, or another documented approach).
 - [ ] **Team:** choose the first course/problem and supported programming language(s).
 - [ ] **Team:** confirm which compile errors and hidden-test aggregate fields are safe to return to students.

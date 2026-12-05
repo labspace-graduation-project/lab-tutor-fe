@@ -4,7 +4,7 @@
 
 Build a Thai-first, responsive programming-lab frontend for university Data Structures and Algorithms courses. Students should browse courses/problems by topic and difficulty, edit code, run visible examples, submit to the full test suite, request hints on demand one level at a time, and review progress. First-version recommendations can use simple topic/difficulty rules and should briefly explain each suggestion.
 
-**Current state:** a Next.js App Router + TypeScript + Tailwind starter scaffold exists, with a default home page and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. `package-lock.json` is committed on `develop`. No student workflows or API contract have been verified. `npm ls --depth=0` succeeds, but the dev server cannot load its Windows SWC binary and lint cannot load a dependency module. Treat student features as planned until their implementation is present and inspected.
+**Current state:** a Next.js App Router + TypeScript + Tailwind starter scaffold exists, with a default home page and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. `package-lock.json` is committed on `develop`. Clean install, lint, typecheck, production build, and a local `/` HTTP 200 have been confirmed. No student workflows or backend API contract have been verified. The local backend address is `http://localhost:8000`, but no service was listening during the latest check. Treat student features as planned until their implementation is present and inspected.
 
 ## Agreed direction
 

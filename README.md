@@ -2,7 +2,7 @@
 
 ## Project status
 
-**Implemented:** A starter Next.js App Router project with TypeScript, Tailwind CSS, Thai document language, project metadata, and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. A `package-lock.json` now exists in the working tree. The current home page is still the default Next.js starter screen; no student-facing product pages, backend integration, or app features are implemented.
+**Implemented:** A starter Next.js App Router project with TypeScript, Tailwind CSS, Thai document language, project metadata, an npm lockfile, and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. The current home page is still the default Next.js starter screen; no student-facing product pages or backend integration are implemented.
 
 **Planned:** A Thai-first, responsive website for university Data Structures and Algorithms labs. Students will sign in, browse courses and problems by topic and difficulty, edit code, run it against visible examples, submit it to the full test suite, request tutor hints one level at a time, and review learning progress. The site may offer simple topic/difficulty recommendations with a short explanation. The frontend will call the FastAPI backend; it will not connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Next.js (normally `http://localhost:3000`). Stop the development server with `Ctrl+C`. Keep `package-lock.json` under version control so both teammates install the same dependency versions. `npm ls --depth=0` confirms the installed dependencies match the manifest, but startup currently fails because the Windows SWC binary is invalid.
+Open the local address printed by Next.js (normally `http://localhost:3000`). Stop the development server with `Ctrl+C`. Keep `package-lock.json` under version control so both teammates install the same dependency versions. The repository's `.npmrc` enables legacy peer-dependency resolution because some lint plugins declare peer compatibility only through ESLint 9 while this scaffold uses ESLint 10. The clean install succeeds with this setting.
 
 For production preparation, the configured scripts are:
 
@@ -62,7 +62,7 @@ The frontend renders pages, validates simple form input, keeps an editor draft, 
 
 ## Checks and common problems
 
-The project defines `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run start`. `npm run typecheck` passes. `npm run lint` currently fails because the installed dependency tree is missing `es-abstract/2025/ToString`. `npm run dev` reaches “Ready” but then fails because the installed Windows SWC binary is invalid. The build has not been run. There are no test scripts.
+The project defines `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run start`. Phase 1 checks passed: clean dependency installation, `npm ls --depth=0`, lint, TypeScript type checking, and production build. The dev server started and returned HTTP 200 for `/`. There are no test scripts.
 
 - **PowerShell says `npm.ps1` cannot run:** Use `npm.cmd` in place of `npm` (for example, `npm.cmd install`).
 - **Install or dev command fails:** Check registry access, confirm Node.js and npm are installed, and run `npm ci` from the repository root. If installation fails, inspect npm's reported peer-dependency or package error before retrying.
@@ -75,4 +75,4 @@ The project defines `npm run lint`, `npm run typecheck`, `npm run build`, and `n
 
 - **Implemented:** Next.js/TypeScript/Tailwind starter scaffold, root starter page, Thai document language and project metadata, and the listed npm scripts. These do not implement student workflows.
 - **Planned:** Monaco editor, Google sign-in via backend, topic/difficulty course and problem library, visible-example run and full-suite submit, safe results, on-demand progressive hints, progress metrics, and explainable starter recommendations.
-- **Open decisions:** Backend endpoint/request/response contract (the local address is `http://localhost:8000`, but its OpenAPI schema timed out during inspection); OAuth callback and browser session design; supported programming languages; submission status delivery; persistence and recovery rules for drafts; deployment origins and production environment configuration; model selection; fine-tuning data sources and usage rights; recommendation rules; final Thai wording and whether English content is also needed.
+- **Open decisions:** Backend endpoint/request/response contract (the local address is `http://localhost:8000`, but no service was listening during the latest check); OAuth callback and browser session design; supported programming languages; submission status delivery; persistence and recovery rules for drafts; deployment origins and production environment configuration; model selection; fine-tuning data sources and usage rights; recommendation rules; final Thai wording and whether English content is also needed.
