@@ -11,6 +11,9 @@ Build a Thai-first, responsive programming-lab frontend for university Data Stru
 - Planned frontend: Next.js, TypeScript, and Monaco Editor.
 - Planned backend: FastAPI with PostgreSQL; backend integrates Judge0 and Gemini/fine-tuned models.
 - Target: about three months; desktop and mobile; Thai interface.
+- Agreed first course: Data Structures and Algorithms.
+- Agreed first lab problem: find the maximum value in an array.
+- Agreed first language support: C17 and C++17.
 - First-version focus: course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand hint levels, and basic progress. Adaptive recommendations can start as explainable topic/difficulty rules and become more sophisticated later.
 - Google sign-in, topic/difficulty/completion metadata, compile-error and test-result fields, AI models, and data sources must follow decisions and contracts agreed by the team; backend endpoint details remain open.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
@@ -43,7 +46,7 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 
 - FastAPI endpoint list, request/response schemas, error format, CORS rules, and submission status mechanism.
 - OAuth callback/session mechanism and production origins.
-- Required languages, whether English UI/content is also required, and exact course/problem scope.
+- Whether English UI/content is also required and the remaining exact course/problem scope beyond the agreed first lab.
 - Draft retention, logout cleanup, and local versus server synchronization.
 - Hosting, browser support, code privacy/retention policy, and production release criteria.
 - Minimum supported Node version, app routes, any UI library beyond Tailwind, and formatter/test tooling. Local FastAPI base URL is confirmed as `http://localhost:8000`.

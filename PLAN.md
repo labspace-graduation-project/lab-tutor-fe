@@ -9,6 +9,9 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - Frontend: Next.js, TypeScript, Monaco Editor.
 - Backend: FastAPI with PostgreSQL; FastAPI owns authentication and calls Judge0 and AI models.
 - The browser must communicate only with FastAPI. It must never connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
+- Agreed first course: Data Structures and Algorithms.
+- Agreed first lab problem: find the maximum value in an array.
+- Agreed first language support: C17 and C++17.
 - Confirmed target: Thai interface; desktop and mobile; about three months; two student contributors.
 - Confirmed local backend address: `http://localhost:8000`. No service was listening during the latest check, so its API contract is still unknown.
 - MVP goal: course/problem pages, editor, separate visible-example run and full-suite submit, safe results, on-demand hint levels, basic progress, and explainable starter recommendations.
@@ -38,15 +41,17 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Set up the starter app, lockfile, project metadata, and TypeScript check script.
 - [x] Repair dependency installation and the Windows SWC problem; confirm the app can start locally.
 - [x] Repair ESLint and confirm `npm run lint` succeeds.
-- [ ] Agree the first course/problem and supported programming language(s).
+- [x] Agree the first course: Data Structures and Algorithms.
+- [x] Agree the first lab problem: find the maximum value in an array.
+- [x] Agree first language support: C17 and C++17.
 - [ ] Agree the API contract for sign-in/session, course/problem browsing, visible-example runs, full submissions, hints, progress, and recommendations.
 - [ ] Agree safe result/error fields; confirm hidden tests never expose inputs or expected outputs.
 - [ ] Agree Google OAuth callback and browser session handling with the backend owner.
 - [ ] Agree draft retention/recovery rules, supported browsers, and production origins.
 - [ ] Record example non-secret request/response payloads from the agreed API schema.
 - **Local setup milestone:** complete; clean install, lint, typecheck, build, and local HTTP startup pass.
-- **Integration milestone:** still open; it depends on the backend owner supplying API/auth details and the team choosing the initial language and problem.
-- **Depends on:** backend owner supplies API/auth details; team chooses the initial language and problem.
+- **Integration milestone:** still open; it depends on the backend owner supplying API/auth details and the team agreeing safe result fields.
+- **Depends on:** backend owner supplies API/auth details and the team agrees safe result fields.
 
 ## Phase 2 — Core pages and navigation (Weeks 3–4)
 
@@ -129,7 +134,7 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 
 - [ ] **Backend owner:** provide an OpenAPI schema or endpoint/request/response examples. The local address is known, but no service was listening during the latest check.
 - [ ] **Backend owner:** confirm the Google OAuth callback/session mechanism, CORS origins, and submission completion method (polling, streaming, or another documented approach).
-- [ ] **Team:** choose the first course/problem and supported programming language(s).
+- [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
 - [ ] **Team:** confirm which compile errors and hidden-test aggregate fields are safe to return to students.
 - [ ] **Team:** settle local draft lifetime, logout cleanup, and shared-device behavior.
 - [ ] **AI/backend owner:** select Gemini/fine-tuned model(s), define hint safety/evaluation policy, and document external fine-tuning data sources and usage rights.

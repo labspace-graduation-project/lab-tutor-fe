@@ -4,6 +4,8 @@
 
 **Implemented:** A Next.js App Router project with TypeScript, Tailwind CSS, Thai document language, project metadata, an npm lockfile, and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. The home page now contains interactive, local-only mock screens based on the Figma prototype: Google sign-in, course overview, lab workspace, progressive hint states, test result states, and progress. Mock interactions do not authenticate users, call FastAPI, execute code, or save progress.
 
+**Agreed MVP starting point:** Data Structures and Algorithms, with a first problem to find the maximum value in an array. The first lab should support C17 and C++17.
+
 **Planned:** Replace the mock data and simulated actions with the agreed FastAPI API contract; add Monaco Editor, real Google OAuth through FastAPI, server-backed course/problem data, code execution and submissions, tutor hints, and progress. The frontend will call FastAPI only; it will not connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
 
 ## Prerequisites
@@ -77,4 +79,5 @@ The project defines `npm run lint`, `npm run typecheck`, `npm run build`, and `n
 
 - **Implemented:** Next.js/TypeScript/Tailwind scaffold; responsive Figma-inspired mock screens for sign-in, course overview, lab workspace, hints/results, and progress; local-only screen navigation and simulated editor/results; Thai document language; safe `.env.example` containing the confirmed backend URL. Mock screens are not connected to authentication, persistence, or APIs.
 - **Planned:** Monaco editor, real Google sign-in via backend, API-backed course/problem library, visible-example run and full-suite submit, real safe results, backend-generated progressive hints, server-backed progress, and explainable starter recommendations.
-- **Open decisions:** Backend endpoint/request/response contract (the local address is `http://localhost:8000`, but no service was listening during the latest check); OAuth callback and browser session design; supported programming languages; submission status delivery; persistence and recovery rules for drafts; deployment origins and production environment configuration; model selection; fine-tuning data sources and usage rights; recommendation rules; final Thai wording and whether English content is also needed.
+- **Agreed:** First course is Data Structures and Algorithms; first problem is maximum value in an array; first languages are C17 and C++17.
+- **Open decisions:** Backend endpoint/request/response contract (the local address is `http://localhost:8000`, but no service was listening during the latest check); OAuth callback and browser session design; submission status delivery; persistence and recovery rules for drafts; deployment origins and production environment configuration; model selection; fine-tuning data sources and usage rights; recommendation rules; final Thai wording and whether English content is also needed.
