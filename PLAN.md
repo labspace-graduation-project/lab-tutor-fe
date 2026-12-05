@@ -2,7 +2,7 @@
 
 ## Starting point and goal
 
-**Repository finding:** The project directory currently has only a title-only README and no app code, dependencies, routes, backend documentation, or API contract. This plan is therefore a proposal, not a description of implemented functionality.
+**Repository finding:** A Next.js App Router + TypeScript + Tailwind starter scaffold exists, including a default home page and npm scripts for development, build, start, lint, and type checking. `package-lock.json` is committed on `develop`. `npm ls --depth=0` succeeds. Type checking passes, but lint fails on a missing `es-abstract/2025/ToString` module and the dev server fails to load the Windows SWC binary. The local FastAPI base URL is `http://localhost:8000`; its OpenAPI schema timed out during inspection. This plan remains a proposal for unbuilt student features.
 
 **Goal:** In three months, build a production-quality, Thai-first, responsive programming-lab frontend for university courses. The planned stack is Next.js, TypeScript, and Monaco Editor. The backend plan is FastAPI and PostgreSQL, with Judge0 and Gemini/fine-tuned models behind the backend. The frontend must communicate only with FastAPI for app data and actions.
 
@@ -85,10 +85,11 @@ Assumption: approximately 12 weeks remain, with two student contributors. Re-pla
 ### Phase 1 — Confirm scope and unblock integration (Weeks 1–2)
 
 - Agree MVP course/problem, language(s), OAuth/session approach, API contract, safe result fields, hint progression, and supported browsers/devices.
-- Sketch student journeys and responsive lab layout; scaffold Next.js + TypeScript and establish formatting/check scripts.
-- **Milestone:** frontend boots locally; backend contract and sample non-secret responses are documented.
+- Review the existing Next.js + TypeScript scaffold and committed lockfile; repair the lint dependency and Windows SWC issues; and confirm development/lint/typecheck/build commands.
+- Sketch student journeys and responsive lab layout; agree page boundaries and browser support before Phase 2 implementation.
+- **Milestone:** frontend boots locally; backend contract and sample non-secret responses are documented; dependency versions are reproducible from a lockfile.
 - **Depends on:** both contributors and backend owner agreeing interface boundaries.
-- **Risks:** API/auth uncertainty delays all integration. Reduce risk by agreeing a small contract early and tracking changes.
+- **Risks:** API/auth uncertainty delays integration, and current install issues prevent a clean startup/lint. Reduce risk by agreeing a small contract early and resolving the SWC and ESLint dependency tree before feature integration.
 
 ### Phase 2 — Core pages and navigation (Weeks 3–4)
 

@@ -4,7 +4,7 @@
 
 Build a Thai-first, responsive programming-lab frontend for university Data Structures and Algorithms courses. Students should browse courses/problems by topic and difficulty, edit code, run visible examples, submit to the full test suite, request hints on demand one level at a time, and review progress. First-version recommendations can use simple topic/difficulty rules and should briefly explain each suggestion.
 
-**Current state:** this repository contains documentation only. No frontend app, routes, package scripts, API contract, or checks have been verified. Treat every app feature as planned until its implementation is present and inspected.
+**Current state:** a Next.js App Router + TypeScript + Tailwind starter scaffold exists, with a default home page and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. `package-lock.json` is committed on `develop`. No student workflows or API contract have been verified. `npm ls --depth=0` succeeds, but the dev server cannot load its Windows SWC binary and lint cannot load a dependency module. Treat student features as planned until their implementation is present and inspected.
 
 ## Agreed direction
 
@@ -30,7 +30,7 @@ Build a Thai-first, responsive programming-lab frontend for university Data Stru
 
 ## Conventions and checks
 
-No code conventions, formatter, linter, tests, package manager, or scripts have been established in the inspected repository. Once code exists, follow its actual configuration, keep types aligned with the documented API, and update setup instructions when scripts change. Run only checks that exist and report their actual outcome; do not invent a passing test result.
+Use the existing TypeScript strict settings, ESLint configuration, and npm scripts. There is no formatter or test runner configured. Keep types aligned with the documented API and update setup instructions when scripts change. Do not claim any check passed unless it was actually run.
 
 ## Git commit and push workflow
 
@@ -46,4 +46,4 @@ No code conventions, formatter, linter, tests, package manager, or scripts have 
 - Required languages, whether English UI/content is also required, and exact course/problem scope.
 - Draft retention, logout cleanup, and local versus server synchronization.
 - Hosting, browser support, code privacy/retention policy, and production release criteria.
-- Node version, package manager, app routes, UI library, and check scripts.
+- Minimum supported Node version, app routes, any UI library beyond Tailwind, and formatter/test tooling. Local FastAPI base URL is confirmed as `http://localhost:8000`.
