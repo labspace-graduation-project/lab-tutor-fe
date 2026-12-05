@@ -19,6 +19,9 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Create and switch to `develop`; push the scaffold work to `origin/develop` in separate commits.
 - [x] Add a `package-lock.json` and npm `typecheck` script.
 - [x] Set Thai document language and Lab Tutor page metadata; remove the starter's remote Google font dependency.
+- [x] Build responsive, Figma-inspired local mock screens for sign-in, course overview, lab workspace, progressive hint/results states, and progress.
+- [x] Add a safe `.env.example` with the confirmed local FastAPI base URL and clarify that OAuth credentials stay in the backend.
+- [x] Update setup and project status documentation to distinguish mock interactions from real features.
 - [x] Confirm `npm ls --depth=0` succeeds.
 - [x] Run `npm run typecheck` successfully.
 - [x] Add `.npmrc` for the peer-dependency resolution required by this scaffold and complete a clean `npm ci`.
@@ -47,12 +50,12 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 
 ## Phase 2 — Core pages and navigation (Weeks 3–4)
 
-- [ ] Build a shared responsive layout and Thai-first navigation.
-- [ ] Build Google sign-in entry and its pending, success, cancellation, and error states using the agreed backend flow.
+- [x] Build a shared responsive layout and Thai-first navigation (visual/local mock only).
+- [ ] Connect Google sign-in and its pending, success, cancellation, and error states using the agreed backend flow.
 - [ ] Build the course list with loading, empty, error, and retry states.
 - [ ] Build a course problem list with topic, difficulty, and completion status.
 - [ ] Build the problem description view with constraints, public examples, and starter code.
-- [ ] Keep mock data separate from the real API client if the backend contract is not ready.
+- [x] Keep mock data separate from backend integration while the API contract is not ready.
 - [ ] Check keyboard operation, focus visibility, readable status messages, contrast, and mobile layouts.
 - **Milestone:** students can navigate course and problem pages with accessible responsive states.
 - **Depends on:** Phase 1 route/data decisions; auth work depends on the OAuth contract.

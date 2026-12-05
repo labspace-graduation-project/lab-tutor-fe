@@ -2,9 +2,9 @@
 
 ## Project status
 
-**Implemented:** A starter Next.js App Router project with TypeScript, Tailwind CSS, Thai document language, project metadata, an npm lockfile, and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. The current home page is still the default Next.js starter screen; no student-facing product pages or backend integration are implemented.
+**Implemented:** A Next.js App Router project with TypeScript, Tailwind CSS, Thai document language, project metadata, an npm lockfile, and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. The home page now contains interactive, local-only mock screens based on the Figma prototype: Google sign-in, course overview, lab workspace, progressive hint states, test result states, and progress. Mock interactions do not authenticate users, call FastAPI, execute code, or save progress.
 
-**Planned:** A Thai-first, responsive website for university Data Structures and Algorithms labs. Students will sign in, browse courses and problems by topic and difficulty, edit code, run it against visible examples, submit it to the full test suite, request tutor hints one level at a time, and review learning progress. The site may offer simple topic/difficulty recommendations with a short explanation. The frontend will call the FastAPI backend; it will not connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
+**Planned:** Replace the mock data and simulated actions with the agreed FastAPI API contract; add Monaco Editor, real Google OAuth through FastAPI, server-backed course/problem data, code execution and submissions, tutor hints, and progress. The frontend will call FastAPI only; it will not connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
 
 ## Prerequisites
 
@@ -34,19 +34,21 @@ npm run start
 
 No credentials belong in the browser app. `NEXT_PUBLIC_` variables are public and must contain only non-secret configuration such as the backend's public base URL.
 
-### Safe environment example
+### Safe environment setup
 
-The backend's local address is `http://localhost:8000`. This is a planned public setting for when API calls are implemented; no frontend feature reads it yet. Add it to `.env.local` when API integration begins. Do not commit `.env.local`.
+The backend's local address is `http://localhost:8000`. Copy the example file to `.env.local` for local development. In PowerShell, run `Copy-Item .env.example .env.local`, then edit `.env.local` if your backend uses another address. The current mock screens do not read this setting yet. Do not commit `.env.local`.
 
 ```dotenv
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-Never put Google client secrets, database credentials, Judge0 keys, Gemini keys, model credentials, or hidden test data in frontend environment variables. Google OAuth should be initiated through the backend's agreed sign-in flow. The backend owns provider secrets and session/token handling.
+Never put Google client secrets, database credentials, Judge0 keys, Gemini keys, model credentials, or hidden test data in frontend environment variables. Google OAuth is configured in the backend; the exact sign-in endpoint and session flow must follow the backend contract. No Google OAuth credentials are needed in the frontend `.env.local`.
 
 ## Pages and use
 
-The only current page is the untouched Next.js starter screen at `/`; it does not yet provide student features. The planned student journey is:
+The `/` route currently shows mock product screens. Use the sidebar on desktop or bottom navigation on mobile to switch between course overview, lab workspace, and progress. The sign-in screen is reachable by selecting the account/sign-out control. In the lab, edit the sample code, select **Run Code** or **Submit Code**, and request hints to see the mock interaction. These controls use local sample content and simulated results only; no code is executed and no account is created. The Google button explains that OAuth still needs the backend integration.
+
+When the agreed backend contract is implemented, the planned student journey is:
 
 1. Open the site and choose **Sign in with Google**. The browser starts the backend-defined sign-in flow; the backend handles OAuth and returns the agreed session result.
 2. Browse available courses and open a course's lab list.
@@ -73,6 +75,6 @@ The project defines `npm run lint`, `npm run typecheck`, `npm run build`, and `n
 
 ## Implemented, planned, and open
 
-- **Implemented:** Next.js/TypeScript/Tailwind starter scaffold, root starter page, Thai document language and project metadata, and the listed npm scripts. These do not implement student workflows.
-- **Planned:** Monaco editor, Google sign-in via backend, topic/difficulty course and problem library, visible-example run and full-suite submit, safe results, on-demand progressive hints, progress metrics, and explainable starter recommendations.
+- **Implemented:** Next.js/TypeScript/Tailwind scaffold; responsive Figma-inspired mock screens for sign-in, course overview, lab workspace, hints/results, and progress; local-only screen navigation and simulated editor/results; Thai document language; safe `.env.example` containing the confirmed backend URL. Mock screens are not connected to authentication, persistence, or APIs.
+- **Planned:** Monaco editor, real Google sign-in via backend, API-backed course/problem library, visible-example run and full-suite submit, real safe results, backend-generated progressive hints, server-backed progress, and explainable starter recommendations.
 - **Open decisions:** Backend endpoint/request/response contract (the local address is `http://localhost:8000`, but no service was listening during the latest check); OAuth callback and browser session design; supported programming languages; submission status delivery; persistence and recovery rules for drafts; deployment origins and production environment configuration; model selection; fine-tuning data sources and usage rights; recommendation rules; final Thai wording and whether English content is also needed.
