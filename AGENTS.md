@@ -37,6 +37,7 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 
 ## Git commit and push workflow
 
+- When a phase, feature, or agreement is complete, commit its changes in a focused batch and then push that batch as a separate step. Record important agreements and milestones in the numbered documentation log under `docs/`.
 - Make small, logically scoped commits with clear messages so each change is easy to review, identify, and debug. Avoid bundling unrelated work into one commit.
 - Commit completed changes in a distinct batch; do not combine committing and pushing into one command or step.
 - Push committed work in separate, incremental batches. Do not wait and send all accumulated commits in a single end-of-task push; push each completed commit batch separately and in order.
