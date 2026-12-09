@@ -1,0 +1,111 @@
+export type Language = "c" | "cpp";
+export type Difficulty = "easy" | "medium" | "hard";
+export type AttemptKind = "run" | "submission";
+type Verdict = "accepted" | "wrong_answer" | "time_limit" | "compile_error" | "runtime_error" | "judging_error";
+export type AttemptStatus = Verdict | "queued" | "running";
+
+export type Profile = { id: number; email: string; display_name: string | null };
+export type Course = { id: number; title: string; description: string };
+export type ProblemSummary = {
+  id: number; course_id: number; title: string; topic: string; difficulty: Difficulty;
+};
+export type Problem = ProblemSummary & {
+  statement: string;
+  constraints: string;
+  starter_code: { language: Language; code: string }[];
+  visible_examples: { input: string; expected_output: string }[];
+};
+export type Attempt = {
+  id: string;
+  problem_id: number;
+  kind: AttemptKind;
+  language: Language;
+  status: AttemptStatus;
+  visible_results: { example: number; status: Verdict; stdout: string }[];
+  hidden_summary: { passed: number; total: number } | null;
+};
+export type Hint = { problem_id: number; level: number; hint: string; source: "authored" | "fallback" };
+export type Progress = {
+  total_problems: number;
+  submissions: number;
+  solved_problem_ids: number[];
+  hint_requests: number;
+  topics: {
+    course_id: number; topic_id: number; topic: string; total_problems: number;
+    submissions: number; solved_problems: number; hint_requests: number;
+  }[];
+};
+export type Recommendation = Omit<ProblemSummary, "id"> & { problem_id: number; reason: string };
+export type AttemptSummary = Pick<Attempt, "id" | "problem_id" | "kind" | "language" | "status"> & { created_at: string };
+
+const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly retryAfter: string | null) {
+    super(`FastAPI HTTP ${status}`);
+  }
+}
+
+async function request<T>(path: string, signal: AbortSignal, method = "GET", body?: object): Promise<T> {
+  const response = await fetch(`${apiBase}/api/v1${path}`, {
+    method,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+    credentials: "include",
+    cache: "no-store",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!response.ok) throw new ApiError(response.status, response.headers.get("Retry-After"));
+  return response.status === 204 ? undefined as T : response.json();
+}
+
+export const pageSize = 25;
+const page = (offset: number) => `?limit=${pageSize}&offset=${offset}`;
+export const api = {
+  profile: (signal: AbortSignal) => request<Profile>("/me", signal),
+  login: (credential: string, signal: AbortSignal) =>
+    request<Profile>("/auth/google", signal, "POST", { credential }),
+  logout: (signal: AbortSignal) => request<void>("/auth/logout", signal, "POST"),
+  courses: (offset: number, signal: AbortSignal) => request<Course[]>(`/courses${page(offset)}`, signal),
+  problems: (id: number, offset: number, signal: AbortSignal) =>
+    request<ProblemSummary[]>(`/courses/${id}/problems${page(offset)}`, signal),
+  problem: (id: number, signal: AbortSignal) => request<Problem>(`/problems/${id}`, signal),
+  queue: (kind: AttemptKind, problem_id: number, language: Language, source_code: string, signal: AbortSignal) =>
+    request<Attempt>(kind === "run" ? "/runs" : "/submissions", signal, "POST", { problem_id, language, source_code }),
+  attempt: (id: string, signal: AbortSignal) =>
+    request<Attempt>(`/submissions/${encodeURIComponent(id)}`, signal),
+  hint: (id: number, level: number, signal: AbortSignal) =>
+    request<Hint>(`/problems/${id}/hints`, signal, "POST", { level }),
+  progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
+  history: (offset: number, signal: AbortSignal) => request<AttemptSummary[]>(`/me/submissions${page(offset)}`, signal),
+  recommendations: (signal: AbortSignal) => request<Recommendation[]>("/me/recommendations", signal),
+};
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    switch (error.status) {
+      case 401: return "กรุณาเข้าสู่ระบบอีกครั้ง";
+      case 403: return "ไม่มีสิทธิ์ทำรายการนี้ กรุณาตรวจสอบบัญชีหรือที่อยู่เว็บไซต์";
+      case 404: return "ไม่พบข้อมูลที่ขอ";
+      case 413:
+      case 422: return "ข้อมูลที่ส่งไม่ถูกต้องหรือมีขนาดเกินกำหนด";
+      case 429: return error.retryAfter && /^\d+$/.test(error.retryAfter)
+        ? `ทำรายการบ่อยเกินไป กรุณาลองใหม่ใน ${error.retryAfter} วินาที`
+        : "ทำรายการบ่อยเกินไป กรุณารอสักครู่";
+      default: return "บริการขัดข้องชั่วคราว กรุณาลองใหม่";
+    }
+  }
+  return "ติดต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่";
+}
+
+export const difficultyLabel: Record<Difficulty, string> = { easy: "ง่าย", medium: "ปานกลาง", hard: "ยาก" };
+export const languageLabel: Record<Language, string> = { c: "C", cpp: "C++" };
+export const statusLabel: Record<AttemptStatus, string> = {
+  queued: "รอคิว", running: "กำลังตรวจ", accepted: "ผ่าน", wrong_answer: "คำตอบไม่ถูกต้อง",
+  time_limit: "ใช้เวลาเกินกำหนด", compile_error: "คอมไพล์ไม่สำเร็จ",
+  runtime_error: "เกิดข้อผิดพลาดขณะรัน", judging_error: "ระบบตรวจไม่สำเร็จ",
+};
+
+export function isPending(attempt: Attempt) {
+  return attempt.status === "queued" || attempt.status === "running";
+}

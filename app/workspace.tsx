@@ -1,0 +1,231 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  api, ApiError, difficultyLabel, isPending, languageLabel, statusLabel,
+  type Attempt, type AttemptKind, type Hint, type Language, type Problem, type Profile,
+} from "./api";
+import { ApiNotice, useApiData } from "./api-ui";
+
+type WorkspaceProps = {
+  profile: Profile | null;
+  onSignIn: () => void;
+  onSessionExpired: () => void;
+  onActivity: (acceptedId?: number) => void;
+};
+
+export function ProblemWorkspace({ id, ...props }: WorkspaceProps & { id: number }) {
+  const load = useCallback((signal: AbortSignal) => api.problem(id, signal), [id]);
+  const { data, error, retry } = useApiData(load);
+  return data ? <Lab problem={data} {...props} /> : (
+    <main className="content"><h1>โจทย์ฝึกปฏิบัติ</h1><ApiNotice error={error} retry={retry} /></main>
+  );
+}
+
+function useAttempt(kind: AttemptKind, problemId: number, onActivity: WorkspaceProps["onActivity"]) {
+  const [attempt, setAttempt] = useState<Attempt>();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const request = useRef<AbortController | null>(null);
+  const reportActivity = useRef(onActivity);
+  useEffect(() => { reportActivity.current = onActivity; }, [onActivity]);
+  useEffect(() => () => request.current?.abort(), []);
+
+  useEffect(() => {
+    if (!attempt || !isPending(attempt) || error != null) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const next = await api.attempt(attempt.id, controller.signal);
+        if (controller.signal.aborted) return;
+        setAttempt(next);
+        if (next.kind === "submission" && !isPending(next)) {
+          reportActivity.current(next.status === "accepted" ? next.problem_id : undefined);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) setError(error);
+      }
+    }, 2000);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [attempt, error]);
+
+  async function start(language: Language, code: string) {
+    if (request.current || (attempt && isPending(attempt))) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setAttempt(undefined);
+    setError(undefined);
+    setSending(true);
+    try {
+      const next = await api.queue(kind, problemId, language, code, controller.signal);
+      if (controller.signal.aborted) return;
+      setAttempt(next);
+      if (kind === "submission") {
+        reportActivity.current(next.status === "accepted" ? next.problem_id : undefined);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error);
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setSending(false);
+    }
+  }
+
+  return {
+    attempt, sending, error, start,
+    busy: sending || (attempt !== undefined && isPending(attempt)),
+    resume: () => setError(undefined),
+  };
+}
+
+function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: WorkspaceProps & { problem: Problem }) {
+  const [language, setLanguage] = useState<Language>("c");
+  const [drafts, setDrafts] = useState<Partial<Record<Language, string>>>({});
+  const run = useAttempt("run", problem.id, onActivity);
+  const submission = useAttempt("submission", problem.id, onActivity);
+  const code = drafts[language] ?? problem.starter_code.find((starter) => starter.language === language)?.code ?? "";
+  const tooLarge = new TextEncoder().encode(code).byteLength > 32768;
+  const cannotJudge = !profile || !code.trim() || tooLarge || code.includes("\0") || run.sending || submission.sending;
+  const failedSubmission = submission.attempt?.status === "wrong_answer" || submission.attempt?.status === "time_limit"
+    || submission.attempt?.status === "compile_error" || submission.attempt?.status === "runtime_error";
+
+  return (
+    <main className="lab-layout mock-lab live-lab">
+      <section className="problem-pane" aria-labelledby="problem-title">
+        <p className="eyebrow">{problem.topic} · {difficultyLabel[problem.difficulty]}</p>
+        <h1 id="problem-title">{problem.title}</h1>
+        <p className="live-text">{problem.statement}</p>
+        {problem.constraints && (
+          <div className="detail-block"><h2>ข้อจำกัด</h2><p className="live-text">{problem.constraints}</p></div>
+        )}
+        <div className="detail-block">
+          <h2>ตัวอย่างที่เปิดเผย</h2>
+          {problem.visible_examples.length === 0 && <p>ยังไม่มีตัวอย่าง</p>}
+          {problem.visible_examples.map(({ input, expected_output }, index) => (
+            <section className="live-example" key={index}>
+              <h3>ตัวอย่าง {index + 1}</h3>
+              <p>ข้อมูลนำเข้า</p><pre>{input}</pre>
+              <p>ผลลัพธ์ที่คาดหวัง</p><pre>{expected_output}</pre>
+            </section>
+          ))}
+        </div>
+        <Tutor problemId={problem.id} profile={profile} onSignIn={onSignIn} onSessionExpired={onSessionExpired}
+          onActivity={onActivity} offerHelp={failedSubmission} />
+      </section>
+      <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
+        <div className="editor-toolbar mock-toolbar">
+          <label htmlFor="language">ภาษา</label>
+          <select id="language" value={language} onChange={(event) => {
+            const value = event.target.value;
+            if (value === "c" || value === "cpp") setLanguage(value);
+          }}>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
+          </select>
+        </div>
+        <div className="code-wrap mock-editor">
+          <label className="sr-only" htmlFor="code-editor">โค้ด {languageLabel[language]}</label>
+          <textarea id="code-editor" spellCheck={false} value={code} onChange={(event) => {
+            const value = event.target.value;
+            setDrafts((current) => ({ ...current, [language]: value }));
+          }} />
+        </div>
+        <div className="mock-controls">
+          {!profile && <button className="secondary-button" onClick={onSignIn}>เข้าสู่ระบบเพื่อรันหรือส่งโค้ด</button>}
+          <div className="editor-actions">
+            <button className="secondary-button" disabled={cannotJudge || run.busy}
+              onClick={() => void run.start(language, code)}>รันตัวอย่าง</button>
+            <button className="primary-button" disabled={cannotJudge || submission.busy}
+              onClick={() => void submission.start(language, code)}>ส่งตรวจทั้งหมด</button>
+          </div>
+          {tooLarge && <p role="status">โค้ดต้องมีขนาดไม่เกิน 32 KiB</p>}
+        </div>
+        <AttemptResult title="ผลตัวอย่าง" operation={run} onSessionExpired={onSessionExpired} />
+        <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired} />
+      </section>
+    </main>
+  );
+}
+
+function AttemptResult({ title, operation, onSessionExpired }: {
+  title: string; operation: ReturnType<typeof useAttempt>; onSessionExpired: () => void;
+}) {
+  const { attempt, sending, error, resume } = operation;
+  const expired = error instanceof ApiError && error.status === 401;
+  return (
+    <section className="results mock-results">
+      <h2>{title}</h2>
+      <p role="status">
+        {sending ? "กำลังส่งคำขอ…" : attempt ? `${languageLabel[attempt.language]} · ${statusLabel[attempt.status]}`
+          : error == null ? "ยังไม่มีผลการตรวจ" : "ยังไม่ได้รับรหัสรายการตรวจ"}
+      </p>
+      {error != null && <ApiNotice error={error} />}
+      {expired && <button className="secondary-button" onClick={onSessionExpired}>เข้าสู่ระบบอีกครั้ง</button>}
+      {!expired && error != null && attempt && isPending(attempt) && (
+        <button className="secondary-button" onClick={resume}>ตรวจสอบรายการเดิมอีกครั้ง</button>
+      )}
+      {attempt && attempt.visible_results.length > 0 && (
+        <ul>
+          {attempt.visible_results.map((result) => (
+            <li key={result.example}>
+              ตัวอย่าง {result.example} · {statusLabel[result.status]}
+              {result.stdout && <pre>{result.stdout}</pre>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {attempt?.kind === "submission" && attempt.hidden_summary && (
+        <p>กรณีทดสอบที่ซ่อน · ผ่าน {attempt.hidden_summary.passed} จาก {attempt.hidden_summary.total}</p>
+      )}
+    </section>
+  );
+}
+
+function Tutor({ problemId, profile, onSignIn, onSessionExpired, onActivity, offerHelp }: WorkspaceProps & {
+  problemId: number; offerHelp: boolean;
+}) {
+  const [hints, setHints] = useState<Hint[]>([]);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  const expired = error instanceof ApiError && error.status === 401;
+
+  async function getHint() {
+    if (request.current || hints.length >= 3) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setError(undefined);
+    setPending(true);
+    try {
+      const hint = await api.hint(problemId, hints.length + 1, controller.signal);
+      if (controller.signal.aborted) return;
+      setHints((shown) => [...shown, hint]);
+      onActivity();
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error);
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
+
+  return (
+    <aside className="hint-card" aria-labelledby="hint-title">
+      <h2 id="hint-title">คำใบ้</h2>
+      {offerHelp && hints.length === 0 && <p>ลองขอคำใบ้เพื่อทบทวนแนวคิด</p>}
+      <div aria-live="polite">
+        {hints.map((hint) => <p className="live-text" key={hint.level}><strong>คำใบ้ {hint.level}</strong> {hint.hint}</p>)}
+        {pending && <p>กำลังโหลดคำใบ้…</p>}
+      </div>
+      {error != null && <ApiNotice error={error} />}
+      {!profile || expired ? (
+        <button className="secondary-button" onClick={expired ? onSessionExpired : onSignIn}>เข้าสู่ระบบเพื่อขอคำใบ้</button>
+      ) : hints.length < 3 && (
+        <button className="secondary-button" disabled={pending} onClick={() => void getHint()}>
+          {hints.length ? "ขอคำใบ้ถัดไป" : "ขอคำใบ้"}
+        </button>
+      )}
+    </aside>
+  );
+}
