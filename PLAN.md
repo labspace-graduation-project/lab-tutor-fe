@@ -73,7 +73,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 
 ## Phase 3 — Editor, runs, submissions, and results (Weeks 5–7)
 
-- [ ] Add Monaco and the agreed first programming language(s).
+- [x] Add Monaco syntax highlighting for C and C++, with a plain-text alternative for touch devices or failed editor loads. Compiler standards depend on Judge0 configuration.
 - [ ] Add a local draft for each student/problem/language, with a visible restore notice and a clear action.
 - [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
 - [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
@@ -110,7 +110,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [ ] Google sign-in through FastAPI.
 - [ ] Course/problem browsing by topic and difficulty, with completion status.
 - [ ] Problem description, constraints, examples, and starter code.
-- [ ] Monaco editor and agreed first language(s).
+- [x] Monaco editor and C/C++ editing. Judge0 compiler standards remain a separate check.
 - [ ] Local draft recovery under the agreed privacy rules.
 - [ ] Separate visible-example Run and full-suite Submit flows.
 - [ ] Compile errors and safe test results; hidden test data stays private.

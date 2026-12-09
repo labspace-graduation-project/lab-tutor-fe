@@ -4,7 +4,7 @@
 
 Build a Thai-first, responsive programming-lab frontend for university Data Structures and Algorithms courses. Students should browse courses/problems by topic and difficulty, edit code, run visible examples, submit to the full test suite, request hints on demand one level at a time, and review progress. First-version recommendations can use simple topic/difficulty rules and should briefly explain each suggestion.
 
-**Current state:** Next.js App Router, TypeScript, and Tailwind. The live screens use the FastAPI contract for Google sign-in, catalog, judging, hints, progress, history, and recommendations. The offline demo is separate. Live verification depends on the backend database and provider setup. The editor is a text area. Monaco and draft recovery are planned.
+**Current state:** Next.js App Router, TypeScript, and Tailwind. The live screens use the FastAPI contract for Google sign-in, catalog, judging, hints, progress, history, and recommendations. The live workspace uses Monaco for C and C++, with a plain-text option. Drafts stay in memory while the workspace is mounted. The offline demo is separate. Live verification depends on the backend database and provider setup. Draft recovery is planned.
 
 ## Agreed direction
 

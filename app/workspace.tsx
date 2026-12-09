@@ -6,6 +6,7 @@ import {
   type Attempt, type AttemptKind, type Hint, type Language, type Problem, type Profile,
 } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
+import { CodeEditor } from "./code-editor";
 
 type WorkspaceProps = {
   profile: Profile | null;
@@ -123,13 +124,8 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             <option value="cpp">C++</option>
           </select>
         </div>
-        <div className="code-wrap mock-editor">
-          <label className="sr-only" htmlFor="code-editor">โค้ด {languageLabel[language]}</label>
-          <textarea id="code-editor" spellCheck={false} value={code} onChange={(event) => {
-            const value = event.target.value;
-            setDrafts((current) => ({ ...current, [language]: value }));
-          }} />
-        </div>
+        <CodeEditor language={language} code={code}
+          onChange={(value) => setDrafts((current) => ({ ...current, [language]: value }))} />
         <div className="mock-controls">
           {!profile && <button className="secondary-button" onClick={onSignIn}>เข้าสู่ระบบเพื่อรันหรือส่งโค้ด</button>}
           <div className="editor-actions">

@@ -46,6 +46,32 @@
   flex-shrink: 0;
 }
 
+.editor-mode {
+  padding: 8px 16px;
+}
+
+.monaco-editor-frame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 220px;
+}
+
+.monaco-editor-frame > p {
+  position: absolute;
+  margin: 12px;
+}
+
+.monaco-editor-host {
+  position: absolute;
+  inset: 0;
+}
+
+.monaco-editor-frame:focus-within {
+  outline: 3px solid var(--green-dark);
+  outline-offset: -3px;
+}
+
 .live-app .lab-info {
   min-width: 0;
   overflow-wrap: anywhere;

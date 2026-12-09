@@ -25,7 +25,9 @@ A Thai-first website for university programming labs. The first planned course a
 - **ความก้าวหน้า** shows submission and hint counts, topic progress, judging history, and recommended problems with reasons.
 - **เปิดเว็บตัวอย่าง** opens an offline simulation of the sample lab. The simulated results reset when you exit or refresh.
 
-The live workspace uses a plain text editor. It keeps separate C and C++ drafts in memory while the same problem is open. Opening another problem, leaving the signed-in workspace, or refreshing clears the draft.
+The live workspace uses Monaco for C and C++ syntax highlighting. Touch devices start with a plain text editor. Use **ใช้ช่องข้อความ** or **ใช้ Monaco** to switch editors without losing your changes. If Monaco fails to load, you can continue in the plain text editor. Use Tab to leave the editor and Ctrl+Z to undo a change while editing.
+
+The live workspace keeps separate C and C++ drafts in memory while the same problem is open. Opening another problem, leaving the signed-in workspace, or refreshing clears the draft. Code is sent to FastAPI when you run or submit it.
 
 ## Planned username and password sign-in
 
@@ -72,6 +74,6 @@ npm run start
 
 ## Implemented and remaining
 
-- **Implemented in frontend code:** catalog and problem views, Google credential exchange and session handling, separate judging requests with status polling, progressive hints, and progress, history, and recommendations. [PLAN.md](PLAN.md) tracks live verification.
-- **Planned:** Monaco Editor, draft recovery, production browser checks, and AI model integration on the backend.
+- **Implemented in frontend code:** catalog and problem views, Google credential exchange and session handling, Monaco for C and C++ with a plain-text option, separate judging requests with status polling, progressive hints, and progress, history, and recommendations. [PLAN.md](PLAN.md) tracks live verification.
+- **Planned:** draft recovery, production browser checks, and AI model integration on the backend.
 - **Open:** the first published problem and its starter code, compiler versions, draft retention, production origins, and the tutor model and data policy.
