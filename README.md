@@ -29,6 +29,17 @@ The live workspace uses Monaco for C and C++ syntax highlighting. Touch devices 
 
 The live workspace keeps separate C and C++ drafts in memory while the same problem is open. Opening another problem, leaving the signed-in workspace, or refreshing clears the draft. Code is sent to FastAPI when you run or submit it.
 
+### Try the offline demo
+
+1. From the sign-in screen, select **เปิดเว็บตัวอย่าง**.
+2. Open **หาค่าสูงสุดในอาร์เรย์**, choose C or C++, and edit the sample text.
+3. Select a simulated result, then try **รันตัวอย่าง** and **ส่งตรวจทั้งหมด**. A failed submission offers help. Select **ขอคำใบ้** to reveal the first hint.
+4. Open **ความก้าวหน้า** to view the simulated activity. The demo uses local examples and does not require Google sign-in, FastAPI, or Judge0.
+
+### Verify with FastAPI
+
+To populate a local database, follow the first-lab setup instructions in the sibling backend README. Select **ดูรายวิชา**, open the Data Structures and Algorithms course, then open the maximum-value problem. The lab should show two public examples and starter code for both languages. Live account and judging checks also require the matching Google web client ID, an authorized test account, and a configured Judge0 worker.
+
 ## Planned username and password sign-in
 
 The sign-in screen will offer **Username and password**, **Create account**, and **Continue with Google**. Registration asks for a username, password, and verified recovery email. Signed-in Google users can add a username and password from account settings after confirming their Google account again and meeting the verified email requirement. Either method signs them in to the same account and progress history.
@@ -67,6 +78,8 @@ npm run start
 
 `lint` checks common code issues, `typecheck` checks TypeScript types, and `build` prepares a production build. The `start` command serves that build.
 
+The checks passed on 2026-12-09. Edge browser checks covered the live public catalog and the offline demo at desktop and mobile viewport sizes. Separate browser checks used sample responses for judging and hints. See [PLAN.md](PLAN.md) for the remaining live checks.
+
 - **The API is unreachable or the catalog fails.** Check `http://localhost:8000/health`, the backend database configuration and migration status, and the exact frontend origin. The health route checks the FastAPI process and can pass before PostgreSQL is configured.
 - **The catalog is empty.** Publish reviewed course and problem data in the backend database.
 - **Google sign-in fails.** Check the matching client IDs, JavaScript origin, and cookie configuration. For deployment, use HTTPS, secure cookies, and the same site for the frontend and API.
@@ -76,4 +89,4 @@ npm run start
 
 - **Implemented in frontend code:** catalog and problem views, Google credential exchange and session handling, Monaco for C and C++ with a plain-text option, separate judging requests with status polling, progressive hints, and progress, history, and recommendations. [PLAN.md](PLAN.md) tracks live verification.
 - **Planned:** draft recovery, production browser checks, and AI model integration on the backend.
-- **Open:** the first published problem and its starter code, compiler versions, draft retention, production origins, and the tutor model and data policy.
+- **Open:** release review of the first lab, compiler versions, draft retention, production origins, and the tutor model and data policy.
