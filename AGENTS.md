@@ -4,7 +4,7 @@
 
 Build a Thai-first, responsive programming-lab frontend for university Data Structures and Algorithms courses. Students should browse courses/problems by topic and difficulty, edit code, run visible examples, submit to the full test suite, request hints on demand one level at a time, and review progress. First-version recommendations can use simple topic/difficulty rules and should briefly explain each suggestion.
 
-**Current state:** a Next.js App Router + TypeScript + Tailwind starter scaffold exists, with a default home page and `dev`, `build`, `start`, `lint`, and `typecheck` scripts. `package-lock.json` is committed on `develop`. Clean install, lint, typecheck, production build, and a local `/` HTTP 200 have been confirmed. No student workflows or backend API contract have been verified. The local backend address is `http://localhost:8000`, but no service was listening during the latest check. Treat student features as planned until their implementation is present and inspected.
+**Current state:** Next.js App Router, TypeScript, and Tailwind. The live screens use the FastAPI contract for Google sign-in, catalog, judging, hints, progress, history, and recommendations. The offline demo is separate. Live verification depends on the backend database and provider setup. The editor is a text area. Monaco and draft recovery are planned.
 
 ## Agreed direction
 
@@ -15,7 +15,7 @@ Build a Thai-first, responsive programming-lab frontend for university Data Stru
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
 - First-version focus: course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand hint levels, and basic progress. Adaptive recommendations can start as explainable topic/difficulty rules and become more sophisticated later.
-- Google sign-in, topic/difficulty/completion metadata, compile-error and test-result fields, AI models, and data sources must follow decisions and contracts agreed by the team; backend endpoint details remain open.
+- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
@@ -44,8 +44,8 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 
 ## Open decisions: do not assume
 
-- FastAPI endpoint list, request/response schemas, error format, CORS rules, and submission status mechanism.
-- OAuth callback/session mechanism and production origins.
+- Production origins, browser session verification, and release environment setup. The local FastAPI base is `http://localhost:8000`.
+- First lab starter code and submission format, Judge0 compiler versions, and whether to support safe compiler diagnostics.
 - Whether English UI/content is also required and the remaining exact course/problem scope beyond the agreed first lab.
 - Draft retention, logout cleanup, and local versus server synchronization.
 - Hosting, browser support, code privacy/retention policy, and production release criteria.

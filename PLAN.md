@@ -13,7 +13,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
 - Confirmed target: Thai interface; desktop and mobile; about three months; two student contributors.
-- Confirmed local backend address: `http://localhost:8000`. No service was listening during the latest check, so its API contract is still unknown.
+- Confirmed local backend address: `http://localhost:8000`. The contract comes from the FastAPI routers in `lab-tutor-be/app/api`.
 - MVP goal: course/problem pages, editor, separate visible-example run and full-suite submit, safe results, on-demand hint levels, basic progress, and explainable starter recommendations.
 
 ## Progress snapshot
@@ -31,7 +31,11 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Start the dev server; confirm `GET /` returns HTTP 200.
 - [x] Run `npm run lint` successfully.
 - [x] Run `npm run build` successfully.
-- [ ] **Waiting on backend:** Obtain the FastAPI API schema and a sample safe response. No service was listening at `http://localhost:8000` during the latest check.
+- [x] Inspect the sibling backend and connect the frontend to the implemented auth, catalog, judging, hint, progress, history, and recommendation routes.
+- [x] Start the local FastAPI app and verify its health route and cross-origin preflight from `http://localhost:3000`.
+- [x] Verify the integrated frontend passes lint, type checking, and production build, and that the local build serves `/` with HTTP 200.
+- [x] Verify the database-backed catalog. FastAPI on port `8000` connects to Docker PostgreSQL on port `5433`. The catalog returns HTTP 200 with an empty list and allows requests from `http://localhost:3000`.
+- [ ] Load the first reviewed course and lab, then verify the populated course list, problem list, and problem detail.
 - [ ] Agree the remaining product and integration decisions listed below.
 
 ## Phase 1 — Confirm scope and unblock integration (Weeks 1–2)
@@ -44,23 +48,25 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Agree the first course: Data Structures and Algorithms.
 - [x] Agree the first lab problem: find the maximum value in an array.
 - [x] Agree first language support: C17 and C++17.
-- [ ] Agree the API contract for sign-in/session, course/problem browsing, visible-example runs, full submissions, hints, progress, and recommendations.
-- [ ] Agree safe result/error fields; confirm hidden tests never expose inputs or expected outputs.
-- [ ] Agree Google OAuth callback and browser session handling with the backend owner.
+- [x] Record and use the backend contract for sign-in/session, catalog, judging, hints, progress, and recommendations.
+- [x] Map verdicts, visible output, and aggregate hidden results from the backend response. Compile errors have a status only.
+- [x] Implement Google Identity Services credential exchange, profile lookup, and cookie-based sign-out using the backend contract.
 - [ ] Agree draft retention/recovery rules, supported browsers, and production origins.
-- [ ] Record example non-secret request/response payloads from the agreed API schema.
+- [x] Record request fields and polling behavior in README from the backend source.
 - **Local setup milestone:** complete; clean install, lint, typecheck, build, and local HTTP startup pass.
-- **Integration milestone:** still open; it depends on the backend owner supplying API/auth details and the team agreeing safe result fields.
-- **Depends on:** backend owner supplies API/auth details and the team agrees safe result fields.
+- **Integration milestone:** request wiring and the empty catalog response are verified. The full student journey still needs published content, a Google test account, and a configured judging worker.
 
 ## Phase 2 — Core pages and navigation (Weeks 3–4)
 
 - [x] Build a shared responsive layout and Thai-first navigation (visual/local mock only).
-- [ ] Connect Google sign-in and its pending, success, cancellation, and error states using the agreed backend flow.
-- [ ] Build the course list with loading, empty, error, and retry states.
-- [ ] Build a course problem list with topic, difficulty, and completion status.
-- [ ] Build the problem description view with constraints, public examples, and starter code.
-- [x] Keep mock data separate from backend integration while the API contract is not ready.
+- [x] Mock the Data Structures and Algorithms course and maximum-value lab with C17 and C++17 drafts, simulated results, hints, and progress.
+- [ ] Agree whether the first lab accepts a provided function or a full program, then define starter code and judging rules for C17 and C++17.
+- [x] Connect the Google account chooser, credential exchange, pending/error states, profile restore, and sign-out.
+- [ ] Add username and password registration, sign-in, and account setup for signed-in Google users after FastAPI implements the [planned authentication flows](README.md#planned-username-and-password-sign-in).
+- [x] Build the course list with loading, empty, error, and retry states.
+- [x] Build a course problem list with topic and difficulty labels and completion status from progress.
+- [x] Build the problem description view with constraints, public examples, and starter code.
+- [x] Keep the offline mock separate from the FastAPI-backed screens.
 - [ ] Check keyboard operation, focus visibility, readable status messages, contrast, and mobile layouts.
 - **Milestone:** students can navigate course and problem pages with accessible responsive states.
 - **Depends on:** Phase 1 route/data decisions; auth work depends on the OAuth contract.
@@ -69,30 +75,24 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 
 - [ ] Add Monaco and the agreed first programming language(s).
 - [ ] Add a local draft for each student/problem/language, with a visible restore notice and a clear action.
-- [ ] Implement **Run** against visible examples through FastAPI.
-- [ ] Implement **Submit** against the full test suite through FastAPI.
-- [ ] Keep run and submit status/results distinct; prevent accidental duplicate requests.
-- [ ] Display compile errors and agreed safe pass/fail summaries.
-- [ ] Never request, log, or render hidden test inputs, expected outputs, or private test metadata.
-- [ ] Handle pending, completed, timeout, network, server, and session errors according to the API contract.
+- [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
+- [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
+- [x] Display compile-error status, visible output, and hidden pass/total counts.
+- [ ] **Blocked:** Verify real queued, running, accepted, failed, and expired attempts. The local backend still needs the Judge0 URL, language IDs, reviewed test cases, and a running worker. Verify the API only sends safe public result fields.
 - **Milestone:** one course problem can run public examples and submit the full suite end-to-end without exposing hidden data.
 - **Depends on:** stable run/submit endpoints, response schema, supported language, and backend test setup.
 
 ## Phase 4 — Tutor, progress, and starter recommendations (Weeks 8–9)
 
-- [ ] After a failed submission, offer an optional help action; never display a hint automatically.
-- [ ] Send hint requests through FastAPI with only contract-approved problem, code, and safe test context.
-- [ ] Reveal one hint at a time from a broad nudge to more specific help; do not reveal a full solution by default.
-- [ ] Show progress for attempts, solved problems, hint requests, and topic progress using server data.
-- [ ] Add simple topic/difficulty recommendations: review a skill, practice a similar problem, or try a harder one.
-- [ ] Include a short explanation for every recommendation.
-- [ ] Handle empty progress, tutor failures, repeated requests, and unavailable recommendations.
+- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action, using only the selected level in the request body.
+- [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
+- [ ] Verify all three hint levels, progress updates, and recommendations against a real student session and published problem. Review the authored Thai hints and their fallback guidance.
 - **Milestone:** an authenticated student can request progressive help and see progress plus a useful next step.
 - **Depends on:** backend auth, hint, progress, and recommendation contracts and policies.
 
 ## Phase 5 — Integration, accessibility, and release readiness (Weeks 10–12)
 
-- [ ] Walk through the full student journey on desktop and mobile.
+- [ ] Walk through the full student journey on desktop and mobile. The browser automation host was unavailable during the integration check.
 - [ ] Check keyboard and screen-reader use, labels, focus, contrast, text resizing, and status announcements.
 - [ ] Confirm no credentials, hidden tests, or private judge data reach browser code, public environment variables, logs, or UI.
 - [ ] Confirm errors and loading states recover cleanly and submissions cannot be mistaken as completed before the backend confirms.
@@ -132,13 +132,13 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 
 ## Decisions and inputs still needed
 
-- [ ] **Backend owner:** provide an OpenAPI schema or endpoint/request/response examples. The local address is known, but no service was listening during the latest check.
-- [ ] **Backend owner:** confirm the Google OAuth callback/session mechanism, CORS origins, and submission completion method (polling, streaming, or another documented approach).
+- [ ] **Backend owner:** publish the first course and lab with reviewed tests and hints. Apply any remaining migrations as needed.
+- [ ] **Team:** verify Google sign-in using the matching public web client ID and confirm production origins.
 - [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
-- [ ] **Team:** confirm which compile errors and hidden-test aggregate fields are safe to return to students.
+- [ ] **Team:** decide whether to add safe compiler diagnostics and confirm which C and C++ standards the configured Judge0 languages use.
 - [ ] **Team:** settle local draft lifetime, logout cleanup, and shared-device behavior.
 - [ ] **AI/backend owner:** select Gemini/fine-tuned model(s), define hint safety/evaluation policy, and document external fine-tuning data sources and usage rights.
-- [ ] **Team:** define simple recommendation rules and how each suggestion is explained.
+- [ ] **Team:** review the backend’s recommendation rules and student-facing reasons for the initial course.
 - [ ] **Team:** confirm minimum Node.js version, supported browsers, deployment target, production origins, and code privacy/retention policy.
 - [ ] **Team:** decide whether English UI/content is needed alongside Thai and who reviews Thai technical wording.
 
