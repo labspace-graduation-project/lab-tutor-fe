@@ -36,7 +36,8 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Verify the integrated frontend passes lint, type checking, and production build, and that the local build serves `/` with HTTP 200.
 - [x] Verify the database-backed catalog. FastAPI on port `8000` connects to Docker PostgreSQL on port `5433`. The catalog returns HTTP 200 with an empty list and allows requests from `http://localhost:3000`.
 - [x] Verify the seeded development course and first lab. FastAPI returned the published course, problem, two public examples, and C/C++ starter code. The browser displayed all three catalog screens.
-- [ ] **Blocked:** Complete the release review of the first lab’s wording, tests, and hints with the team.
+- [x] Verify the five published Arrays labs through the local FastAPI catalog. Each lab has two public examples and C/C++ starter code.
+- [ ] **Blocked:** Complete the release review of the five labs’ wording, tests, and hints with the team.
 - [ ] Agree the remaining product and integration decisions listed below.
 
 ## Phase 1 — Confirm scope and unblock integration (Weeks 1–2)
@@ -80,6 +81,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
 - [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
 - [x] Display compile-error status, visible output, and hidden pass/total counts.
+- [x] Browser-test Run and Submit for all five Arrays labs in C and C++ with sample judging responses. Verify the problem ID, language, edited source, polling, accepted results, compile errors, and hidden counts. Live FastAPI rejects signed-out judging requests with HTTP 401.
 - [ ] **Blocked:** Verify real queued, running, accepted, failed, and expired attempts and inspect the actual result payloads. The local backend still needs the Judge0 URL, C/C++ language IDs, and a running worker.
 - **Milestone:** one course problem can run public examples and submit the full suite end-to-end without exposing hidden data.
 - **Depends on:** stable run/submit endpoints, response schema, supported language, and backend test setup.
@@ -137,8 +139,8 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 
 ## Decisions and inputs still needed
 
-- [x] **Backend owner:** seed the first development course and lab. The frontend can read both from the running API.
-- [ ] **Team:** review the lab, tests, and hints before release.
+- [x] **Backend owner:** seed the first development course and its five Arrays labs. The frontend reads them from the running API.
+- [ ] **Team:** review the five labs, tests, and hints before release.
 - [ ] **Team:** verify Google sign-in using the matching public web client ID and confirm production origins.
 - [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
 - [ ] **Team:** decide whether to add safe compiler diagnostics and confirm which C and C++ standards the configured Judge0 languages use.

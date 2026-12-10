@@ -38,7 +38,7 @@ The live workspace keeps separate C and C++ drafts in memory while the same prob
 
 ### Verify with FastAPI
 
-To populate a local database, follow the first-lab setup instructions in the sibling backend README. Select **ดูรายวิชา**, open the Data Structures and Algorithms course, then open the maximum-value problem. The lab should show two public examples and starter code for both languages. Live account and judging checks also require the matching Google web client ID, an authorized test account, and a configured Judge0 worker.
+To populate a local database, follow the five-lab seed instructions in the sibling backend README. Select **ดูรายวิชา** and open the Data Structures and Algorithms course. The five Arrays problems come from FastAPI. Open any problem to see its statement, two public examples, and C and C++ starter code. Live account and judging checks require the matching Google web client ID, an authorized test account, and a configured Judge0 worker.
 
 ## Planned username and password sign-in
 
@@ -89,4 +89,4 @@ The checks passed on 2026-12-09. Edge browser checks covered the live public cat
 
 - **Implemented in frontend code:** catalog and problem views, Google credential exchange and session handling, Monaco for C and C++ with a plain-text option, separate judging requests with status polling, progressive hints, and progress, history, and recommendations. [PLAN.md](PLAN.md) tracks live verification.
 - **Planned:** draft recovery, production browser checks, and AI model integration on the backend.
-- **Open:** release review of the first lab, compiler versions, draft retention, production origins, and the tutor model and data policy.
+- **Open:** release review of the five development labs, compiler versions, draft retention, production origins, and the tutor model and data policy.
