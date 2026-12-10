@@ -40,14 +40,15 @@ The live workspace keeps separate C and C++ drafts in memory while the same prob
 
 To populate a local database, follow the five-lab seed instructions in the sibling backend README. Select **ดูรายวิชา** and open the Data Structures and Algorithms course. The five Arrays problems come from FastAPI. Open any problem to see its statement, two public examples, and C and C++ starter code. Live account and judging checks require the matching Google web client ID, an authorized test account, and a configured Judge0 worker.
 
-## Planned username and password sign-in
+## Username and password sign-in
 
-The sign-in screen will offer **Username and password**, **Create account**, and **Continue with Google**. Registration asks for a username, password, and verified recovery email. Signed-in Google users can add a username and password from account settings after confirming their Google account again and meeting the verified email requirement. Either method signs them in to the same account and progress history.
+1. Select **ใช้ชื่อผู้ใช้และรหัสผ่าน** to sign in with an existing username and password.
+2. To register, select **สมัครบัญชี**, enter a recovery email, and select **ส่งรหัสยืนยัน**. Paste the emailed code, choose a username and password, and select **สร้างบัญชี**. The code expires after 15 minutes. Wait 90 seconds before requesting a new code.
+3. If you already use Google sign-in, sign in and select **เพิ่มชื่อผู้ใช้และรหัสผ่าน**. Request an email code, enter the code and your new credentials, and confirm with the same Google account. Both sign-in methods then use the same account and progress history.
 
-- Use the proposed password authentication routes in the [backend README](../lab-tutor-be/README.md#planned-username-and-password-sign-in) once FastAPI implements them. Send `credentials: "include"` and keep using `GET /api/v1/me` and `POST /api/v1/auth/logout` for profile restore and logout.
-- Allow usernames of 3–32 ASCII letters, digits, or underscores. Treat usernames as case-insensitive. Accept passwords of 15–128 characters and send them as entered. Support password managers with `username`, `current-password`, and `new-password` autocomplete values.
-- Keep password inputs in form state only for the active interaction. Use a generic sign-in error for invalid credentials, and handle rate limits with a retry message.
-- Support profiles with a missing email or username. Show the display name when available, then the username or email as a fallback.
+Usernames use 3–32 English letters, digits, or underscores. Matching ignores case. Passwords use 15–128 characters and preserve spaces and case. The frontend sends credentials to FastAPI and uses the browser-managed session cookie.
+
+Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](../lab-tutor-be/README.md#username-and-password-sign-in).
 
 ## Planned tutor and history behavior
 
@@ -62,6 +63,9 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Feature | Requests and fields |
 | --- | --- |
 | Sign-in and session | `POST /auth/google` with `{ "credential": "<Google ID token>" }`, `GET /me`, `POST /auth/logout` |
+| Password sign-in | `POST /auth/login` with `username` and `password` |
+| Registration | `POST /auth/register/email` with `email`, then `POST /auth/register` with `username`, `password`, and `email_token` |
+| Add password to Google account | `POST /auth/password/setup/email` with `email`, then `POST /auth/password/setup` with `username`, `password`, `email_token`, and a fresh Google `credential` |
 | Catalog | `GET /courses`, `GET /courses/{course_id}/problems`, `GET /problems/{problem_id}` |
 | Judging | `POST /runs` or `POST /submissions` with `problem_id`, `language` (`c` or `cpp`), and `source_code`. Both return HTTP 202 with an attempt ID. Read `GET /submissions/{attempt_id}` every two seconds while queued or running. |
 | Hints | `POST /problems/{problem_id}/hints` with e.g. `{ "level": 1 }` |
