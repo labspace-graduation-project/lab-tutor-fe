@@ -1,6 +1,16 @@
 # Lab Tutor Frontend
 
-A Thai-first website for university programming labs. The first planned course and lab are Data Structures and Algorithms and finding the maximum value in an array.
+## Product vision
+
+Lab Tutor is a tutoring platform, not a school administration or class-management system. Students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor should help students understand concepts and work through challenges with progressive guidance rather than immediately giving the answer. Over time, subjects may use different activities and evaluation: DSA code with visible and hidden tests, Flutter app challenges with behavior and UI checks (possibly screen comparisons), and other subjects with suitable practice, projects, quizzes, or rubrics.
+
+Shared experiences such as subject/path selection, tutor conversations, practice history, progress, overall learner levels, topic skill levels, milestone badges, and explainable next-step recommendations are long-term direction. Overall learner level refers to broad milestones or engagement; skill level refers to progress in a particular topic. Badges should reflect meaningful learning achievements, not clicks or time spent.
+
+## Current MVP
+
+The current MVP is a DSA programming lab using C/C++: students browse problems, edit code, run visible examples, submit to the full suite, request progressive hints, and review basic progress. The tutor interaction currently requests one hint at a time through FastAPI; it is not an open-ended tutor conversation. The frontend also contains a recommendation view backed by FastAPI. Multi-subject navigation, lessons and non-code activity experiences, Flutter evaluation screens, skill mastery levels, badges, and adaptive recommendations are future work unless implemented and verified. See [PLAN.md](PLAN.md) for what is implemented, verified, planned, and still undecided.
+
+Authentication, saved progress, tutor requests, and evaluation go through FastAPI. The browser does not connect directly to databases, Judge0, or model APIs, and must not expose secrets or hidden tests.
 
 ## Start locally
 
