@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api, ApiError, difficultyLabel, isPending, languageLabel, statusLabel,
-  type Attempt, type AttemptKind, type Hint, type Language, type Problem, type Profile,
+  type Attempt, type AttemptKind, type Hint, type HintSelection, type Language, type Problem, type Profile,
 } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
 import { CodeEditor } from "./code-editor";
@@ -25,6 +25,7 @@ export function ProblemWorkspace({ id, ...props }: WorkspaceProps & { id: number
 
 function useAttempt(kind: AttemptKind, problemId: number, onActivity: WorkspaceProps["onActivity"]) {
   const [attempt, setAttempt] = useState<Attempt>();
+  const [attemptCode, setAttemptCode] = useState<string>();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<unknown>();
   const request = useRef<AbortController | null>(null);
@@ -55,11 +56,13 @@ function useAttempt(kind: AttemptKind, problemId: number, onActivity: WorkspaceP
     const controller = new AbortController();
     request.current = controller;
     setAttempt(undefined);
+    setAttemptCode(undefined);
     setError(undefined);
     setSending(true);
     try {
       const next = await api.queue(kind, problemId, language, code, controller.signal);
       if (controller.signal.aborted) return;
+      setAttemptCode(code);
       setAttempt(next);
       if (kind === "submission") {
         reportActivity.current(next.status === "accepted" ? next.problem_id : undefined);
@@ -73,7 +76,7 @@ function useAttempt(kind: AttemptKind, problemId: number, onActivity: WorkspaceP
   }
 
   return {
-    attempt, sending, error, start,
+    attempt, attemptCode, sending, error, start,
     busy: sending || (attempt !== undefined && isPending(attempt)),
     resume: () => setError(undefined),
   };
@@ -89,6 +92,9 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   const cannotJudge = !profile || !code.trim() || tooLarge || code.includes("\0") || run.sending || submission.sending;
   const failedSubmission = submission.attempt?.status === "wrong_answer" || submission.attempt?.status === "time_limit"
     || submission.attempt?.status === "compile_error" || submission.attempt?.status === "runtime_error";
+  const feedbackAttempt = [run, submission].find(({ attempt, attemptCode }) =>
+    attemptCode === code && attempt?.language === language && attempt.visible_results.length > 0 && !isPending(attempt),
+  )?.attempt?.id;
 
   return (
     <main className="lab-layout mock-lab live-lab">
@@ -110,8 +116,9 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             </section>
           ))}
         </div>
-        <Tutor problemId={problem.id} profile={profile} onSignIn={onSignIn} onSessionExpired={onSessionExpired}
-          onActivity={onActivity} offerHelp={failedSubmission} />
+        <Tutor key={language} problemId={problem.id} profile={profile} onSignIn={onSignIn}
+          onSessionExpired={onSessionExpired} onActivity={onActivity} offerHelp={failedSubmission}
+          language={language} code={code} attemptId={feedbackAttempt} />
       </section>
       <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
         <div className="editor-toolbar mock-toolbar">
@@ -177,24 +184,40 @@ function AttemptResult({ title, operation, onSessionExpired }: {
   );
 }
 
-function Tutor({ problemId, profile, onSignIn, onSessionExpired, onActivity, offerHelp }: WorkspaceProps & {
-  problemId: number; offerHelp: boolean;
+function Tutor({
+  problemId, profile, onSignIn, onSessionExpired, onActivity, offerHelp, language, code, attemptId,
+}: WorkspaceProps & {
+  problemId: number; offerHelp: boolean; language: Language; code: string; attemptId?: string;
 }) {
   const [hints, setHints] = useState<Hint[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const request = useRef<AbortController | null>(null);
+  const capability = useApiData(api.tutorCapabilities, profile !== null);
+  const pilot = language === "cpp" && capability.data?.qwen_cpp_pilot === true;
   useEffect(() => () => request.current?.abort(), []);
   const expired = error instanceof ApiError && error.status === 401;
+  const unavailable = pilot && error instanceof ApiError && error.status === 503;
+  const invalidCode = pilot && (!code.trim() || Array.from(code).length > 3800 || code.includes("\0"));
+  const remainingQuota = hints.at(-1)?.quota_remaining;
+  const quotaExhausted = pilot && (remainingQuota === 0 || (
+    error instanceof ApiError && error.status === 429 && error.retryAfter === null
+  ));
 
   async function getHint() {
-    if (request.current || hints.length >= 3) return;
+    if (request.current || hints.length >= 3 || !capability.data || invalidCode || quotaExhausted) return;
     const controller = new AbortController();
     request.current = controller;
     setError(undefined);
     setPending(true);
     try {
-      const hint = await api.hint(problemId, hints.length + 1, controller.signal);
+      const level = hints.length + 1;
+      const selection: HintSelection | Pick<HintSelection, "level"> = capability.data.legacy ? { level } : {
+        level,
+        language,
+        ...(pilot ? { source_code: code, attempt_id: attemptId } : {}),
+      };
+      const hint = await api.hint(problemId, selection, controller.signal);
       if (controller.signal.aborted) return;
       setHints((shown) => [...shown, hint]);
       onActivity();
@@ -214,11 +237,17 @@ function Tutor({ problemId, profile, onSignIn, onSessionExpired, onActivity, off
         {hints.map((hint) => <p className="live-text" key={hint.level}><strong>คำใบ้ {hint.level}</strong> {hint.hint}</p>)}
         {pending && <p>กำลังโหลดคำใบ้…</p>}
       </div>
-      {error != null && <ApiNotice error={error} />}
+      {unavailable ? <p role="status">AI hint unavailable. Please try again.</p>
+        : error != null && !quotaExhausted && <ApiNotice error={error} />}
+      {quotaExhausted ? <p role="status">ใช้คำใบ้ AI สำหรับโจทย์นี้ครบแล้ว</p>
+        : remainingQuota !== undefined && <p role="status">คำใบ้ AI คงเหลือ {remainingQuota} ครั้ง</p>}
+      {capability.error != null && <ApiNotice error={capability.error} retry={capability.retry} />}
+      {invalidCode && <p role="status">ใส่โค้ด C++ ไม่เกิน 3,800 ตัวอักษรเพื่อขอคำใบ้</p>}
       {!profile || expired ? (
         <button className="secondary-button" onClick={expired ? onSessionExpired : onSignIn}>เข้าสู่ระบบเพื่อขอคำใบ้</button>
       ) : hints.length < 3 && (
-        <button className="secondary-button" disabled={pending} onClick={() => void getHint()}>
+        <button className="secondary-button" disabled={pending || !capability.data || invalidCode || quotaExhausted}
+          onClick={() => void getHint()}>
           {hints.length ? "ขอคำใบ้ถัดไป" : "ขอคำใบ้"}
         </button>
       )}

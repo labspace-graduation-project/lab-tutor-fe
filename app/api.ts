@@ -26,7 +26,11 @@ export type Attempt = {
   visible_results: { example: number; status: Verdict; stdout: string }[];
   hidden_summary: { passed: number; total: number } | null;
 };
-export type Hint = { problem_id: number; level: number; hint: string; source: "authored" | "fallback" };
+export type Hint = {
+  problem_id: number; level: number; hint: string; source: "authored" | "fallback" | "qwen"; quota_remaining?: number;
+};
+export type HintSelection = { level: number; language: Language; source_code?: string; attempt_id?: string };
+type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean };
 export type Progress = {
   total_problems: number;
   submissions: number;
@@ -48,10 +52,13 @@ export class ApiError extends Error {
   }
 }
 
+async function request<T>(
+  path: string, signal: AbortSignal, method = "GET", body?: object, timeout = 15000,
+): Promise<T> {
 async function request<T>(path: string, signal: AbortSignal, method = "GET", body?: object, empty = false): Promise<T> {
   const response = await fetch(`${apiBase}/api/v1${path}`, {
     method,
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
     credentials: "include",
     cache: "no-store",
     headers: body ? { "Content-Type": "application/json" } : undefined,
@@ -86,8 +93,16 @@ export const api = {
     request<Attempt>(kind === "run" ? "/runs" : "/submissions", signal, "POST", { problem_id, language, source_code }),
   attempt: (id: string, signal: AbortSignal) =>
     request<Attempt>(`/submissions/${encodeURIComponent(id)}`, signal),
-  hint: (id: number, level: number, signal: AbortSignal) =>
-    request<Hint>(`/problems/${id}/hints`, signal, "POST", { level }),
+  tutorCapabilities: async (signal: AbortSignal) => {
+    try {
+      return await request<TutorCapabilities>("/tutor/capabilities", signal);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return { qwen_cpp_pilot: false, legacy: true };
+      throw error;
+    }
+  },
+  hint: (id: number, selection: HintSelection | Pick<HintSelection, "level">, signal: AbortSignal) =>
+    request<Hint>(`/problems/${id}/hints`, signal, "POST", selection, "source_code" in selection ? 65000 : 15000),
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
   history: (offset: number, signal: AbortSignal) => request<AttemptSummary[]>(`/me/submissions${page(offset)}`, signal),
   recommendations: (signal: AbortSignal) => request<Recommendation[]>("/me/recommendations", signal),

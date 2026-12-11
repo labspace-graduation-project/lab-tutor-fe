@@ -89,7 +89,8 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 
 ## Phase 4 — Tutor, progress, and starter recommendations (Weeks 8–9)
 
-- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action, using only the selected level in the request body.
+- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action.
+- [x] Send the current C++ editor code and a matching public feedback attempt during the local Qwen pilot. Keep the same hint level available after a model failure.
 - [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
 - [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.
 - [ ] **Blocked:** Verify all three hint levels, progress updates, and recommendations in a real signed-in browser. Review the authored Thai hints and fallback guidance for release.

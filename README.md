@@ -68,8 +68,10 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Add password to Google account | `POST /auth/password/setup/email` with `email`, then `POST /auth/password/setup` with `username`, `password`, `email_token`, and a fresh Google `credential` |
 | Catalog | `GET /courses`, `GET /courses/{course_id}/problems`, `GET /problems/{problem_id}` |
 | Judging | `POST /runs` or `POST /submissions` with `problem_id`, `language` (`c` or `cpp`), and `source_code`. Both return HTTP 202 with an attempt ID. Read `GET /submissions/{attempt_id}` every two seconds while queued or running. |
-| Hints | `POST /problems/{problem_id}/hints` with e.g. `{ "level": 1 }` |
+| Hints | `GET /tutor/capabilities` reports whether the local C++ pilot is enabled. `POST /problems/{problem_id}/hints` takes `level` and `language`. With the C++ pilot enabled, also send the active `source_code` and optionally the matching completed `attempt_id`. |
 | Learning activity | `GET /me/progress`, `GET /me/submissions`, `GET /me/recommendations` |
+
+Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. The frontend sends editor code only when the student requests a C++ pilot hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “AI hint unavailable. Please try again.” The student can retry the same level.
 
 ## Checks and troubleshooting
 
