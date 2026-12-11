@@ -6,7 +6,7 @@
 
 **Current MVP:** a responsive DSA programming lab using C/C++. Students browse problems, edit code, run visible examples, submit to the full suite, request progressive hints, and review basic progress. The existing frontend also has a recommendations view backed by FastAPI; recommendations are not a claim of adaptive skill mastery. Multi-subject navigation and authoring, lessons and non-code activities, Flutter app evaluation screens, overall learner levels, topic skill levels, milestone badges, and broader personalized recommendations are future work unless implemented and verified.
 
-**Current state:** Next.js App Router, TypeScript, and Tailwind. The live screens use the FastAPI contract for Google sign-in, catalog, judging, hints, progress, history, and recommendations. The live workspace uses Monaco for C and C++, with a plain-text option. Drafts stay in memory while the workspace is mounted. The offline demo is separate. Live verification depends on the backend database and provider setup. Draft recovery is planned.
+**Current state:** Next.js App Router, TypeScript, and Tailwind. The live screens use the FastAPI contract for Google sign-in, catalog, judging, hints, progress, history, and recommendations. The live workspace uses Monaco for C and C++, with a plain-text option. Signed-in drafts are saved in the same browser by account, problem, and language. The offline demo is separate. Live verification depends on the backend database and provider setup.
 
 ## Agreed direction
 
@@ -52,6 +52,6 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 - Production origins, browser session verification, and release environment setup. The local FastAPI base is `http://localhost:8000`.
 - First lab starter code and submission format, Judge0 compiler versions, and whether to support safe compiler diagnostics.
 - Whether English UI/content is also required and the remaining exact course/problem scope beyond the agreed first lab.
-- Draft recovery is planned. Saved drafts must survive refresh, closing the tab, and sign-out. Expiration and additional shared-device controls remain open. See [the draft retention decision](docs/011-draft-retention.md).
+- Saved drafts survive refresh, closing the tab, and sign-out. Expiration and additional shared-device controls remain open. See [the draft retention decision](docs/011-draft-retention.md).
 - Hosting, browser support, code privacy/retention policy, and production release criteria.
 - Minimum supported Node version, app routes, any UI library beyond Tailwind, and formatter/test tooling. Local FastAPI base URL is confirmed as `http://localhost:8000`.

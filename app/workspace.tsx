@@ -18,7 +18,7 @@ type WorkspaceProps = {
 export function ProblemWorkspace({ id, ...props }: WorkspaceProps & { id: number }) {
   const load = useCallback((signal: AbortSignal) => api.problem(id, signal), [id]);
   const { data, error, retry } = useApiData(load);
-  return data ? <Lab problem={data} {...props} /> : (
+  return data ? <Lab key={`${props.profile?.id ?? "guest"}:${id}`} problem={data} {...props} /> : (
     <main className="content"><h1>โจทย์ฝึกปฏิบัติ</h1><ApiNotice error={error} retry={retry} /></main>
   );
 }
@@ -82,12 +82,33 @@ function useAttempt(kind: AttemptKind, problemId: number, onActivity: WorkspaceP
   };
 }
 
+type Draft = { code?: string; storageError?: "save" | "clear" };
+
+function draftKey(studentId: number, problemId: number, language: Language) {
+  return `lab-tutor:draft:v1:${studentId}:${problemId}:${language}`;
+}
+
+function readDraft(studentId: number | undefined, problemId: number, language: Language): Draft {
+  if (studentId === undefined || typeof window === "undefined") return {};
+  try {
+    return { code: window.localStorage.getItem(draftKey(studentId, problemId, language)) ?? undefined };
+  } catch {
+    return { storageError: "save" };
+  }
+}
+
 function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: WorkspaceProps & { problem: Problem }) {
   const [language, setLanguage] = useState<Language>("c");
-  const [drafts, setDrafts] = useState<Partial<Record<Language, string>>>({});
+  const studentId = profile?.id;
+  const [drafts, setDrafts] = useState<Record<Language, Draft>>(() => ({
+    c: readDraft(studentId, problem.id, "c"),
+    cpp: readDraft(studentId, problem.id, "cpp"),
+  }));
+  const [editorRevision, setEditorRevision] = useState(0);
   const run = useAttempt("run", problem.id, onActivity);
   const submission = useAttempt("submission", problem.id, onActivity);
-  const code = drafts[language] ?? problem.starter_code.find((starter) => starter.language === language)?.code ?? "";
+  const draft = drafts[language];
+  const code = draft.code ?? problem.starter_code.find((starter) => starter.language === language)?.code ?? "";
   const tooLarge = new TextEncoder().encode(code).byteLength > 32768;
   const cannotJudge = !profile || !code.trim() || tooLarge || code.includes("\0") || run.sending || submission.sending;
   const failedSubmission = submission.attempt?.status === "wrong_answer" || submission.attempt?.status === "time_limit"
@@ -95,6 +116,30 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   const feedbackAttempt = [run, submission].find(({ attempt, attemptCode }) =>
     attemptCode === code && attempt?.language === language && attempt.visible_results.length > 0 && !isPending(attempt),
   )?.attempt?.id;
+
+  function saveDraft(value: string) {
+    const next: Draft = { code: value };
+    if (studentId !== undefined) {
+      try {
+        window.localStorage.setItem(draftKey(studentId, problem.id, language), value);
+      } catch {
+        next.storageError = "save";
+      }
+    }
+    setDrafts((current) => ({ ...current, [language]: next }));
+  }
+
+  function clearDraft() {
+    if (studentId === undefined || !window.confirm(`ลบแบบร่าง ${languageLabel[language]} ของโจทย์นี้และคืนค่าโค้ดเริ่มต้นหรือไม่?`)) return;
+    try {
+      window.localStorage.removeItem(draftKey(studentId, problem.id, language));
+    } catch {
+      setDrafts((current) => ({ ...current, [language]: { ...current[language], storageError: "clear" } }));
+      return;
+    }
+    setDrafts((current) => ({ ...current, [language]: {} }));
+    setEditorRevision((revision) => revision + 1);
+  }
 
   return (
     <main className="lab-layout mock-lab live-lab">
@@ -131,8 +176,20 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             <option value="cpp">C++</option>
           </select>
         </div>
-        <CodeEditor language={language} code={code}
-          onChange={(value) => setDrafts((current) => ({ ...current, [language]: value }))} />
+        <CodeEditor revision={editorRevision} language={language} code={code} onChange={saveDraft} />
+        {studentId !== undefined && (
+          <div className="mock-controls">
+            <p role="status">
+              {draft.storageError === "clear" ? "ลบแบบร่างไม่ได้ กรุณาลองอีกครั้ง"
+                : draft.storageError === "save" ? "เข้าถึงแบบร่างในเบราว์เซอร์ไม่ได้ คัดลอกโค้ดก่อนออกจากหน้านี้"
+                : draft.code !== undefined ? "บันทึกแบบร่างในเบราว์เซอร์นี้แล้ว"
+                : "ระบบจะบันทึกแบบร่างในเบราว์เซอร์นี้เมื่อคุณแก้ไขโค้ด"}
+            </p>
+            {draft.code !== undefined && (
+              <button className="secondary-button" onClick={clearDraft}>ลบแบบร่าง {languageLabel[language]}</button>
+            )}
+          </div>
+        )}
         <div className="mock-controls">
           {!profile && <button className="secondary-button" onClick={onSignIn}>เข้าสู่ระบบเพื่อรันหรือส่งโค้ด</button>}
           <div className="editor-actions">

@@ -20,7 +20,7 @@ The live frontend has course/problem catalog and detail views, Google sign-in/se
 
 ### Planned or undecided
 
-Broader subject experiences and subject-specific evaluation, lessons and non-code activities, Flutter assessment, overall learner levels, topic skill levels, milestone badges, adaptive recommendations, and draft recovery are not current verified features. Keep pending product, API, model, privacy, and release decisions open until agreed and implemented.
+Broader subject experiences and subject-specific evaluation, lessons and non-code activities, Flutter assessment, overall learner levels, topic skill levels, milestone badges, and adaptive recommendations are future work. Keep pending product, API, model, privacy, and release decisions open until agreed and implemented.
 
 - Frontend: Next.js, TypeScript, Monaco Editor.
 - Backend: FastAPI with PostgreSQL; FastAPI owns authentication and calls Judge0 and AI models.
@@ -95,7 +95,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 ## Phase 3 — Editor, runs, submissions, and results (Weeks 5–7)
 
 - [x] Add Monaco syntax highlighting for C and C++, with a plain-text alternative for touch devices or failed editor loads. Compiler standards depend on Judge0 configuration.
-- [ ] Implement local draft recovery and an explicit clear action. Verify restoration after refresh, closing the tab, and signing back in. Current C and C++ drafts stay in memory while the workspace is mounted.
+- [x] Implement local draft recovery and an explicit clear action. Verify refresh, closing the tab, and signing back in with browser test accounts. [Local draft recovery](docs/012-local-draft-recovery.md)
 - [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
 - [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
 - [x] Display compile-error status, visible output, and hidden pass/total counts.
@@ -139,7 +139,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [ ] Course/problem browsing by topic and difficulty, with completion status.
 - [x] Problem description, constraints, examples, and starter code verified against the published development lab.
 - [x] Monaco editor and C/C++ editing. Judge0 compiler standards remain a separate check.
-- [ ] Local draft recovery under the agreed privacy rules.
+- [x] Same-browser draft recovery and per-language draft deletion.
 - [ ] Separate visible-example Run and full-suite Submit flows.
 - [ ] Compile errors and safe test results; hidden test data stays private.
 - [ ] Optional help after failure and on-demand progressive tutor hints.
