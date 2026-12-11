@@ -69,7 +69,8 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [x] Record and use the backend contract for sign-in/session, catalog, judging, hints, progress, and recommendations.
 - [x] Map verdicts, visible output, and aggregate hidden results from the backend response. Compile errors have a status only.
 - [x] Implement Google Identity Services credential exchange, profile lookup, and cookie-based sign-out using the backend contract.
-- [ ] **Blocked:** Agree draft retention and recovery, the supported browser list, and production origins with the team.
+- [x] Agree that drafts survive refresh, closing the tab, and sign-out. [Draft retention decision](docs/011-draft-retention.md)
+- [ ] Agree the supported browser list and production origins with the team.
 - [x] Record request fields and polling behavior in README from the backend source.
 - **Local setup milestone:** complete; clean install, lint, typecheck, build, and local HTTP startup pass.
 - **Integration milestone:** request wiring and both empty and populated catalog responses are verified. The full student journey still needs live Google sign-in and a configured judging worker.
@@ -94,7 +95,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 ## Phase 3 — Editor, runs, submissions, and results (Weeks 5–7)
 
 - [x] Add Monaco syntax highlighting for C and C++, with a plain-text alternative for touch devices or failed editor loads. Compiler standards depend on Judge0 configuration.
-- [ ] **Blocked:** Add local draft recovery and a clear action after the team agrees on retention and shared-device behavior. Current C and C++ drafts stay in memory while the workspace is mounted.
+- [ ] Implement local draft recovery and an explicit clear action. Verify restoration after refresh, closing the tab, and signing back in. Current C and C++ drafts stay in memory while the workspace is mounted.
 - [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
 - [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
 - [x] Display compile-error status, visible output, and hidden pass/total counts.
@@ -164,7 +165,7 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 - [ ] **Team:** verify Google sign-in using the matching public web client ID and confirm production origins.
 - [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
 - [ ] **Team:** decide whether to add safe compiler diagnostics and confirm which C and C++ standards the configured Judge0 languages use.
-- [ ] **Team:** settle local draft lifetime, logout cleanup, and shared-device behavior.
+- [ ] **Team:** decide whether saved drafts expire or have additional shared-device controls. Cross-device sync remains stretch work.
 - [ ] **AI/backend owner:** select Gemini/fine-tuned model(s), define hint safety/evaluation policy, and document external fine-tuning data sources and usage rights.
 - [ ] **Team:** review the backend’s recommendation rules and student-facing reasons for the initial course.
 - [ ] **Team:** confirm minimum Node.js version, supported browsers, deployment target, production origins, and code privacy/retention policy.

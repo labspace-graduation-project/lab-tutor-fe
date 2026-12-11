@@ -52,6 +52,6 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 - Production origins, browser session verification, and release environment setup. The local FastAPI base is `http://localhost:8000`.
 - First lab starter code and submission format, Judge0 compiler versions, and whether to support safe compiler diagnostics.
 - Whether English UI/content is also required and the remaining exact course/problem scope beyond the agreed first lab.
-- Draft retention, logout cleanup, and local versus server synchronization.
+- Draft recovery is planned. Saved drafts must survive refresh, closing the tab, and sign-out. Expiration and additional shared-device controls remain open. See [the draft retention decision](docs/011-draft-retention.md).
 - Hosting, browser support, code privacy/retention policy, and production release criteria.
 - Minimum supported Node version, app routes, any UI library beyond Tailwind, and formatter/test tooling. Local FastAPI base URL is confirmed as `http://localhost:8000`.
