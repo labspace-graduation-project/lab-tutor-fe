@@ -106,7 +106,9 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 
 ## Phase 4 — Tutor, progress, and starter recommendations (Weeks 8–9)
 
-- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action.
+- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action. Hints have three levels (nudge, direction, detailed guidance without full code) and the agreed limit is 10 hint requests per problem. The backend enforces it with HTTP 429; the frontend shows the remaining count only when the response includes `quota_remaining`.
+- [x] Verify hint quota behavior (API and PostgreSQL with a stubbed Qwen model; reopen behavior from frontend source). Authored and fallback hints omit `quota_remaining` and spend no AI quota. A successful C++ AI hint spends one slot, even for a level already requested; a failed AI request spends nothing. Returning to the same open problem keeps the displayed hints.
+- [ ] Decide whether to keep the next hint level across problem switches, reloads and language switches. Today they reset to level 1, so a student can spend AI quota re-requesting a level they already saw.
 - [x] Send the current C++ editor code and a matching public feedback attempt during the local Qwen pilot. Keep the same hint level available after a model failure.
 - [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
 - [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.

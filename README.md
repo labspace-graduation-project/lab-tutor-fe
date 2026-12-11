@@ -31,7 +31,7 @@ Authentication, saved progress, tutor requests, and evaluation go through FastAP
 - **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear.
 - **Google sign-in** opens the account chooser. The frontend sends the returned ID token to FastAPI. FastAPI verifies it and sets an HTTP-only session cookie, which the browser manages. The frontend checks the profile on reload. Match the frontend public client ID to backend `GOOGLE_CLIENT_ID` and add `http://localhost:3000` as an authorized JavaScript origin in Google Cloud. [Google sign-in reference](https://developers.google.com/identity/gsi/web/reference/js-reference)
 - **รันตัวอย่าง** checks the visible examples. **ส่งตรวจทั้งหมด** submits to the full test suite. Both show the verdict and any visible output. A full submission can also show how many hidden cases passed. The backend returns a compile-error status without detailed compiler messages.
-- **ขอคำใบ้** retrieves one hint at a time, up to three in the open workspace. The backend supplies reviewed hints or general fallback guidance.
+- **ขอคำใบ้** retrieves one hint at a time across three levels (nudge, direction, detailed guidance without full code). The backend supplies reviewed hints or general fallback guidance. Each student gets at most 10 hint requests per problem; the remaining count is shown when the backend reports it (currently the Qwen C++ pilot).
 - **ความก้าวหน้า** shows submission and hint counts, topic progress, judging history, and recommended problems with reasons.
 - **เปิดเว็บตัวอย่าง** opens an offline simulation of the sample lab. The simulated results reset when you exit or refresh.
 
@@ -64,7 +64,7 @@ Apply the backend password-account migration and configure SMTP, the service tha
 
 ## Planned tutor and history behavior
 
-Signed-in students will be able to attempt any published problem, reopen the exact code from their own full submissions, and continue a saved tutor chat across signed-in devices. Show a **Get a code hint** action and the remaining count out of 10 for the current student and problem. The count carries across submissions and conversations. Keep conceptual chat available when the code-hint budget is exhausted.
+Signed-in students will be able to attempt any published problem, reopen the exact code from their own full submissions, and continue a saved tutor chat across signed-in devices. The 10-hint limit per problem is agreed and enforced by the backend; the frontend shows the remaining count only when the backend returns it. The count should carry across submissions and conversations. Whether conceptual chat stays available after the budget is exhausted, and the saved chat itself, are not implemented.
 
 Password-first users will be able to link Google from their existing account and keep using their password to sign in. The **Forgot password** form asks for the username and shows a generic confirmation. The email link opens a form for setting a new password.
 
