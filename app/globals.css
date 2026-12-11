@@ -50,6 +50,43 @@
   padding: 8px 16px;
 }
 
+.password-flow, .auth-form {
+  display: grid;
+  gap: 8px;
+}
+
+.password-flow {
+  margin-block: 12px;
+  font-size: 14px;
+}
+
+.auth-form input {
+  min-height: 42px;
+  width: 100%;
+  border: 1px solid var(--muted);
+  border-radius: 7px;
+  padding: 8px 10px;
+  background: white;
+  font: inherit;
+}
+
+.auth-form input:focus-visible {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 2px;
+}
+
+.auth-form p {
+  margin: 0 0 4px;
+}
+
+.account-settings {
+  padding-block: 12px 0;
+}
+
+.account-settings .password-flow {
+  max-width: 420px;
+}
+
 .monaco-editor-frame {
   position: relative;
   flex: 1;
