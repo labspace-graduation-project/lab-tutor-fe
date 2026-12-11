@@ -97,6 +97,22 @@ function readDraft(studentId: number | undefined, problemId: number, language: L
   }
 }
 
+const hintKey = (studentId: number, problemId: number, language: Language) =>
+  `lab-tutor:hints:v1:${studentId}:${problemId}:${language}`;
+
+// Per-tab storage so a reload or problem switch resumes at the next level instead of re-spending quota.
+function readHints(key: string | null): Hint[] {
+  if (!key || typeof window === "undefined") return [];
+  try {
+    const saved: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? "[]");
+    return Array.isArray(saved) ? saved.slice(0, 3).filter((hint): hint is Hint => (
+      typeof hint?.level === "number" && typeof hint?.hint === "string"
+    )) : [];
+  } catch {
+    return [];
+  }
+}
+
 function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: WorkspaceProps & { problem: Problem }) {
   const [language, setLanguage] = useState<Language>("c");
   const studentId = profile?.id;
@@ -246,7 +262,8 @@ function Tutor({
 }: WorkspaceProps & {
   problemId: number; offerHelp: boolean; language: Language; code: string; attemptId?: string;
 }) {
-  const [hints, setHints] = useState<Hint[]>([]);
+  const storageKey = profile ? hintKey(profile.id, problemId, language) : null;
+  const [hints, setHints] = useState<Hint[]>(() => readHints(storageKey));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const request = useRef<AbortController | null>(null);
@@ -276,7 +293,11 @@ function Tutor({
       };
       const hint = await api.hint(problemId, selection, controller.signal);
       if (controller.signal.aborted) return;
-      setHints((shown) => [...shown, hint]);
+      const next = [...hints, hint];
+      setHints(next);
+      try {
+        if (storageKey) window.sessionStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {} // shortcut: hints just aren't resumed if storage is blocked
       onActivity();
     } catch (error) {
       if (!controller.signal.aborted) setError(error);
