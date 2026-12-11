@@ -17,7 +17,7 @@ type EditorProps = {
   onChange: (code: string) => void;
 };
 
-export function CodeEditor({ language, code, onChange }: EditorProps) {
+export function CodeEditor({ language, code, onChange, revision }: EditorProps & { revision: number }) {
   const touchDevice = useSyncExternalStore(
     watchTouchInput, () => window.matchMedia(touchInput).matches, () => true,
   );
@@ -45,7 +45,7 @@ export function CodeEditor({ language, code, onChange }: EditorProps) {
               value={code} onChange={(event) => onChange(event.target.value)} />
           </>
         ) : (
-          <MonacoEditor key={language} language={language} code={code} onChange={onChange}
+          <MonacoEditor key={`${language}:${revision}`} language={language} code={code} onChange={onChange}
             onLoadError={() => setLoadFailed(true)} />
         )}
       </div>

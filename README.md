@@ -37,7 +37,9 @@ Authentication, saved progress, tutor requests, and evaluation go through FastAP
 
 The live workspace uses Monaco for C and C++ syntax highlighting. Touch devices start with a plain text editor. Use **ใช้ช่องข้อความ** or **ใช้ Monaco** to switch editors without losing your changes. If Monaco fails to load, you can continue in the plain text editor. Use Tab to leave the editor and Ctrl+Z to undo a change while editing.
 
-The live workspace keeps separate C and C++ drafts in memory while the same problem is open. Opening another problem, leaving the signed-in workspace, or refreshing clears the draft. Code is sent to FastAPI when you run or submit it.
+When signed in, the workspace saves a separate draft per problem and language in the current browser. Refreshing, closing the tab, and signing out keep the draft. Sign back into the same account, then reopen the problem and select its language to resume. To delete that draft and restore the starter code, select **ลบแบบร่าง C** or **ลบแบบร่าง C++** and confirm.
+
+Drafts stay in the current browser profile. Clearing this site's browser data removes them. If the browser cannot save your draft, copy your code before leaving. Guest edits stay in memory. Saved drafts are not synced to other devices. Judging and tutor requests continue to use FastAPI.
 
 ### Try the offline demo
 
@@ -104,5 +106,5 @@ The checks passed on 2026-12-09. Edge browser checks covered the live public cat
 ## Implemented and remaining
 
 - **Implemented in frontend code:** catalog and problem views, Google credential exchange and session handling, Monaco for C and C++ with a plain-text option, separate judging requests with status polling, progressive hints, and progress, history, and recommendations. [PLAN.md](PLAN.md) tracks live verification.
-- **Planned:** draft recovery, production browser checks, and AI model integration on the backend.
-- **Open:** release review of the five development labs, compiler versions, draft retention, production origins, and the tutor model and data policy.
+- **Planned:** production browser checks and further AI model evaluation on the backend.
+- **Open:** release review of the five development labs, compiler versions, draft expiration, production origins, and the tutor model and data policy.
