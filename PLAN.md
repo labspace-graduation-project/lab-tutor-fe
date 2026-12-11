@@ -91,7 +91,9 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Offer optional help after a failed submission and fetch exactly one hint level per student action, using only the selected level in the request body.
 - [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
 - [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.
-- [ ] **Blocked:** Verify all three hint levels, progress updates, and recommendations in a real signed-in browser. Review the authored Thai hints and fallback guidance for release.
+- [x] Verify all three authored and fallback levels, hint-count updates, and recommendation navigation in a real signed-in Edge session against isolated local FastAPI and PostgreSQL. The browser check used the Qwen pilot frontend branch with C selected.
+- [ ] **Release:** Localize fallback hints and recommendation reasons into Thai. Review the proposed wording and the reverse-array level 3 hint with the team. See the [tutor release review](docs/009-tutor-release-verification.md).
+- [ ] Recheck the signed-in flow after the pilot frontend merges into `develop`. Verify recommendation changes after a real judged submission.
 - **Milestone:** an authenticated student can request progressive help and see progress plus a useful next step.
 - **Depends on:** backend auth, hint, progress, and recommendation contracts and policies.
 
