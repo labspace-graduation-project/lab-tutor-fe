@@ -4,7 +4,9 @@ export type AttemptKind = "run" | "submission";
 type Verdict = "accepted" | "wrong_answer" | "time_limit" | "compile_error" | "runtime_error" | "judging_error";
 export type AttemptStatus = Verdict | "queued" | "running";
 
-export type Profile = { id: number; email: string; display_name: string | null };
+export type Profile = { id: number; email: string | null; display_name: string | null; username: string | null };
+export type PasswordCredentials = { username: string; password: string };
+export type VerifiedCredentials = PasswordCredentials & { email_token: string };
 export type Course = { id: number; title: string; description: string };
 export type ProblemSummary = {
   id: number; course_id: number; title: string; topic: string; difficulty: Difficulty;
@@ -53,6 +55,7 @@ export class ApiError extends Error {
 async function request<T>(
   path: string, signal: AbortSignal, method = "GET", body?: object, timeout = 15000,
 ): Promise<T> {
+async function request<T>(path: string, signal: AbortSignal, method = "GET", body?: object, empty = false): Promise<T> {
   const response = await fetch(`${apiBase}/api/v1${path}`, {
     method,
     signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
@@ -62,7 +65,7 @@ async function request<T>(
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) throw new ApiError(response.status, response.headers.get("Retry-After"));
-  return response.status === 204 ? undefined as T : response.json();
+  return empty || response.status === 204 ? undefined as T : response.json();
 }
 
 export const pageSize = 25;
@@ -71,6 +74,16 @@ export const api = {
   profile: (signal: AbortSignal) => request<Profile>("/me", signal),
   login: (credential: string, signal: AbortSignal) =>
     request<Profile>("/auth/google", signal, "POST", { credential }),
+  passwordLogin: (credentials: PasswordCredentials, signal: AbortSignal) =>
+    request<Profile>("/auth/login", signal, "POST", credentials),
+  sendRegistrationCode: (email: string, signal: AbortSignal) =>
+    request<void>("/auth/register/email", signal, "POST", { email }, true),
+  register: (credentials: VerifiedCredentials, signal: AbortSignal) =>
+    request<Profile>("/auth/register", signal, "POST", credentials),
+  sendPasswordSetupCode: (email: string, signal: AbortSignal) =>
+    request<void>("/auth/password/setup/email", signal, "POST", { email }, true),
+  setupPassword: (credentials: VerifiedCredentials, credential: string, signal: AbortSignal) =>
+    request<Profile>("/auth/password/setup", signal, "POST", { ...credentials, credential }),
   logout: (signal: AbortSignal) => request<void>("/auth/logout", signal, "POST"),
   courses: (offset: number, signal: AbortSignal) => request<Course[]>(`/courses${page(offset)}`, signal),
   problems: (id: number, offset: number, signal: AbortSignal) =>

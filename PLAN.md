@@ -64,7 +64,8 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Mock the Data Structures and Algorithms course and maximum-value lab with C17 and C++17 drafts, simulated results, hints, and progress.
 - [x] Verify the development lab expects a full program that reads input and prints one answer. Both C and C++ starter programs are published. Release approval and compiler verification remain open.
 - [x] Connect the Google account chooser, credential exchange, pending/error states, profile restore, and sign-out.
-- [ ] **Blocked:** Add username and password registration, sign-in, and account setup for signed-in Google users after FastAPI implements the [planned authentication flows](README.md#planned-username-and-password-sign-in).
+- [x] Connect password sign-in, email-verified registration, and Google password setup to the [implemented FastAPI routes](README.md#username-and-password-sign-in). Verify invalid credentials against live FastAPI and the successful flows with browser test responses.
+- [ ] **Blocked:** Verify successful registration, password sign-in, session restore, and Google password setup with a real inbox and authorized test account. FastAPI needs SMTP configured before it can deliver verification codes.
 - [x] Build the course list with loading, empty, error, and retry states.
 - [x] Build a course problem list with topic and difficulty labels and completion status from progress.
 - [x] Build the problem description view with constraints, public examples, and starter code.
@@ -156,4 +157,4 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 - Do not invent API routes, request fields, response fields, auth behavior, or model behavior; check the agreed contract first.
 - Keep all auth, data, judging, progress, and AI-provider requests behind FastAPI.
 - Never expose secrets, credentials, or hidden test data in frontend code.
-- Keep commits small and easy to debug; commit and push in separate, incremental batches.
+- Start each change on a focused branch from the latest `develop`. Commit locally, run checks, then push the branch and open a pull request into `develop` for review. Follow the [Git workflow in AGENTS.md](AGENTS.md#git-workflow).

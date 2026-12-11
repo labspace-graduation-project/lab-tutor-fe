@@ -35,13 +35,15 @@ Build a Thai-first, responsive programming-lab frontend for university Data Stru
 
 Use the existing TypeScript strict settings, ESLint configuration, and npm scripts. There is no formatter or test runner configured. Keep types aligned with the documented API and update setup instructions when scripts change. Do not claim any check passed unless it was actually run.
 
-## Git commit and push workflow
+## Git workflow
 
-- When a phase, feature, or agreement is complete, commit its changes in a focused batch and then push that batch as a separate step. Record important agreements and milestones in the numbered documentation log under `docs/`.
-- Make small, logically scoped commits with clear messages so each change is easy to review, identify, and debug. Avoid bundling unrelated work into one commit.
-- Commit completed changes in a distinct batch; do not combine committing and pushing into one command or step.
-- Push committed work in separate, incremental batches. Do not wait and send all accumulated commits in a single end-of-task push; push each completed commit batch separately and in order.
-- Before each commit and push, inspect the working tree and branch so only the intended changes are included and the destination is clear.
+- Keep `main` stable and release-only. Use `develop` for integration through pull requests. Never commit or push directly to either branch.
+- Fetch the latest `develop` before starting new work. Create one branch per feature, fix, or documentation change before editing. Use the lowercase `type/short-description` format with hyphens, such as `feature/user-login`, `fix/cart-total-rounding`, or `docs/team-git-workflow`.
+- Keep commits small and focused, with clear messages such as `feat: add login form validation`. Check the working tree and branch before each commit and push. Commit and push in separate steps.
+- When the work is ready, run the configured checks and any relevant tests, then push the work branch. Open a pull request into `develop` with a short title and a description that explains what changed, why, how to test it, and any related issue or documentation.
+- Leave the pull request open for the project owner to review and merge. Report the branch name and pull request link in one line.
+- Open one release pull request from `develop` into `main` only when the project owner says the first version is ready. Leave it open for review.
+- Record important decisions, agreements, and milestones in the numbered documentation log under `docs/`.
 
 ## Open decisions: do not assume
 
