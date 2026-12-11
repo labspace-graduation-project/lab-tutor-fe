@@ -53,9 +53,9 @@ export class ApiError extends Error {
 }
 
 async function request<T>(
-  path: string, signal: AbortSignal, method = "GET", body?: object, timeout = 15000,
+  path: string, signal: AbortSignal, method = "GET", body?: object,
+  { timeout = 15000, empty = false }: { timeout?: number; empty?: boolean } = {},
 ): Promise<T> {
-async function request<T>(path: string, signal: AbortSignal, method = "GET", body?: object, empty = false): Promise<T> {
   const response = await fetch(`${apiBase}/api/v1${path}`, {
     method,
     signal: AbortSignal.any([signal, AbortSignal.timeout(timeout)]),
@@ -77,11 +77,11 @@ export const api = {
   passwordLogin: (credentials: PasswordCredentials, signal: AbortSignal) =>
     request<Profile>("/auth/login", signal, "POST", credentials),
   sendRegistrationCode: (email: string, signal: AbortSignal) =>
-    request<void>("/auth/register/email", signal, "POST", { email }, true),
+    request<void>("/auth/register/email", signal, "POST", { email }, { empty: true }),
   register: (credentials: VerifiedCredentials, signal: AbortSignal) =>
     request<Profile>("/auth/register", signal, "POST", credentials),
   sendPasswordSetupCode: (email: string, signal: AbortSignal) =>
-    request<void>("/auth/password/setup/email", signal, "POST", { email }, true),
+    request<void>("/auth/password/setup/email", signal, "POST", { email }, { empty: true }),
   setupPassword: (credentials: VerifiedCredentials, credential: string, signal: AbortSignal) =>
     request<Profile>("/auth/password/setup", signal, "POST", { ...credentials, credential }),
   logout: (signal: AbortSignal) => request<void>("/auth/logout", signal, "POST"),
@@ -102,7 +102,9 @@ export const api = {
     }
   },
   hint: (id: number, selection: HintSelection | Pick<HintSelection, "level">, signal: AbortSignal) =>
-    request<Hint>(`/problems/${id}/hints`, signal, "POST", selection, "source_code" in selection ? 65000 : 15000),
+    request<Hint>(`/problems/${id}/hints`, signal, "POST", selection, {
+      timeout: "source_code" in selection ? 65000 : undefined,
+    }),
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
   history: (offset: number, signal: AbortSignal) => request<AttemptSummary[]>(`/me/submissions${page(offset)}`, signal),
   recommendations: (signal: AbortSignal) => request<Recommendation[]>("/me/recommendations", signal),
