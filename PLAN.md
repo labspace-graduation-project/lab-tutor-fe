@@ -4,7 +4,23 @@ Use this file to track delivery. Check an item only after the work is present an
 
 ## Project goal and confirmed direction
 
-Build a Thai-first, responsive programming lab for university Data Structures and Algorithms courses. Students browse by topic and difficulty, solve problems in Monaco, run visible examples, submit to the full test suite, request progressive hints on demand, and review progress. First-version recommendations use simple topic/difficulty rules and briefly explain each suggestion.
+### Long-term product vision
+
+Build a Thai-first tutoring platform, not a school administration or class-management system. Students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor helps students understand concepts and work through challenges with progressive guidance rather than immediately giving the answer. Subjects can use different activity types and evaluators: DSA code may be checked against visible and hidden tests; Flutter challenges may use behavior checks, UI tests, or screen comparisons; other subjects may use suitable practice, projects, quizzes, or rubrics.
+
+Shared experiences may eventually include subject and learning-path selection, tutor conversations, practice history, progress, overall learner levels, topic skill levels, milestone badges, and explainable next-step recommendations. Overall learner level represents broad milestones or engagement; skill level describes progress in a particular topic. Badges should recognize meaningful learning achievements rather than clicks or time spent.
+
+### Current MVP boundary
+
+The MVP remains focused on DSA labs using C/C++. Students browse problems by topic and difficulty, solve them in Monaco, run visible examples, submit to the full suite, request progressive hints on demand, and review basic progress. Multi-subject navigation and authoring, Flutter app evaluation screens, skill mastery levels, and badges are future work. Do not describe planned vision as implemented frontend behavior.
+
+### Implemented and verified frontend
+
+The live frontend has course/problem catalog and detail views, Google sign-in/session handling through FastAPI, C/C++ editing, separate run and submit flows, safe judging results, progressive hint requests, progress/history views, and a recommendation view. The tutor interaction currently requests one backend hint at a time; it is not an open-ended tutor conversation. Verification status is tracked below: implementation in the frontend does not by itself mean the complete live backend journey or release behavior is verified. The offline demo is a separate simulation.
+
+### Planned or undecided
+
+Broader subject experiences and subject-specific evaluation, lessons and non-code activities, Flutter assessment, overall learner levels, topic skill levels, milestone badges, adaptive recommendations, and draft recovery are not current verified features. Keep pending product, API, model, privacy, and release decisions open until agreed and implemented.
 
 - Frontend: Next.js, TypeScript, Monaco Editor.
 - Backend: FastAPI with PostgreSQL; FastAPI owns authentication and calls Judge0 and AI models.
@@ -14,7 +30,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - Agreed first language support: C17 and C++17.
 - Confirmed target: Thai interface; desktop and mobile; about three months; two student contributors.
 - Confirmed local backend address: `http://localhost:8000`. The contract comes from the FastAPI routers in `lab-tutor-be/app/api`.
-- MVP goal: course/problem pages, editor, separate visible-example run and full-suite submit, safe results, on-demand hint levels, basic progress, and explainable starter recommendations.
+- MVP goal: DSA course/problem pages, editor, separate visible-example run and full-suite submit, safe results, on-demand progressive hints, and basic progress. A recommendation view exists in the current frontend; adaptive recommendations and learner/skill levels remain future product work.
 
 ## Progress snapshot
 
@@ -93,7 +109,9 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [x] Send the current C++ editor code and a matching public feedback attempt during the local Qwen pilot. Keep the same hint level available after a model failure.
 - [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
 - [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.
-- [ ] **Blocked:** Verify all three hint levels, progress updates, and recommendations in a real signed-in browser. Review the authored Thai hints and fallback guidance for release.
+- [x] Verify all three authored and fallback levels, hint-count updates, and recommendation navigation in a real signed-in Edge session against isolated local FastAPI and PostgreSQL. The browser check used the Qwen pilot frontend branch with C selected.
+- [ ] **Release:** Localize fallback hints and recommendation reasons into Thai. Review the proposed wording and the reverse-array level 3 hint with the team. See the [tutor release review](docs/009-tutor-release-verification.md).
+- [ ] Recheck the signed-in flow after the pilot frontend merges into `develop`. Verify recommendation changes after a real judged submission.
 - **Milestone:** an authenticated student can request progressive help and see progress plus a useful next step.
 - **Depends on:** backend auth, hint, progress, and recommendation contracts and policies.
 
@@ -125,7 +143,7 @@ Build a Thai-first, responsive programming lab for university Data Structures an
 - [ ] Compile errors and safe test results; hidden test data stays private.
 - [ ] Optional help after failure and on-demand progressive tutor hints.
 - [ ] Progress for attempts, solved problems, hints, and topics.
-- [ ] Simple explainable topic/difficulty recommendations.
+- [x] Recommendation view backed by FastAPI; release wording and live behavior after judged attempts still need verification.
 - [ ] Accessible loading, empty, error, and pending states; stable end-to-end demo.
 
 ### Stretch checklist — only after MVP is stable

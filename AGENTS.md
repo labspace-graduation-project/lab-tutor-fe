@@ -2,7 +2,9 @@
 
 ## Project goal and current state
 
-Build a Thai-first, responsive programming-lab frontend for university Data Structures and Algorithms courses. Students should browse courses/problems by topic and difficulty, edit code, run visible examples, submit to the full test suite, request hints on demand one level at a time, and review progress. First-version recommendations can use simple topic/difficulty rules and should briefly explain each suggestion.
+**Product vision:** build a Thai-first tutoring platform where students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor should help students understand concepts and work through challenges with progressive guidance instead of immediately giving answers. The platform should support subject-appropriate activities and evaluation: for example, DSA code checked against visible and hidden tests, Flutter app challenges evaluated through behavior and UI checks (possibly screen comparisons), and other subjects assessed with suitable practice, projects, quizzes, or rubrics. This is a tutoring product, not a school administration or class-management system.
+
+**Current MVP:** a responsive DSA programming lab using C/C++. Students browse problems, edit code, run visible examples, submit to the full suite, request progressive hints, and review basic progress. The existing frontend also has a recommendations view backed by FastAPI; recommendations are not a claim of adaptive skill mastery. Multi-subject navigation and authoring, lessons and non-code activities, Flutter app evaluation screens, overall learner levels, topic skill levels, milestone badges, and broader personalized recommendations are future work unless implemented and verified.
 
 **Current state:** Next.js App Router, TypeScript, and Tailwind. The live screens use the FastAPI contract for Google sign-in, catalog, judging, hints, progress, history, and recommendations. The live workspace uses Monaco for C and C++, with a plain-text option. Drafts stay in memory while the workspace is mounted. The offline demo is separate. Live verification depends on the backend database and provider setup. Draft recovery is planned.
 
@@ -14,7 +16,7 @@ Build a Thai-first, responsive programming-lab frontend for university Data Stru
 - Agreed first course: Data Structures and Algorithms.
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
-- First-version focus: course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand hint levels, and basic progress. Adaptive recommendations can start as explainable topic/difficulty rules and become more sophisticated later.
+- First-version focus: DSA course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand progressive hints, and basic progress. Keep any current recommendation view distinct from future adaptive recommendations and skill-level features.
 - Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
@@ -27,7 +29,7 @@ Build a Thai-first, responsive programming-lab frontend for university Data Stru
 - Show public examples as provided, but show hidden-test outcomes only as safe aggregate/status information. Never reveal hidden inputs or expected outputs.
 - Keep visible-example runs distinct from full-suite submissions in labels, API calls, and results. Both must go through FastAPI; Judge0 remains backend-only.
 - A failed submission may offer a help action, but never display a hint automatically. Tutor help is requested by the student, reveals one useful hint level at a time, and does not provide a full solution by default. Send tutor requests through FastAPI with only contract-approved context.
-- Progress may include attempts, solved problems, hint requests, and topic progress. Recommendations can suggest reviewing a skill, practicing a similar problem, or trying a harder problem; include a short reason and do not present unagreed rules as implemented.
+- Progress may include attempts, solved problems, hint requests, and topic progress. Keep overall learner level (milestones or engagement) distinct from topic skill level (learning progress in a specific skill). Neither levels nor milestone badges are implemented unless verified; badges should recognize meaningful learning achievements, not clicks or time spent. Recommendations need a short reason and must not present unagreed rules as implemented.
 - Fine-tuning data may combine project-created and external data, but data sourcing, usage rights, and model selection are open decisions owned by backend/AI work. Do not put training data or model credentials in frontend code.
 - Keep controls keyboard accessible, use clear labels/status text, visible focus, and responsive layouts for desktop and mobile. Do not rely on color alone.
 
