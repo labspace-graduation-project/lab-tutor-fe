@@ -155,4 +155,4 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 - Do not invent API routes, request fields, response fields, auth behavior, or model behavior; check the agreed contract first.
 - Keep all auth, data, judging, progress, and AI-provider requests behind FastAPI.
 - Never expose secrets, credentials, or hidden test data in frontend code.
-- Keep commits small and easy to debug; commit and push in separate, incremental batches.
+- Start each change on a focused branch from the latest `develop`. Commit locally, run checks, then push the branch and open a pull request into `develop` for review. Follow the [Git workflow in AGENTS.md](AGENTS.md#git-workflow).
