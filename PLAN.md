@@ -82,7 +82,8 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [x] Verify the development lab expects a full program that reads input and prints one answer. Both C and C++ starter programs are published. Release approval and compiler verification remain open.
 - [x] Connect the Google account chooser, credential exchange, pending/error states, profile restore, and sign-out.
 - [x] Connect password sign-in, email-verified registration, and Google password setup to the [implemented FastAPI routes](README.md#username-and-password-sign-in). Verify invalid credentials against live FastAPI and the successful flows with browser test responses.
-- [ ] **Blocked:** Verify successful registration, password sign-in, session restore, and Google password setup with a real inbox and authorized test account. FastAPI needs SMTP configured before it can deliver verification codes.
+- [x] Add forgot and reset password screens, checked with browser test responses. [Reset screens](docs/014-password-reset-frontend.md)
+- [ ] **Blocked:** Verify successful registration, password sign-in, password reset, session restore, and Google password setup with a real inbox and authorized test account. FastAPI needs SMTP configured before it can deliver verification codes.
 - [x] Build the course list with loading, empty, error, and retry states.
 - [x] Build a course problem list with topic and difficulty labels and completion status from progress.
 - [x] Build the problem description view with constraints, public examples, and starter code.
