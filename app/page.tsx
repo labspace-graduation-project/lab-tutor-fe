@@ -7,6 +7,7 @@ import { ApiNotice, useApiData } from "./api-ui";
 import { Brand, Navigation, type Screen } from "./navigation";
 import { GoogleSignIn } from "./google-signin";
 import { PasswordForm } from "./password-form";
+import { ForgotPasswordForm } from "./password-reset";
 import { Catalog, StudentProgress } from "./student-pages";
 import { ProblemWorkspace } from "./workspace";
 
@@ -21,7 +22,7 @@ export default function Home() {
   const [profileOverride, setProfileOverride] = useState<Profile | null>();
   const profile = profileOverride === undefined ? session.data : profileOverride;
   const [view, setView] = useState<"signin" | "app" | "demo">();
-  const [signInMethod, setSignInMethod] = useState<"google" | "login" | "register">("google");
+  const [signInMethod, setSignInMethod] = useState<"google" | "login" | "register" | "forgot">("google");
   const shown = view ?? (profile ? "app" : "signin");
   const [authError, setAuthError] = useState<unknown>();
   const [authPending, setAuthPending] = useState(false);
@@ -71,7 +72,7 @@ export default function Home() {
           <p>ฝึกแก้โจทย์โครงสร้างข้อมูล พร้อมคำใบ้ทีละขั้นเมื่อคุณต้องการ</p>
         </section>
         <section className="signin-card" aria-labelledby="signin-title">
-          <h2 id="signin-title">{signInMethod === "register" ? "สมัครบัญชี" : signInMethod === "login" ? "เข้าสู่ระบบด้วยรหัสผ่าน" : "ยินดีต้อนรับ"}</h2>
+          <h2 id="signin-title">{signInMethod === "forgot" ? "ลืมรหัสผ่าน" : signInMethod === "register" ? "สมัครบัญชี" : signInMethod === "login" ? "เข้าสู่ระบบด้วยรหัสผ่าน" : "ยินดีต้อนรับ"}</h2>
           <p>เข้าสู่ระบบเพื่อส่งโค้ด ขอคำใบ้ และบันทึกความก้าวหน้า</p>
           {session.error != null && profileOverride === undefined && (
             <ApiNotice error={session.error} retry={session.retry} />
@@ -88,9 +89,16 @@ export default function Home() {
                 </button>
               </div>
             </>
+          ) : signInMethod === "forgot" ? (
+            <ForgotPasswordForm onBack={() => setSignInMethod("login")} />
           ) : (
             <PasswordForm key={signInMethod} mode={signInMethod} onSuccess={signedIn}
               onBack={() => setSignInMethod("google")} />
+          )}
+          {signInMethod === "login" && (
+            <div className="live-actions">
+              <button className="secondary-button" onClick={() => setSignInMethod("forgot")}>ลืมรหัสผ่าน?</button>
+            </div>
           )}
           {authPending && <p role="status">กำลังเข้าสู่ระบบ…</p>}
           {authError != null && <ApiNotice error={authError} />}
