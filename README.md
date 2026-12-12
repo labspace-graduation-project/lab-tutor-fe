@@ -28,7 +28,7 @@ Authentication, saved progress, tutor requests, and evaluation go through FastAP
 
 ## Use the site
 
-- **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear.
+- **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear. Filter the problem list by topic, difficulty, or solved status. Filters apply to the current page of 25.
 - **Google sign-in** opens the account chooser. The frontend sends the returned ID token to FastAPI. FastAPI verifies it and sets an HTTP-only session cookie, which the browser manages. The frontend checks the profile on reload. Match the frontend public client ID to backend `GOOGLE_CLIENT_ID` and add `http://localhost:3000` as an authorized JavaScript origin in Google Cloud. [Google sign-in reference](https://developers.google.com/identity/gsi/web/reference/js-reference)
 - **รันตัวอย่าง** checks the visible examples. **ส่งตรวจทั้งหมด** submits to the full test suite. Both show the verdict and any visible output. A full submission can also show how many hidden cases passed. The backend returns a compile-error status without detailed compiler messages.
 - **ขอคำใบ้** retrieves one hint at a time across three levels (nudge, direction, detailed guidance without full code). The backend supplies reviewed hints or general fallback guidance. Each student gets at most 10 hint requests per problem; the remaining count is shown when the backend reports it (currently the Qwen C++ pilot).

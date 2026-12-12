@@ -73,13 +73,45 @@ function ProblemListPage({ id, offset, paginate, openProblem, solved }: {
 }) {
   const load = useCallback((signal: AbortSignal) => api.problems(id, offset, signal), [id, offset]);
   const { data, error, retry } = useApiData(load);
+  const [topic, setTopic] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const [status, setStatus] = useState("");
+  // shortcut: filters cover only the loaded page; move them to the API when a course passes pageSize problems.
+  const shown = data?.filter((problem) => (!topic || problem.topic === topic)
+    && (!difficulty || problem.difficulty === difficulty)
+    && (!status || solved.has(problem.id) === (status === "solved"))) ?? [];
   return (
     <section className="panel mock-card" aria-labelledby="lab-list-title">
       <h2 id="lab-list-title">โจทย์ฝึกปฏิบัติ</h2>
       {!data ? <ApiNotice error={error} retry={retry} /> : (
         <>
-          {data.length === 0 && <p>ยังไม่มีโจทย์ที่เผยแพร่ในหน้านี้</p>}
-          {data.map((problem) => (
+          {data.length === 0 ? <p>ยังไม่มีโจทย์ที่เผยแพร่ในหน้านี้</p> : (
+            <div className="live-actions">
+              <label>หัวข้อ{" "}
+                <select value={topic} onChange={(event) => setTopic(event.target.value)}>
+                  <option value="">ทั้งหมด</option>
+                  {[...new Set(data.map((problem) => problem.topic))].map((name) => <option key={name}>{name}</option>)}
+                </select>
+              </label>
+              <label>ระดับความยาก{" "}
+                <select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+                  <option value="">ทั้งหมด</option>
+                  {Object.entries(difficultyLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+              {solved.size > 0 && (
+                <label>สถานะ{" "}
+                  <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                    <option value="">ทั้งหมด</option>
+                    <option value="solved">ผ่านแล้ว</option>
+                    <option value="unsolved">ยังไม่ผ่าน</option>
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
+          {data.length > 0 && shown.length === 0 && <p role="status">ไม่มีโจทย์ที่ตรงกับตัวกรองในหน้านี้</p>}
+          {shown.map((problem) => (
             <button className="lab-row" key={problem.id} onClick={() => openProblem(problem.id, id)}>
               <span className="lab-info">
                 <b>{problem.title}</b><small>{problem.topic} · {difficultyLabel[problem.difficulty]}</small>
