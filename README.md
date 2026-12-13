@@ -74,7 +74,7 @@ Apply the backend password-account migration and configure SMTP, the service tha
 
 ## Thai tutor chat and saved history
 
-The frontend follows [backend decision 028](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/028-tutor-chat-design.md). The chat endpoints are pending. When GET /tutor/capabilities returns chat=true, the problem page shows **ถามติวเตอร์ AI** below hints. GET and POST /problems/{id}/chat load history and send questions through FastAPI. The student confirms age 18+ and acknowledges Google review before sending. Only that confirmation is saved locally for chat, by account. Each send can include current code up to 6,000 characters and a matching attempt. Longer code is omitted. Retry preserves the question and request ID.
+The frontend follows [backend decision 028](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/028-tutor-chat-design.md). The backend endpoints are merged; staging does not enable chat yet. When GET /tutor/capabilities returns chat=true, the problem page shows **ถามติวเตอร์ AI** below hints. GET and POST /problems/{id}/chat load history and send questions through FastAPI. The student confirms age 18+ and acknowledges Google review before sending. Only that confirmation is saved locally for chat, by account. Each send can include current code up to 6,000 characters and a matching attempt. Longer code is omitted. Retry preserves the question and request ID.
 
 The agreed budget covers 10 successful AI replies per problem per student, including conceptual questions and previous AI hints. The server supplies the remaining count. Prewritten hints remain separate. Reopening exact submission code is future work. See [V1 staging checks](docs/016-v1-frontend.md).
 
