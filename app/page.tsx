@@ -24,6 +24,7 @@ export default function Home() {
   const profile = profileOverride === undefined ? session.data : profileOverride;
   const [view, setView] = useState<"signin" | "app" | "demo">();
   const [signInMethod, setSignInMethod] = useState<"google" | "login" | "register" | "forgot">("google");
+  const checkingSession = view === undefined && profile === undefined && session.error == null;
   const shown = view ?? (profile ? "app" : "signin");
   const [authError, setAuthError] = useState<unknown>();
   const [authPending, setAuthPending] = useState(false);
@@ -61,6 +62,15 @@ export default function Home() {
       if (!controller.signal.aborted) setAuthPending(false);
     }
   }, []);
+
+  if (checkingSession) {
+    return (
+      <main className="session-loading">
+        <Brand />
+        <p role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+      </main>
+    );
+  }
 
   if (shown === "demo") return <Demo onExit={() => setView(profile ? "app" : "signin")} />;
 
