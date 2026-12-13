@@ -66,7 +66,7 @@ Apply the backend password-account migration and configure SMTP, the service tha
 
 Signed-in students will be able to attempt any published problem, reopen the exact code from their own full submissions, and continue a saved tutor chat across signed-in devices. The 10-hint limit per problem is agreed and enforced by the backend; the frontend shows the remaining count only when the backend returns it. The count should carry across submissions and conversations. Whether conceptual chat stays available after the budget is exhausted, and the saved chat itself, are not implemented.
 
-Password-first users will be able to link Google from their existing account and keep using their password to sign in. The **Forgot password** form asks for the username and shows a generic confirmation. The email link opens a form for setting a new password.
+Password-first users can select **เชื่อมบัญชี Google** after signing in, and keep using their password too. The button needs the backend `google_linked` profile field. The **Forgot password** form asks for the username and shows a generic confirmation. The email link opens a form for setting a new password.
 
 ## FastAPI contract
 
@@ -77,6 +77,7 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Sign-in and session | `POST /auth/google` with `{ "credential": "<Google ID token>" }`, `GET /me`, `POST /auth/logout` |
 | Password sign-in | `POST /auth/login` with `username` and `password` |
 | Registration | `POST /auth/register/email` with `email`, then `POST /auth/register` with `username`, `password`, and `email_token` |
+| Link Google to a password account | `POST /auth/google/link` with a fresh Google `credential` |
 | Add password to Google account | `POST /auth/password/setup/email` with `email`, then `POST /auth/password/setup` with `username`, `password`, `email_token`, and a fresh Google `credential` |
 | Catalog | `GET /courses`, `GET /courses/{course_id}/problems`, `GET /problems/{problem_id}` |
 | Judging | `POST /runs` or `POST /submissions` with `problem_id`, `language` (`c` or `cpp`), and `source_code`. Both return HTTP 202 with an attempt ID. Read `GET /submissions/{attempt_id}` every two seconds while queued or running. |
