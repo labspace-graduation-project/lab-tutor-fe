@@ -97,22 +97,6 @@ function readDraft(studentId: number | undefined, problemId: number, language: L
   }
 }
 
-const hintKey = (studentId: number, problemId: number, language: Language) =>
-  `lab-tutor:hints:v1:${studentId}:${problemId}:${language}`;
-
-// Per-tab storage so a reload or problem switch resumes at the next level instead of re-spending quota.
-function readHints(key: string | null): Hint[] {
-  if (!key || typeof window === "undefined") return [];
-  try {
-    const saved: unknown = JSON.parse(window.sessionStorage.getItem(key) ?? "[]");
-    return Array.isArray(saved) ? saved.slice(0, 3).filter((hint): hint is Hint => (
-      typeof hint?.level === "number" && typeof hint?.hint === "string"
-    )) : [];
-  } catch {
-    return [];
-  }
-}
-
 function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: WorkspaceProps & { problem: Problem }) {
   const [language, setLanguage] = useState<Language>("c");
   const studentId = profile?.id;
@@ -177,7 +161,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             </section>
           ))}
         </div>
-        <Tutor key={language} problemId={problem.id} profile={profile} onSignIn={onSignIn}
+        <Tutor key={problem.id} problemId={problem.id} profile={profile} onSignIn={onSignIn}
           onSessionExpired={onSessionExpired} onActivity={onActivity} offerHelp={failedSubmission}
           language={language} code={code} attemptId={feedbackAttempt} />
       </section>
@@ -240,6 +224,12 @@ function AttemptResult({ title, operation, onSessionExpired }: {
       {!expired && error != null && attempt && isPending(attempt) && (
         <button className="secondary-button" onClick={resume}>ตรวจสอบรายการเดิมอีกครั้ง</button>
       )}
+      {attempt?.compile_output && (
+        <>
+          <h3>ข้อความจากคอมไพเลอร์</h3>
+          <pre className="live-text">{attempt.compile_output}</pre>
+        </>
+      )}
       {attempt && attempt.visible_results.length > 0 && (
         <ul>
           {attempt.visible_results.map((result) => (
@@ -262,42 +252,51 @@ function Tutor({
 }: WorkspaceProps & {
   problemId: number; offerHelp: boolean; language: Language; code: string; attemptId?: string;
 }) {
-  const storageKey = profile ? hintKey(profile.id, problemId, language) : null;
-  const [hints, setHints] = useState<Hint[]>(() => readHints(storageKey));
+  const [added, setAdded] = useState<Hint[]>([]);
+  const loadHistory = useCallback((signal: AbortSignal) => api.hintHistory(problemId, signal), [problemId]);
+  const history = useApiData(loadHistory, profile !== null);
+  // A hint requested in this view replaces the saved one for its level.
+  const hints = [...new Map([...(history.data ?? []), ...added].map((hint) => [hint.level, hint])).values()]
+    .sort((a, b) => a.level - b.level);
+  // The lowest level still missing: older histories can have gaps.
+  const nextLevel = [1, 2, 3].find((level) => !hints.some((hint) => hint.level === level)) ?? 4;
+  // Until the saved hints are known, asking for one could spend quota on a level already received.
+  const historyReady = history.data !== undefined;
+  // One key per level being asked for, so a retry cannot spend a second quota slot.
+  const requestKey = useRef<{ level: number; id: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const request = useRef<AbortController | null>(null);
   const capability = useApiData(api.tutorCapabilities, profile !== null);
   const pilot = language === "cpp" && capability.data?.qwen_cpp_pilot === true;
   useEffect(() => () => request.current?.abort(), []);
-  const expired = error instanceof ApiError && error.status === 401;
+  const expired = [error, history.error].some((failure) => failure instanceof ApiError && failure.status === 401);
   const unavailable = pilot && error instanceof ApiError && error.status === 503;
   const invalidCode = pilot && (!code.trim() || Array.from(code).length > 3800 || code.includes("\0"));
-  const remainingQuota = hints.at(-1)?.quota_remaining;
+  const quotas = hints.flatMap((hint) => hint.quota_remaining ?? []);
+  const remainingQuota = quotas.length ? Math.min(...quotas) : undefined;
   const quotaExhausted = pilot && (remainingQuota === 0 || (
     error instanceof ApiError && error.status === 429 && error.retryAfter === null
   ));
 
   async function getHint() {
-    if (request.current || hints.length >= 3 || !capability.data || invalidCode || quotaExhausted) return;
+    if (request.current || nextLevel > 3 || !historyReady || !capability.data || invalidCode || quotaExhausted) return;
     const controller = new AbortController();
     request.current = controller;
     setError(undefined);
     setPending(true);
     try {
-      const level = hints.length + 1;
+      const level = nextLevel;
+      if (requestKey.current?.level !== level) requestKey.current = null;
       const selection: HintSelection | Pick<HintSelection, "level"> = capability.data.legacy ? { level } : {
         level,
         language,
-        ...(pilot ? { source_code: code, attempt_id: attemptId } : {}),
+        ...(pilot ? { source_code: code, attempt_id: attemptId, request_id: (requestKey.current ??= { level, id: crypto.randomUUID() }).id } : {}),
       };
       const hint = await api.hint(problemId, selection, controller.signal);
       if (controller.signal.aborted) return;
-      const next = [...hints, hint];
-      setHints(next);
-      try {
-        if (storageKey) window.sessionStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {} // shortcut: hints just aren't resumed if storage is blocked
+      requestKey.current = null;
+      setAdded((shown) => [...shown, hint]);
       onActivity();
     } catch (error) {
       if (!controller.signal.aborted) setError(error);
@@ -315,16 +314,18 @@ function Tutor({
         {hints.map((hint) => <p className="live-text" key={hint.level}><strong>คำใบ้ {hint.level}</strong> {hint.hint}</p>)}
         {pending && <p>กำลังโหลดคำใบ้…</p>}
       </div>
-      {unavailable ? <p role="status">AI hint unavailable. Please try again.</p>
+      {unavailable ? <p role="status">คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง</p>
         : error != null && !quotaExhausted && <ApiNotice error={error} />}
       {quotaExhausted ? <p role="status">ใช้คำใบ้ AI สำหรับโจทย์นี้ครบแล้ว</p>
         : remainingQuota !== undefined && <p role="status">คำใบ้ AI คงเหลือ {remainingQuota} ครั้ง</p>}
       {capability.error != null && <ApiNotice error={capability.error} retry={capability.retry} />}
+      {history.error != null && <ApiNotice error={history.error} retry={history.retry} />}
       {invalidCode && <p role="status">ใส่โค้ด C++ ไม่เกิน 3,800 ตัวอักษรเพื่อขอคำใบ้</p>}
       {!profile || expired ? (
         <button className="secondary-button" onClick={expired ? onSessionExpired : onSignIn}>เข้าสู่ระบบเพื่อขอคำใบ้</button>
-      ) : hints.length < 3 && (
-        <button className="secondary-button" disabled={pending || !capability.data || invalidCode || quotaExhausted}
+      ) : nextLevel <= 3 && (
+        <button className="secondary-button"
+          disabled={pending || !historyReady || !capability.data || invalidCode || quotaExhausted}
           onClick={() => void getHint()}>
           {hints.length ? "ขอคำใบ้ถัดไป" : "ขอคำใบ้"}
         </button>

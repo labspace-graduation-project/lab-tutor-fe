@@ -1,5 +1,26 @@
 # Contributor Instructions
 
+## Mandatory task tracking
+
+This workflow applies to every project task, regardless of size, including frontend, backend, AI model, database, documentation, and bug fixes. Follow it in every session.
+
+### Before starting
+
+1. Review [PLAN.md](PLAN.md) and the [Linear project](https://linear.app/graduate-project-ai-tutor/project/ai-tutor-for-data-structures-and-algorithms-c-and-c-e28293bbc677) for current status, requirements, acceptance criteria, and dependencies.
+2. Find the corresponding issue by checking links in the plan and searching Linear. Reuse the existing issue. Create one in the project only after confirming there is no match. Record the acceptance criteria and known dependencies in the issue.
+3. Move the issue to **In Progress** and record its ID, link, and status in `PLAN.md` before starting implementation.
+
+### During the task
+
+- Keep `PLAN.md` and Linear synchronized whenever the scope, status, dependencies, or next steps change. Record blockers, technical decisions, unresolved issues, and changes to the original plan in both places.
+- If Linear cannot be read or updated, record what failed and the exact pending updates in `PLAN.md`, and report the synchronization failure in the handoff. When access returns, search for the issue again before creating anything, apply the pending updates, and confirm the records agree before clearing the pending note. Keep the task open while synchronization is pending.
+
+### Definition of Done
+
+- Review the diff against the acceptance criteria and run the relevant tests and checks. For documentation, verify the instructions and references. Record actual outcomes and explain any checks that could not run.
+- Update `PLAN.md` with what was completed, implementation details, verification results, remaining issues, and next steps. Update the linked Linear issue with the change summary, verification results, and corresponding status. Synchronization is required for completion.
+- Mark the issue **Done** and check off the corresponding plan item only when all acceptance criteria are satisfied, verification is complete, and both records reflect the outcome. If work, required verification, or synchronization is pending, retain an appropriate open status and document what remains.
+
 ## Project goal and current state
 
 **Product vision:** build a Thai-first tutoring platform where students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor should help students understand concepts and work through challenges with progressive guidance instead of immediately giving answers. The platform should support subject-appropriate activities and evaluation: for example, DSA code checked against visible and hidden tests, Flutter app challenges evaluated through behavior and UI checks (possibly screen comparisons), and other subjects assessed with suitable practice, projects, quizzes, or rubrics. This is a tutoring product, not a school administration or class-management system.
@@ -17,7 +38,7 @@
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
 - First-version focus: DSA course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand progressive hints, and basic progress. Keep any current recommendation view distinct from future adaptive recommendations and skill-level features.
-- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
+- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
@@ -50,7 +71,7 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 ## Open decisions: do not assume
 
 - Production origins, browser session verification, and release environment setup. The local FastAPI base is `http://localhost:8000`.
-- First lab starter code and submission format, Judge0 compiler versions, and whether to support safe compiler diagnostics.
+- First lab starter code and submission format, and Judge0 compiler versions.
 - Whether English UI/content is also required and the remaining exact course/problem scope beyond the agreed first lab.
 - Saved drafts survive refresh, closing the tab, and sign-out. Expiration and additional shared-device controls remain open. See [the draft retention decision](docs/011-draft-retention.md).
 - Hosting, browser support, code privacy/retention policy, and production release criteria.

@@ -25,11 +25,14 @@ export type Attempt = {
   status: AttemptStatus;
   visible_results: { example: number; status: Verdict; stdout: string }[];
   hidden_summary: { passed: number; total: number } | null;
+  compile_output?: string | null;
 };
 export type Hint = {
   problem_id: number; level: number; hint: string; source: "authored" | "fallback" | "qwen"; quota_remaining?: number;
 };
-export type HintSelection = { level: number; language: Language; source_code?: string; attempt_id?: string };
+export type HintSelection = {
+  level: number; language: Language; source_code?: string; attempt_id?: string; request_id?: string;
+};
 type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean };
 export type Progress = {
   total_problems: number;
@@ -86,6 +89,10 @@ export const api = {
     request<void>("/auth/password/setup/email", signal, "POST", { email }, { empty: true }),
   setupPassword: (credentials: VerifiedCredentials, credential: string, signal: AbortSignal) =>
     request<Profile>("/auth/password/setup", signal, "POST", { ...credentials, credential }),
+  forgotPassword: (username: string, signal: AbortSignal) =>
+    request<void>("/auth/password/forgot", signal, "POST", { username }, { empty: true }),
+  resetPassword: (token: string, password: string, signal: AbortSignal) =>
+    request<void>("/auth/password/reset", signal, "POST", { token, password }),
   logout: (signal: AbortSignal) => request<void>("/auth/logout", signal, "POST"),
   courses: (offset: number, signal: AbortSignal) => request<Course[]>(`/courses${page(offset)}`, signal),
   problems: (id: number, offset: number, signal: AbortSignal) =>
@@ -107,6 +114,15 @@ export const api = {
     request<Hint>(`/problems/${id}/hints`, signal, "POST", selection, {
       timeout: "source_code" in selection ? 65000 : undefined,
     }),
+  hintHistory: async (id: number, signal: AbortSignal) => {
+    try {
+      return await request<Hint[]>(`/problems/${id}/hints`, signal);
+    } catch (error) {
+      // Older backends only accept POST on this path.
+      if (error instanceof ApiError && (error.status === 404 || error.status === 405)) return [];
+      throw error;
+    }
+  },
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
   history: (offset: number, signal: AbortSignal) => request<AttemptSummary[]>(`/me/submissions${page(offset)}`, signal),
   recommendations: (signal: AbortSignal) => request<Recommendation[]>("/me/recommendations", signal),

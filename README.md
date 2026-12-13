@@ -12,6 +12,10 @@ The current MVP is a DSA programming lab using C/C++: students browse problems, 
 
 Authentication, saved progress, tutor requests, and evaluation go through FastAPI. The browser does not connect directly to databases, Judge0, or model APIs, and must not expose secrets or hidden tests.
 
+## Contributing
+
+For every project task, review [PLAN.md](PLAN.md) and the [Linear project](https://linear.app/graduate-project-ai-tutor/project/ai-tutor-for-data-structures-and-algorithms-c-and-c-e28293bbc677), then move the matching issue to **In Progress** before implementing the change. Follow the [mandatory task-tracking workflow](AGENTS.md#mandatory-task-tracking) and the [Git workflow](AGENTS.md#git-workflow). Updating the plan and the Linear issue after review and verification is part of the [Definition of Done](AGENTS.md#definition-of-done).
+
 ## Start locally
 
 1. Install Node.js with npm. From `lab-tutor-fe`, run `npm ci`. Use `npm.cmd` if PowerShell blocks `npm.ps1`.
@@ -28,9 +32,9 @@ Authentication, saved progress, tutor requests, and evaluation go through FastAP
 
 ## Use the site
 
-- **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear.
+- **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear. Filter the problem list by topic, difficulty, or solved status. Filters apply to the current page of 25.
 - **Google sign-in** opens the account chooser. The frontend sends the returned ID token to FastAPI. FastAPI verifies it and sets an HTTP-only session cookie, which the browser manages. The frontend checks the profile on reload. Match the frontend public client ID to backend `GOOGLE_CLIENT_ID` and add `http://localhost:3000` as an authorized JavaScript origin in Google Cloud. [Google sign-in reference](https://developers.google.com/identity/gsi/web/reference/js-reference)
-- **รันตัวอย่าง** checks the visible examples. **ส่งตรวจทั้งหมด** submits to the full test suite. Both show the verdict and any visible output. A full submission can also show how many hidden cases passed. The backend returns a compile-error status without detailed compiler messages.
+- **รันตัวอย่าง** checks the visible examples. **ส่งตรวจทั้งหมด** submits to the full test suite. Both show the verdict and any visible output. A full submission can also show how many hidden cases passed. A compile error also shows the compiler's message, when the backend provides it.
 - **ขอคำใบ้** retrieves one hint at a time across three levels (nudge, direction, detailed guidance without full code). The backend supplies reviewed hints or general fallback guidance. Each student gets at most 10 hint requests per problem; the remaining count is shown when the backend reports it (currently the Qwen C++ pilot).
 - **ความก้าวหน้า** shows submission and hint counts, topic progress, judging history, and recommended problems with reasons.
 - **เปิดเว็บตัวอย่าง** opens an offline simulation of the sample lab. The simulated results reset when you exit or refresh.
@@ -58,6 +62,8 @@ To populate a local database, follow the five-lab seed instructions in the sibli
 2. To register, select **สมัครบัญชี**, enter a recovery email, and select **ส่งรหัสยืนยัน**. Paste the emailed code, choose a username and password, and select **สร้างบัญชี**. The code expires after 15 minutes. Wait 90 seconds before requesting a new code.
 3. If you already use Google sign-in, sign in and select **เพิ่มชื่อผู้ใช้และรหัสผ่าน**. Request an email code, enter the code and your new credentials, and confirm with the same Google account. Both sign-in methods then use the same account and progress history.
 
+If you forget your password, select **ใช้ชื่อผู้ใช้และรหัสผ่าน**, then **ลืมรหัสผ่าน?** and enter your username. The page shows the same confirmation whether or not the account exists. The emailed link opens `/reset-password`, works once, and expires after 15 minutes. Resetting signs the account out everywhere; sign in with the new password.
+
 Usernames use 3–32 English letters, digits, or underscores. Matching ignores case. Passwords use 15–128 characters and preserve spaces and case. The frontend sends credentials to FastAPI and uses the browser-managed session cookie.
 
 Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](../lab-tutor-be/README.md#username-and-password-sign-in).
@@ -66,7 +72,7 @@ Apply the backend password-account migration and configure SMTP, the service tha
 
 Signed-in students will be able to attempt any published problem, reopen the exact code from their own full submissions, and continue a saved tutor chat across signed-in devices. The 10-hint limit per problem is agreed and enforced by the backend; the frontend shows the remaining count only when the backend returns it. The count should carry across submissions and conversations. Whether conceptual chat stays available after the budget is exhausted, and the saved chat itself, are not implemented.
 
-Password-first users can select **เชื่อมบัญชี Google** after signing in, and keep using their password too. The button needs the backend `google_linked` profile field. The **Forgot password** form asks for the username and shows a generic confirmation. The email link opens a form for setting a new password.
+Password-first users can select **เชื่อมบัญชี Google** after signing in, and keep using their password too. The button needs the backend `google_linked` profile field.
 
 ## FastAPI contract
 
@@ -78,13 +84,14 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Password sign-in | `POST /auth/login` with `username` and `password` |
 | Registration | `POST /auth/register/email` with `email`, then `POST /auth/register` with `username`, `password`, and `email_token` |
 | Link Google to a password account | `POST /auth/google/link` with a fresh Google `credential` |
+| Forgot password | `POST /auth/password/forgot` with `username`, then `POST /auth/password/reset` with the emailed `token` and a new `password` |
 | Add password to Google account | `POST /auth/password/setup/email` with `email`, then `POST /auth/password/setup` with `username`, `password`, `email_token`, and a fresh Google `credential` |
 | Catalog | `GET /courses`, `GET /courses/{course_id}/problems`, `GET /problems/{problem_id}` |
 | Judging | `POST /runs` or `POST /submissions` with `problem_id`, `language` (`c` or `cpp`), and `source_code`. Both return HTTP 202 with an attempt ID. Read `GET /submissions/{attempt_id}` every two seconds while queued or running. |
-| Hints | `GET /tutor/capabilities` reports whether the local C++ pilot is enabled. `POST /problems/{problem_id}/hints` takes `level` and `language`. With the C++ pilot enabled, also send the active `source_code` and optionally the matching completed `attempt_id`. |
+| Hints | `GET /tutor/capabilities` reports whether the local C++ pilot is enabled. `POST /problems/{problem_id}/hints` takes `level` and `language`. With the C++ pilot enabled, also send the active `source_code`, a `request_id` for safe retries, and optionally the matching completed `attempt_id`. `GET` on the same path returns the saved hints. |
 | Learning activity | `GET /me/progress`, `GET /me/submissions`, `GET /me/recommendations` |
 
-Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. The frontend sends editor code only when the student requests a C++ pilot hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “AI hint unavailable. Please try again.” The student can retry the same level.
+Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. The frontend sends editor code only when the student requests a C++ pilot hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง” (AI hint unavailable). The student can retry the same level.
 
 ## Checks and troubleshooting
 
