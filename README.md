@@ -32,7 +32,7 @@ For every project task, review [PLAN.md](PLAN.md) and the [Linear project](https
 
 ## Staging
 
-Set `NEXT_PUBLIC_API_BASE_URL=/` and server-only `FASTAPI_ORIGIN=https://lab-tutor-staging.onrender.com` in the Vercel preview environment. Redeploy after changing either setting. The Next.js route forwards GET and POST requests under `/api/v1` and passes through FastAPI's session cookie. This keeps the browser on the frontend origin. The backend still validates the original browser origin and handles authentication. Register the exact frontend origin with FastAPI and Google.
+Set `NEXT_PUBLIC_API_BASE_URL=/` and server-only `FASTAPI_ORIGIN=https://lab-tutor-staging.onrender.com` in the Vercel preview environment. Redeploy after changing either setting. The Next.js route forwards GET and POST requests under `/api/v1` and passes through FastAPI's session cookie. This keeps the browser on the frontend origin. The backend still validates the original browser origin and handles authentication. Also set the server-only `PROXY_SECRET` to the same random value (32 or more characters) in Vercel and FastAPI. Without it, all students share one sign-in rate limit. The route reads the student's address from `x-forwarded-for`, which Vercel overwrites; another host needs the same guarantee. Register the exact frontend origin with FastAPI and Google.
 
 ## Use the site
 

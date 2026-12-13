@@ -16,6 +16,14 @@ async function forward(request: NextRequest) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // FastAPI rate-limits sign-in per client. Vercel overwrites x-forwarded-for, so it cannot be spoofed there.
+  const secret = process.env.PROXY_SECRET;
+  const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  if (secret && clientIp) {
+    headers.set("x-proxy-secret", secret);
+    headers.set("x-client-ip", clientIp);
+  }
+
   const session = request.cookies.get(sessionName);
   if (session) headers.set("cookie", `${sessionName}=${encodeURIComponent(session.value)}`);
 
