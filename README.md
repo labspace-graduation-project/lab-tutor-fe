@@ -30,6 +30,10 @@ For every project task, review [PLAN.md](PLAN.md) and the [Linear project](https
 3. Follow the README in the sibling `lab-tutor-be` repository. Set `DATABASE_URL` in the backend environment and apply its migrations. Start FastAPI on port 8000. For local HTTP, set `FRONTEND_ORIGIN=http://localhost:3000` and `SESSION_COOKIE_SECURE=false` in the backend. For judging, configure Judge0, load reviewed test cases, and start the backend worker.
 4. Run `npm run dev` and open `http://localhost:3000`. Use `localhost` for both services so the browser can send its session cookie. Restart Next.js after changing the environment file.
 
+## Staging
+
+Set `NEXT_PUBLIC_API_BASE_URL=/` and server-only `FASTAPI_ORIGIN=https://lab-tutor-staging.onrender.com` in the Vercel preview environment. Redeploy after changing either setting. The Next.js route forwards GET and POST requests under `/api/v1` and passes through FastAPI's session cookie. This keeps the browser on the frontend origin. The backend still validates the original browser origin and handles authentication. Also set the server-only `PROXY_SECRET` to the same random value (32 or more characters) in Vercel and FastAPI. Without it, all students share one sign-in rate limit. The route reads the student's address from `x-forwarded-for`, which Vercel overwrites; another host needs the same guarantee. Register the exact frontend origin with FastAPI and Google.
+
 ## Use the site
 
 - **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear. Filter the problem list by topic, difficulty, or solved status. Filters apply to the current page of 25.
