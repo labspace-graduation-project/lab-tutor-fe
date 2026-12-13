@@ -231,3 +231,4 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
   - Passed: five reference solutions (1000/1000 runs each), ten starters compile, mock-API layout, contrast, labels and keyboard checks at 1366 px, 320 px and doubled text; staging catalog, lab, first hint and progress.
   - Fixable: hidden cases never exceed n=5 although the limit is 1000; the refused-Run message blames the account or address; password sign-up buttons show without email; no security headers in the frontend.
   - Not checked: full Submit journey with a real account, screen reader, backend dependency audit, five-lab Thai wording, sandbox escape tests.
+  - Backend update: [lab-tutor-be#31](https://github.com/labspace-graduation-project/lab-tutor-be/pull/31) lets listed team emails use the public judge. It is merged but not on staging yet.
