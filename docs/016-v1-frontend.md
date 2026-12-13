@@ -12,9 +12,11 @@ Lint, TypeScript and the production build passed. Playwright drove that build in
 
 ## Staging and release checklist
 
-Vercel project discovery returned 403. No deployment or environment changes were made.
+[Staging frontend](https://lab-tutor-fe-yoshi4489s-projects.vercel.app) · The first build defaulted to production and was canceled before completion. The explicit staging deployment reached READY. Authenticated checks returned HTTP 200 for the Thai landing page and password reset page. Unauthenticated requests returned HTTP 302. The deployed client bundle contains the public Google client ID. Use **เปิดเว็บตัวอย่าง** while FastAPI is unavailable. The live catalog and session are unverified.
 
-1. Confirm the staging team and project. Set `NEXT_PUBLIC_API_BASE_URL` to the HTTPS FastAPI base without `/api/v1` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the public web client ID accepted by FastAPI in the staging environment. Use the staging origin for Google JavaScript origins and FastAPI credentialed requests. Rebuild and deploy the reviewed commit to staging.
+Vercel access was restored on 2026-12-13. The team project is `yoshi4489s-projects/lab-tutor-fe`. The GitHub organization was unavailable to the Vercel integration, so the build uses tracked application and package files from commit `6850897`. Future pushes need a new upload until Git integration is configured.
+
+1. The preview settings use the existing Google web client ID and a temporary same-origin API base (`/`) while FastAPI is offline. Once deployed, set `NEXT_PUBLIC_API_BASE_URL` to the HTTPS FastAPI base without `/api/v1`. Match the Google web client ID in FastAPI. Authorize the staging origin in Google and FastAPI for credentialed requests. Rebuild and deploy to staging.
 2. Open the catalog, sign in with a test account and refresh. Check that `/api/v1/me` still returns the same student. Verify Google sign-in, real reset email and account linking. Do not copy tokens into test reports.
 3. Run visible examples, submit to the full suite and try a compile error. Confirm the compiler message, aggregate hidden results, saved hints after reopening, progress and recommendation reasons.
 4. Once backend chat is available, confirm the capability flag, test a synthetic question and reopen on a second device. Verify that retry spends at most one slot and that authored hints remain available at zero. Keep provider settings on FastAPI.
