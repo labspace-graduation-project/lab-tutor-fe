@@ -56,6 +56,9 @@ export type AttemptSummary = Pick<Attempt, "id" | "problem_id" | "kind" | "langu
 
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
 
+// Sign-up, password setup and reset need the backend to send email. Password sign-in does not.
+export const emailAuth = process.env.NEXT_PUBLIC_EMAIL_AUTH !== "off";
+
 export class ApiError extends Error {
   constructor(readonly status: number, readonly retryAfter: string | null) {
     super(`FastAPI HTTP ${status}`);
