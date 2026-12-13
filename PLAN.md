@@ -223,3 +223,5 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
   - Hints and chat now show one shared reply count.
   - Lint, typecheck and build passed. Chromium with a mock API passed the loading screen, both counter directions and the forwarded headers. Backend pytest: 132 passed, 9 live skipped.
   - Reviewed and merged #19, #20 and #21 into `develop` on 2026-12-13 at the owner's request. Remaining: enable chat on Render, redeploy staging, then live account, judging, chat and accessibility checks before the release PR.
+
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · 2026-12-13 staging update: Render runs backend 1f43a49 (chore/v1-staging-checks fast-forwarded to develop). PROXY_SECRET is set on Render. Vercel staging serves frontend 9d78deb; courses 200, guest /me 401, logout 204, chat=false. Pending: the same PROXY_SECRET on Vercel then redeploy (sign-in limit is still shared until then), and GEMINI_API_KEY plus TUTOR_CHAT=true on Render.
