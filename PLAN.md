@@ -223,3 +223,11 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
   - Hints and chat now show one shared reply count.
   - Lint, typecheck and build passed. Chromium with a mock API passed the loading screen, both counter directions and the forwarded headers. Backend pytest: 132 passed, 9 live skipped.
   - Reviewed and merged #19, #20 and #21 into `develop` on 2026-12-13 at the owner's request. Remaining: enable chat on Render, redeploy staging, then live account, judging, chat and accessibility checks before the release PR.
+
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · 2026-12-13 staging update: Render runs backend 1f43a49 (chore/v1-staging-checks fast-forwarded to develop). PROXY_SECRET is set on Render. Vercel staging serves frontend 9d78deb; courses 200, guest /me 401, logout 204, chat=false. Later the same day PROXY_SECRET was set on Vercel (Preview) and Render, and both were redeployed. That the two values match, and that sign-in limits are now separate, is not verified. Pending: GEMINI_API_KEY plus TUTOR_CHAT=true on Render.
+
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · 2026-12-13 release check.
+  - Blockers for real students: Run is refused for normal accounts on staging (public Judge0, test accounts only); no SMTP; no production hosting (the site is behind Vercel sign-in).
+  - Passed: five reference solutions (1000/1000 runs each), ten starters compile, mock-API layout, contrast, labels and keyboard checks at 1366 px, 320 px and doubled text; staging catalog, lab, first hint and progress.
+  - Fixable: hidden cases never exceed n=5 although the limit is 1000; the refused-Run message blames the account or address; password sign-up buttons show without email; no security headers in the frontend.
+  - Not checked: full Submit journey with a real account, screen reader, backend dependency audit, five-lab Thai wording, sandbox escape tests.
