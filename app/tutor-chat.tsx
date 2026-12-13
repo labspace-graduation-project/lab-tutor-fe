@@ -12,6 +12,8 @@ type Props = {
   attemptId?: string;
   onSignIn: () => void;
   onSessionExpired: () => void;
+  quota?: number;
+  onQuota: (left: number) => void;
 };
 type History = Awaited<ReturnType<typeof api.chat>>;
 
@@ -39,7 +41,7 @@ export function TutorChat(props: Props) {
   );
 }
 
-function Conversation({ problemId, language, code, attemptId, initial, consentKey, expire }: Props & {
+function Conversation({ problemId, language, code, attemptId, quota, onQuota, initial, consentKey, expire }: Props & {
   initial: History; consentKey: string; expire: () => void;
 }) {
   const [consent, setConsent] = useState(() => {
@@ -47,7 +49,7 @@ function Conversation({ problemId, language, code, attemptId, initial, consentKe
     catch { return false; }
   });
   const [messages, setMessages] = useState<Pick<History["messages"][number], "role" | "content" | "request_id">[]>(initial.messages);
-  const [remaining, setRemaining] = useState(initial.quota_remaining);
+  const remaining = Math.min(initial.quota_remaining, quota ?? initial.quota_remaining);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState("");
@@ -56,6 +58,7 @@ function Conversation({ problemId, language, code, attemptId, initial, consentKe
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => onQuota(initial.quota_remaining), [initial, onQuota]);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages]);
@@ -90,7 +93,7 @@ function Conversation({ problemId, language, code, attemptId, initial, consentKe
         ...(saved ? [] : [{ role: "student" as const, content: message, request_id: body.request_id }]),
         { role: "tutor", content: result.reply, request_id: body.request_id },
       ]);
-      setRemaining(result.quota_remaining);
+      onQuota(result.quota_remaining);
       setDraft("");
       if (result.quota_remaining === 0) log.current?.focus();
       else input.current?.focus();
@@ -103,7 +106,7 @@ function Conversation({ problemId, language, code, attemptId, initial, consentKe
           if (!controller.signal.aborted && expired(failure)) expire();
           return null;
         });
-        if (updated && !controller.signal.aborted) setRemaining(updated.quota_remaining);
+        if (updated && !controller.signal.aborted) onQuota(updated.quota_remaining);
       } else if (error instanceof ApiError && error.status === 409) {
         retry.current = null;
         setFailure("คำขอนี้เคยใช้กับข้อความอื่น กรุณาตรวจสอบข้อความแล้วลองอีกครั้ง");
