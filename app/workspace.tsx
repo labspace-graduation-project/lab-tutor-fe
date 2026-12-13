@@ -161,7 +161,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             </section>
           ))}
         </div>
-        <Tutor problemId={problem.id} profile={profile} onSignIn={onSignIn}
+        <Tutor key={problem.id} problemId={problem.id} profile={profile} onSignIn={onSignIn}
           onSessionExpired={onSessionExpired} onActivity={onActivity} offerHelp={failedSubmission}
           language={language} code={code} attemptId={feedbackAttempt} />
       </section>
@@ -250,41 +250,46 @@ function Tutor({
   const loadHistory = useCallback((signal: AbortSignal) => api.hintHistory(problemId, signal), [problemId]);
   const history = useApiData(loadHistory, profile !== null);
   // A hint requested in this view replaces the saved one for its level.
-  const hints = [...new Map([...(history.data ?? []), ...added].map((hint) => [hint.level, hint])).values()];
-  const nextLevel = (hints.at(-1)?.level ?? 0) + 1;
-  const loadingHistory = profile !== null && !history.data && history.error == null;
-  // One key per hint being asked for, so a retry cannot spend a second quota slot.
-  const requestId = useRef<string | null>(null);
+  const hints = [...new Map([...(history.data ?? []), ...added].map((hint) => [hint.level, hint])).values()]
+    .sort((a, b) => a.level - b.level);
+  // The lowest level still missing: older histories can have gaps.
+  const nextLevel = [1, 2, 3].find((level) => !hints.some((hint) => hint.level === level)) ?? 4;
+  // Until the saved hints are known, asking for one could spend quota on a level already received.
+  const historyReady = history.data !== undefined;
+  // One key per level being asked for, so a retry cannot spend a second quota slot.
+  const requestKey = useRef<{ level: number; id: string } | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const request = useRef<AbortController | null>(null);
   const capability = useApiData(api.tutorCapabilities, profile !== null);
   const pilot = language === "cpp" && capability.data?.qwen_cpp_pilot === true;
   useEffect(() => () => request.current?.abort(), []);
-  const expired = error instanceof ApiError && error.status === 401;
+  const expired = [error, history.error].some((failure) => failure instanceof ApiError && failure.status === 401);
   const unavailable = pilot && error instanceof ApiError && error.status === 503;
   const invalidCode = pilot && (!code.trim() || Array.from(code).length > 3800 || code.includes("\0"));
-  const remainingQuota = hints.findLast((hint) => hint.quota_remaining !== undefined)?.quota_remaining;
+  const quotas = hints.flatMap((hint) => hint.quota_remaining ?? []);
+  const remainingQuota = quotas.length ? Math.min(...quotas) : undefined;
   const quotaExhausted = pilot && (remainingQuota === 0 || (
     error instanceof ApiError && error.status === 429 && error.retryAfter === null
   ));
 
   async function getHint() {
-    if (request.current || nextLevel > 3 || loadingHistory || !capability.data || invalidCode || quotaExhausted) return;
+    if (request.current || nextLevel > 3 || !historyReady || !capability.data || invalidCode || quotaExhausted) return;
     const controller = new AbortController();
     request.current = controller;
     setError(undefined);
     setPending(true);
     try {
       const level = nextLevel;
+      if (requestKey.current?.level !== level) requestKey.current = null;
       const selection: HintSelection | Pick<HintSelection, "level"> = capability.data.legacy ? { level } : {
         level,
         language,
-        ...(pilot ? { source_code: code, attempt_id: attemptId, request_id: requestId.current ??= crypto.randomUUID() } : {}),
+        ...(pilot ? { source_code: code, attempt_id: attemptId, request_id: (requestKey.current ??= { level, id: crypto.randomUUID() }).id } : {}),
       };
       const hint = await api.hint(problemId, selection, controller.signal);
       if (controller.signal.aborted) return;
-      requestId.current = null;
+      requestKey.current = null;
       setAdded((shown) => [...shown, hint]);
       onActivity();
     } catch (error) {
@@ -314,7 +319,7 @@ function Tutor({
         <button className="secondary-button" onClick={expired ? onSessionExpired : onSignIn}>เข้าสู่ระบบเพื่อขอคำใบ้</button>
       ) : nextLevel <= 3 && (
         <button className="secondary-button"
-          disabled={pending || loadingHistory || !capability.data || invalidCode || quotaExhausted}
+          disabled={pending || !historyReady || !capability.data || invalidCode || quotaExhausted}
           onClick={() => void getHint()}>
           {hints.length ? "ขอคำใบ้ถัดไป" : "ขอคำใบ้"}
         </button>
