@@ -68,6 +68,11 @@ export default function Home() {
       <main className="session-loading">
         <Brand />
         <p role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+        {/* A sleeping API can take a minute, so guests must not have to wait for it. */}
+        <div className="live-actions">
+          <button className="primary-button" onClick={() => setView("app")}>ดูรายวิชา →</button>
+          <button className="secondary-button" onClick={() => setView("demo")}>เปิดเว็บตัวอย่าง</button>
+        </div>
       </main>
     );
   }
