@@ -60,7 +60,7 @@ const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
 export const emailAuth = process.env.NEXT_PUBLIC_EMAIL_AUTH !== "off";
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly retryAfter: string | null) {
+  constructor(readonly status: number, readonly retryAfter: string | null, readonly detail?: unknown) {
     super(`FastAPI HTTP ${status}`);
   }
 }
@@ -77,7 +77,10 @@ async function request<T>(
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!response.ok) throw new ApiError(response.status, response.headers.get("Retry-After"));
+  if (!response.ok) {
+    const detail = response.status === 403 ? (await response.json().catch(() => null))?.detail : undefined;
+    throw new ApiError(response.status, response.headers.get("Retry-After"), detail);
+  }
   return empty || response.status === 204 ? undefined as T : response.json();
 }
 
