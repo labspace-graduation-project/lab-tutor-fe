@@ -81,7 +81,8 @@ async function request<T>(
 export const pageSize = 25;
 const page = (offset: number) => `?limit=${pageSize}&offset=${offset}`;
 export const api = {
-  profile: (signal: AbortSignal) => request<Profile>("/me", signal),
+  // The free staging API can take about a minute to wake up after inactivity.
+  profile: (signal: AbortSignal) => request<Profile>("/me", signal, "GET", undefined, { timeout: 90000 }),
   login: (credential: string, signal: AbortSignal) =>
     request<Profile>("/auth/google", signal, "POST", { credential }),
   linkGoogle: (credential: string, signal: AbortSignal) =>
@@ -101,7 +102,8 @@ export const api = {
   resetPassword: (token: string, password: string, signal: AbortSignal) =>
     request<void>("/auth/password/reset", signal, "POST", { token, password }),
   logout: (signal: AbortSignal) => request<void>("/auth/logout", signal, "POST"),
-  courses: (offset: number, signal: AbortSignal) => request<Course[]>(`/courses${page(offset)}`, signal),
+  courses: (offset: number, signal: AbortSignal) =>
+    request<Course[]>(`/courses${page(offset)}`, signal, "GET", undefined, { timeout: 90000 }),
   problems: (id: number, offset: number, signal: AbortSignal) =>
     request<ProblemSummary[]>(`/courses/${id}/problems${page(offset)}`, signal),
   problem: (id: number, signal: AbortSignal) => request<Problem>(`/problems/${id}`, signal),
