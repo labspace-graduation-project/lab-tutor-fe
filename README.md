@@ -58,6 +58,8 @@ To populate a local database, follow the five-lab seed instructions in the sibli
 2. To register, select **สมัครบัญชี**, enter a recovery email, and select **ส่งรหัสยืนยัน**. Paste the emailed code, choose a username and password, and select **สร้างบัญชี**. The code expires after 15 minutes. Wait 90 seconds before requesting a new code.
 3. If you already use Google sign-in, sign in and select **เพิ่มชื่อผู้ใช้และรหัสผ่าน**. Request an email code, enter the code and your new credentials, and confirm with the same Google account. Both sign-in methods then use the same account and progress history.
 
+If you forget your password, select **ใช้ชื่อผู้ใช้และรหัสผ่าน**, then **ลืมรหัสผ่าน?** and enter your username. The page shows the same confirmation whether or not the account exists. The emailed link opens `/reset-password`, works once, and expires after 15 minutes. Resetting signs the account out everywhere; sign in with the new password.
+
 Usernames use 3–32 English letters, digits, or underscores. Matching ignores case. Passwords use 15–128 characters and preserve spaces and case. The frontend sends credentials to FastAPI and uses the browser-managed session cookie.
 
 Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](../lab-tutor-be/README.md#username-and-password-sign-in).
@@ -66,7 +68,7 @@ Apply the backend password-account migration and configure SMTP, the service tha
 
 Signed-in students will be able to attempt any published problem, reopen the exact code from their own full submissions, and continue a saved tutor chat across signed-in devices. The 10-hint limit per problem is agreed and enforced by the backend; the frontend shows the remaining count only when the backend returns it. The count should carry across submissions and conversations. Whether conceptual chat stays available after the budget is exhausted, and the saved chat itself, are not implemented.
 
-Password-first users will be able to link Google from their existing account and keep using their password to sign in. The **Forgot password** form asks for the username and shows a generic confirmation. The email link opens a form for setting a new password.
+Password-first users will be able to link Google from their existing account and keep using their password to sign in.
 
 ## FastAPI contract
 
@@ -77,6 +79,7 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Sign-in and session | `POST /auth/google` with `{ "credential": "<Google ID token>" }`, `GET /me`, `POST /auth/logout` |
 | Password sign-in | `POST /auth/login` with `username` and `password` |
 | Registration | `POST /auth/register/email` with `email`, then `POST /auth/register` with `username`, `password`, and `email_token` |
+| Forgot password | `POST /auth/password/forgot` with `username`, then `POST /auth/password/reset` with the emailed `token` and a new `password` |
 | Add password to Google account | `POST /auth/password/setup/email` with `email`, then `POST /auth/password/setup` with `username`, `password`, `email_token`, and a fresh Google `credential` |
 | Catalog | `GET /courses`, `GET /courses/{course_id}/problems`, `GET /problems/{problem_id}` |
 | Judging | `POST /runs` or `POST /submissions` with `problem_id`, `language` (`c` or `cpp`), and `source_code`. Both return HTTP 202 with an attempt ID. Read `GET /submissions/{attempt_id}` every two seconds while queued or running. |
