@@ -303,7 +303,7 @@ function Tutor({
         {hints.map((hint) => <p className="live-text" key={hint.level}><strong>คำใบ้ {hint.level}</strong> {hint.hint}</p>)}
         {pending && <p>กำลังโหลดคำใบ้…</p>}
       </div>
-      {unavailable ? <p role="status">AI hint unavailable. Please try again.</p>
+      {unavailable ? <p role="status">คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง</p>
         : error != null && !quotaExhausted && <ApiNotice error={error} />}
       {quotaExhausted ? <p role="status">ใช้คำใบ้ AI สำหรับโจทย์นี้ครบแล้ว</p>
         : remainingQuota !== undefined && <p role="status">คำใบ้ AI คงเหลือ {remainingQuota} ครั้ง</p>}

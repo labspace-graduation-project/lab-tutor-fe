@@ -86,6 +86,10 @@ export const api = {
     request<void>("/auth/password/setup/email", signal, "POST", { email }, { empty: true }),
   setupPassword: (credentials: VerifiedCredentials, credential: string, signal: AbortSignal) =>
     request<Profile>("/auth/password/setup", signal, "POST", { ...credentials, credential }),
+  forgotPassword: (username: string, signal: AbortSignal) =>
+    request<void>("/auth/password/forgot", signal, "POST", { username }, { empty: true }),
+  resetPassword: (token: string, password: string, signal: AbortSignal) =>
+    request<void>("/auth/password/reset", signal, "POST", { token, password }),
   logout: (signal: AbortSignal) => request<void>("/auth/logout", signal, "POST"),
   courses: (offset: number, signal: AbortSignal) => request<Course[]>(`/courses${page(offset)}`, signal),
   problems: (id: number, offset: number, signal: AbortSignal) =>

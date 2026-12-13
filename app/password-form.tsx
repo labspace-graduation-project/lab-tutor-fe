@@ -6,15 +6,7 @@ import { GoogleSignIn } from "./google-signin";
 
 type Mode = "login" | "register" | "setup";
 
-export function PasswordForm({ mode, onSuccess, onBack, onBusyChange }: {
-  mode: Mode;
-  onSuccess: (profile: Profile) => void;
-  onBack: () => void;
-  onBusyChange?: (busy: boolean) => void;
-}) {
-  const [email, setEmail] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
-  const [credentials, setCredentials] = useState<VerifiedCredentials>();
+export function useSubmit(onBusyChange?: (busy: boolean) => void) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
@@ -41,6 +33,20 @@ export function PasswordForm({ mode, onSuccess, onBack, onBusyChange }: {
       }
     }
   }
+
+  return { pending, error, setError, perform };
+}
+
+export function PasswordForm({ mode, onSuccess, onBack, onBusyChange }: {
+  mode: Mode;
+  onSuccess: (profile: Profile) => void;
+  onBack: () => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [credentials, setCredentials] = useState<VerifiedCredentials>();
+  const { pending, error, setError, perform } = useSubmit(onBusyChange);
 
   function sendCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
