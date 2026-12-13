@@ -2,6 +2,18 @@
 
 Use this file to track delivery. Check an item only after the work is present and inspected. Mark blocked items with **Blocked** and name what will unblock them. Features without checked implementation tasks are planned, not implemented.
 
+## Task tracking and Definition of Done
+
+Follow the [mandatory workflow in AGENTS.md](AGENTS.md#mandatory-task-tracking) for every task. Review this plan and the [Linear project](https://linear.app/graduate-project-ai-tutor/project/ai-tutor-for-data-structures-and-algorithms-c-and-c-e28293bbc677), find or create the issue after checking for duplicates, and record its ID, link, and **In Progress** status here before implementation. Keep the plan and issue aligned as work changes.
+
+Completion requires a diff review, relevant checks, verified acceptance criteria, and updates to both this plan and the issue. Record implementation details, verification results, blockers, technical decisions, changes to the plan, unresolved issues, and next steps. If Linear is unavailable, record the exact pending updates here, report the failure, and reconcile both records when access returns. See the [Definition of Done](AGENTS.md#definition-of-done).
+
+### Tracked changes
+
+- [ ] **In Progress** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
+  - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
+  - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
+
 ## Project goal and confirmed direction
 
 ### Long-term product vision
