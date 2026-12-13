@@ -10,7 +10,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
-- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Render serves five Thai labs. Route browser calls through the Vercel origin to keep the FastAPI SameSite=Lax session, then verify the catalog and session after refresh. See [staging notes](docs/016-v1-frontend.md).
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Deployed the same-origin API route. Vercel returned the five live Render labs. Local Chromium passed session refresh with a fixture. Verify a real student session after refresh. See [staging notes](docs/016-v1-frontend.md).
 - [ ] **In Progress** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Implemented Thai problem chat against backend decision 028. History, consent, quota and retry passed with browser fixtures. Verify against FastAPI when available, including saved history on a second device.
 - [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Lint, types, build and local Chromium checks passed. Verify live accounts, judging, progress and accessibility on staging before release. See [V1 verification](docs/016-v1-frontend.md).
 
