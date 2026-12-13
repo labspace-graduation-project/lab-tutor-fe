@@ -6,6 +6,7 @@ import { api, ApiError, type Profile } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
 import { Brand, Navigation, type Screen } from "./navigation";
 import { GoogleSignIn } from "./google-signin";
+import { GoogleLink } from "./google-link";
 import { PasswordForm } from "./password-form";
 import { ForgotPasswordForm } from "./password-reset";
 import { Catalog, StudentProgress } from "./student-pages";
@@ -182,6 +183,11 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
           ) : (
             <button className="secondary-button" disabled={authPending} onClick={() => setShowPasswordSetup(true)}>เพิ่มชื่อผู้ใช้และรหัสผ่าน</button>
           )}
+        </section>
+      )}
+      {profile?.username && profile.google_linked === false && (
+        <section className="content account-settings" aria-label="ตั้งค่าบัญชี">
+          <GoogleLink onBusyChange={setSetupPending} onSuccess={onProfile} />
         </section>
       )}
       {setupCompleted && <p className="content live-notice" role="status">เปิดใช้ชื่อผู้ใช้และรหัสผ่านแล้ว</p>}
