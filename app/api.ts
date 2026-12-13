@@ -25,6 +25,7 @@ export type Attempt = {
   status: AttemptStatus;
   visible_results: { example: number; status: Verdict; stdout: string }[];
   hidden_summary: { passed: number; total: number } | null;
+  compile_output?: string | null;
 };
 export type Hint = {
   problem_id: number; level: number; hint: string; source: "authored" | "fallback" | "qwen"; quota_remaining?: number;

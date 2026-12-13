@@ -99,6 +99,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
 - [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
 - [x] Display compile-error status, visible output, and hidden pass/total counts.
+- [x] Display the compiler message for compile errors when FastAPI returns it. [GRA-7](https://linear.app/graduate-project-ai-tutor/issue/GRA-7/detect-and-locate-errors-in-student-code)
 - [x] Browser-test Run and Submit for all five Arrays labs in C and C++ with sample judging responses. Verify the problem ID, language, edited source, polling, accepted results, compile errors, and hidden counts. Live FastAPI rejects signed-out judging requests with HTTP 401.
 - [ ] **Blocked:** Verify real queued, running, accepted, failed, and expired attempts and inspect the actual result payloads. The local backend still needs the Judge0 URL, C/C++ language IDs, and a running worker.
 - **Milestone:** one course problem can run public examples and submit the full suite end-to-end without exposing hidden data.
@@ -166,7 +167,7 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 - [ ] **Team:** review the five labs, tests, and hints before release.
 - [ ] **Team:** verify Google sign-in using the matching public web client ID and confirm production origins.
 - [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
-- [ ] **Team:** decide whether to add safe compiler diagnostics and confirm which C and C++ standards the configured Judge0 languages use.
+- [ ] **Team:** (compiler messages are decided: show them cleaned) confirm which C and C++ standards the configured Judge0 languages use.
 - [ ] **Team:** decide whether saved drafts expire or have additional shared-device controls. Cross-device sync remains stretch work.
 - [ ] **AI/backend owner:** select Gemini/fine-tuned model(s), define hint safety/evaluation policy, and document external fine-tuning data sources and usage rights.
 - [ ] **Team:** review the backend’s recommendation rules and student-facing reasons for the initial course.
