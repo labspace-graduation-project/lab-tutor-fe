@@ -224,6 +224,12 @@ function AttemptResult({ title, operation, onSessionExpired }: {
       {!expired && error != null && attempt && isPending(attempt) && (
         <button className="secondary-button" onClick={resume}>ตรวจสอบรายการเดิมอีกครั้ง</button>
       )}
+      {attempt?.compile_output && (
+        <>
+          <h3>ข้อความจากคอมไพเลอร์</h3>
+          <pre className="live-text">{attempt.compile_output}</pre>
+        </>
+      )}
       {attempt && attempt.visible_results.length > 0 && (
         <ul>
           {attempt.visible_results.map((result) => (

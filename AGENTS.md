@@ -38,7 +38,7 @@ This workflow applies to every project task, regardless of size, including front
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
 - First-version focus: DSA course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand progressive hints, and basic progress. Keep any current recommendation view distinct from future adaptive recommendations and skill-level features.
-- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
+- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
@@ -71,7 +71,7 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 ## Open decisions: do not assume
 
 - Production origins, browser session verification, and release environment setup. The local FastAPI base is `http://localhost:8000`.
-- First lab starter code and submission format, Judge0 compiler versions, and whether to support safe compiler diagnostics.
+- First lab starter code and submission format, and Judge0 compiler versions.
 - Whether English UI/content is also required and the remaining exact course/problem scope beyond the agreed first lab.
 - Saved drafts survive refresh, closing the tab, and sign-out. Expiration and additional shared-device controls remain open. See [the draft retention decision](docs/011-draft-retention.md).
 - Hosting, browser support, code privacy/retention policy, and production release criteria.
