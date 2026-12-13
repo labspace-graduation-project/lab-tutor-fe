@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [x] **Verified locally** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Show a session status while restoring sign-in on refresh. Chromium passed delayed signed-in and signed-out responses and recovery after an API error. Lint, typecheck and build passed.
+
 - [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Deployed the same-origin API route. Vercel returned the five live Render labs. Local Chromium passed session refresh with a fixture. Verify a real student session after refresh. See [staging notes](docs/016-v1-frontend.md).
 - [ ] **In Progress** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Implemented Thai problem chat against backend decision 028. History, consent, quota and retry passed with browser fixtures. Verify against FastAPI when available, including saved history on a second device.
 - [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Lint, types, build and local Chromium checks passed. Verify live accounts, judging, progress and accessibility on staging before release. See [V1 verification](docs/016-v1-frontend.md).
@@ -209,8 +211,15 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
   - Lint, generated route types, TypeScript, and diff whitespace checks passed for all seven PR heads. A focused check reproduced the #15 state problems. The review branch built successfully. Per-PR production builds and live service flows were outside the completed verification.
   - **Follow-up (2026-12-13):** #11–#14 and #18 are merged. #15 is fixed: the hint button waits for saved history, the next level is the lowest missing one, and a retry key is tied to its level. Lint, type check, build and a browser test with simulated responses passed. The backend findings for #18 and #20 are fixed in [backend #23](https://github.com/labspace-graduation-project/lab-tutor-be/pull/23). Still open: #16 (waiting for the backend `google_linked` field) and a live run of the full flow.
 
-- [x] **Done** · [GRA-31](https://linear.app/graduate-project-ai-tutor/issue/GRA-31) · Reviewed frontend PRs [#19](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/19), [#20](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/20) and [#21](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/21) and closed them without merging. Branches are kept. Their work (GRA-16, GRA-24, GRA-30, GRA-13) is not in `develop`.
+- [x] **Done** · [GRA-31](https://linear.app/graduate-project-ai-tutor/issue/GRA-31) · Reviewed frontend PRs [#19](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/19), [#20](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/20) and [#21](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/21) and closed them without merging. Branches are kept. Their work (GRA-16, GRA-24, GRA-30, GRA-13) is not in `develop`. Reopened later the same day with fixes, recorded below.
   - #20 must fix: students share one FastAPI sign-in rate limit behind the Next.js route. Needs a frontend and a backend change.
   - #21 should fix: a guest has no catalog or demo button while the session check waits, up to 90 seconds.
   - #19 is not verified against a live backend; backend PR 27 is open. Chat and hint reply counters can disagree.
   - Lint, typecheck and build passed on the #21 head, which includes #19 and #20. No live or browser checks were run in this review.
+
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Fixed the three review findings and reopened #19–#21 for owner review.
+  - The route sends the student's address with a server-only `PROXY_SECRET`; [backend PR 29](https://github.com/labspace-graduation-project/lab-tutor-be/pull/29) trusts it. Set the same value on Vercel and Render.
+  - Guests can open the catalog or demo while the session check waits. If a signed-in student clicks one before the check finishes, they browse as a guest; when it finishes, the view resets to the course list and code typed as a guest is lost.
+  - Hints and chat now show one shared reply count.
+  - Lint, typecheck and build passed. Chromium with a mock API passed the loading screen, both counter directions and the forwarded headers. Backend pytest: 132 passed, 9 live skipped.
+  - Reviewed and merged #19, #20 and #21 into `develop` on 2026-12-13 at the owner's request. Remaining: enable chat on Render, redeploy staging, then live account, judging, chat and accessibility checks before the release PR.

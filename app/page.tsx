@@ -24,6 +24,7 @@ export default function Home() {
   const profile = profileOverride === undefined ? session.data : profileOverride;
   const [view, setView] = useState<"signin" | "app" | "demo">();
   const [signInMethod, setSignInMethod] = useState<"google" | "login" | "register" | "forgot">("google");
+  const checkingSession = view === undefined && profile === undefined && session.error == null;
   const shown = view ?? (profile ? "app" : "signin");
   const [authError, setAuthError] = useState<unknown>();
   const [authPending, setAuthPending] = useState(false);
@@ -61,6 +62,20 @@ export default function Home() {
       if (!controller.signal.aborted) setAuthPending(false);
     }
   }, []);
+
+  if (checkingSession) {
+    return (
+      <main className="session-loading">
+        <Brand />
+        <p role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
+        {/* A sleeping API can take a minute, so guests must not have to wait for it. */}
+        <div className="live-actions">
+          <button className="primary-button" onClick={() => setView("app")}>ดูรายวิชา →</button>
+          <button className="secondary-button" onClick={() => setView("demo")}>เปิดเว็บตัวอย่าง</button>
+        </div>
+      </main>
+    );
+  }
 
   if (shown === "demo") return <Demo onExit={() => setView(profile ? "app" : "signin")} />;
 
