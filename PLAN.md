@@ -2,6 +2,18 @@
 
 Use this file to track delivery. Check an item only after the work is present and inspected. Mark blocked items with **Blocked** and name what will unblock them. Features without checked implementation tasks are planned, not implemented.
 
+## Task tracking and Definition of Done
+
+Follow the [mandatory workflow in AGENTS.md](AGENTS.md#mandatory-task-tracking) for every task. Review this plan and the [Linear project](https://linear.app/graduate-project-ai-tutor/project/ai-tutor-for-data-structures-and-algorithms-c-and-c-e28293bbc677), find or create the issue after checking for duplicates, and record its ID, link, and **In Progress** status here before implementation. Keep the plan and issue aligned as work changes.
+
+Completion requires a diff review, relevant checks, verified acceptance criteria, and updates to both this plan and the issue. Record implementation details, verification results, blockers, technical decisions, changes to the plan, unresolved issues, and next steps. If Linear is unavailable, record the exact pending updates here, report the failure, and reconcile both records when access returns. See the [Definition of Done](AGENTS.md#definition-of-done).
+
+### Tracked changes
+
+- [ ] **In Progress** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
+  - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
+  - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
+
 ## Project goal and confirmed direction
 
 ### Long-term product vision
@@ -82,9 +94,10 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [x] Verify the development lab expects a full program that reads input and prints one answer. Both C and C++ starter programs are published. Release approval and compiler verification remain open.
 - [x] Connect the Google account chooser, credential exchange, pending/error states, profile restore, and sign-out.
 - [x] Connect password sign-in, email-verified registration, and Google password setup to the [implemented FastAPI routes](README.md#username-and-password-sign-in). Verify invalid credentials against live FastAPI and the successful flows with browser test responses.
-- [ ] **Blocked:** Verify successful registration, password sign-in, session restore, and Google password setup with a real inbox and authorized test account. FastAPI needs SMTP configured before it can deliver verification codes.
+- [x] Add forgot and reset password screens, checked with browser test responses. [Reset screens](docs/014-password-reset-frontend.md)
+- [ ] **Blocked:** Verify successful registration, password sign-in, password reset, session restore, and Google password setup with a real inbox and authorized test account. FastAPI needs SMTP configured before it can deliver verification codes.
 - [x] Build the course list with loading, empty, error, and retry states.
-- [x] Build a course problem list with topic and difficulty labels and completion status from progress.
+- [x] Build a course problem list with topic and difficulty labels and completion status from progress, with topic, difficulty and solved filters over the loaded page.
 - [x] Build the problem description view with constraints, public examples, and starter code.
 - [x] Keep the offline mock separate from the FastAPI-backed screens.
 - [x] Smoke-test keyboard activation, focus on the retry control, leaving Monaco with Tab, status text, and the catalog and lab layouts in Edge desktop and touch emulation.
@@ -109,7 +122,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 
 - [x] Offer optional help after a failed submission and fetch exactly one hint level per student action. Hints have three levels (nudge, direction, detailed guidance without full code) and the agreed limit is 10 hint requests per problem. The backend enforces it with HTTP 429; the frontend shows the remaining count only when the response includes `quota_remaining`.
 - [x] Verify hint quota behavior (API and PostgreSQL with a stubbed Qwen model; reopen behavior from frontend source). Authored and fallback hints omit `quota_remaining` and spend no AI quota. A successful C++ AI hint spends one slot, even for a level already requested; a failed AI request spends nothing. Returning to the same open problem keeps the displayed hints.
-- [x] Keep shown hints and the next hint level per account, problem and language in the browser tab (`sessionStorage`), so a reload or problem switch no longer restarts at level 1 and spends AI quota. Checked in Chromium with mocked API responses: levels sent were 1, 2, 3 across a reload and a problem switch. Closing the tab clears them; they are not synced across devices.
+- [x] Load saved hints from FastAPI per account and problem, so they survive closing the tab and follow the student across devices (replaces the `sessionStorage` copy). C++ pilot requests send a `request_id` so a retry reuses the saved reply. [GRA-23](https://linear.app/graduate-project-ai-tutor/issue/GRA-23/build-the-hint-api); needs the backend history endpoint. Checked in Chromium with mocked API responses.
 - [x] Send the current C++ editor code and a matching public feedback attempt during the local Qwen pilot. Keep the same hint level available after a model failure.
 - [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
 - [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.
@@ -180,3 +193,13 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 - Keep all auth, data, judging, progress, and AI-provider requests behind FastAPI.
 - Never expose secrets, credentials, or hidden test data in frontend code.
 - Start each change on a focused branch from the latest `develop`. Commit locally, run checks, then push the branch and open a pull request into `develop` for review. Follow the [Git workflow in AGENTS.md](AGENTS.md#git-workflow).
+
+## Pull request review
+
+- [x] **Done** · [GRA-29](https://linear.app/graduate-project-ai-tutor/issue/GRA-29/review-the-open-frontend-pull-requests) · Reviewed frontend PRs #11–#17 against `develop` and checked the referenced backend dependencies.
+  - [#11](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/11), [#12](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/12), [#13](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/13), and [#14](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/14) have no merge-blocking code findings. #11 still needs a browser check for the 503 message. #12 filters the current page and hides the status selector until progress includes a solved problem. #13 still needs a real SMTP reset flow. #14 is pending owner review and merge.
+  - [#15](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/15) can request level 1 after history fails, spend quota on a previously completed level, and reuse an earlier request key after history advances. Legacy histories with gaps can also hide missing hints. Fix the history and retry handling and verify live with [backend #18](https://github.com/labspace-graduation-project/lab-tutor-be/pull/18), which is open.
+  - [#16](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/16) needs the backend `google_linked` field, which is on a branch without a PR. Verify the real Google link flow once the field reaches the backend. Git's merge preview of #13 with #16 found documentation conflicts in `PLAN.md` and `README.md`.
+  - [#17](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/17) needs [backend #20](https://github.com/labspace-graduation-project/lab-tutor-be/pull/20), which is open. Clarify the old status-only wording in the plan and verify the compiler message against a live judge after the backend change.
+  - Lint, generated route types, TypeScript, and diff whitespace checks passed for all seven PR heads. A focused check reproduced the #15 state problems. The review branch built successfully. Per-PR production builds and live service flows were outside the completed verification.
+  - **Follow-up (2026-12-13):** #11–#14 and #18 are merged. #15 is fixed: the hint button waits for saved history, the next level is the lowest missing one, and a retry key is tied to its level. Lint, type check, build and a browser test with simulated responses passed. The backend findings for #18 and #20 are fixed in [backend #23](https://github.com/labspace-graduation-project/lab-tutor-be/pull/23). Still open: #16 (waiting for the backend `google_linked` field) and a live run of the full flow.
