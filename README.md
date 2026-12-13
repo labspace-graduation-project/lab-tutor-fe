@@ -12,6 +12,10 @@ The current MVP is a DSA programming lab using C/C++: students browse problems, 
 
 Authentication, saved progress, tutor requests, and evaluation go through FastAPI. The browser does not connect directly to databases, Judge0, or model APIs, and must not expose secrets or hidden tests.
 
+## Contributing
+
+For every project task, review [PLAN.md](PLAN.md) and the [Linear project](https://linear.app/graduate-project-ai-tutor/project/ai-tutor-for-data-structures-and-algorithms-c-and-c-e28293bbc677), then move the matching issue to **In Progress** before implementing the change. Follow the [mandatory task-tracking workflow](AGENTS.md#mandatory-task-tracking) and the [Git workflow](AGENTS.md#git-workflow). Updating the plan and the Linear issue after review and verification is part of the [Definition of Done](AGENTS.md#definition-of-done).
+
 ## Start locally
 
 1. Install Node.js with npm. From `lab-tutor-fe`, run `npm ci`. Use `npm.cmd` if PowerShell blocks `npm.ps1`.
