@@ -1,141 +1,238 @@
-# Frontend Plan
+# Frontend Work Checklist
 
-## Starting point and goal
+Use this file to track delivery. Check an item only after the work is present and inspected. Mark blocked items with **Blocked** and name what will unblock them. Features without checked implementation tasks are planned, not implemented.
 
-**Repository finding:** The project directory currently has only a title-only README and no app code, dependencies, routes, backend documentation, or API contract. This plan is therefore a proposal, not a description of implemented functionality.
+## Task tracking and Definition of Done
 
-**Goal:** In three months, build a production-quality, Thai-first, responsive programming-lab frontend for university courses. The planned stack is Next.js, TypeScript, and Monaco Editor. The backend plan is FastAPI and PostgreSQL, with Judge0 and Gemini/fine-tuned models behind the backend. The frontend must communicate only with FastAPI for app data and actions.
+Follow the [mandatory workflow in AGENTS.md](AGENTS.md#mandatory-task-tracking) for every task. Review this plan and the [Linear project](https://linear.app/graduate-project-ai-tutor/project/ai-tutor-for-data-structures-and-algorithms-c-and-c-e28293bbc677), find or create the issue after checking for duplicates, and record its ID, link, and **In Progress** status here before implementation. Keep the plan and issue aligned as work changes.
 
-**Meaning of production-quality here:** A complete student journey with clear loading/error states, secure boundaries, accessible controls, responsive layouts, and agreed backend integration, followed by a stabilization period. The exact release/deployment bar and hosting target remain open decisions.
+Completion requires a diff review, relevant checks, verified acceptance criteria, and updates to both this plan and the issue. Record implementation details, verification results, blockers, technical decisions, changes to the plan, unresolved issues, and next steps. If Linear is unavailable, record the exact pending updates here, report the failure, and reconcile both records when access returns. See the [Definition of Done](AGENTS.md#definition-of-done).
 
-## Responsibilities and boundaries
+### Tracked changes
 
-### Frontend
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · 2026-12-13 demo rehearsal. Staging runs backend 0e6636a and frontend 7dafd6f with `NEXT_PUBLIC_EMAIL_AUTH=off`; Arrays was reseeded once and `STAGING_SEED_ARRAYS` is false again. With a listed team account: compiler error, Run, Submit (4 of 4 hidden), saved hint, progress and recommendations worked on lab 1. Chat stays off. Not checked: a fresh Google sign-in after the redeploy, labs 2-5 on the judge, a phone or second device. This supersedes the earlier "set the variable on staging" next step.
 
-- Render sign-in entry, course list, course labs, problem workspace, submission feedback, progressive hint panel, and progress summary.
-- Call FastAPI over HTTPS in production, using only the session/token mechanism agreed with the backend team.
-- Keep editor content as a local draft and submit source code only when the student chooses to run/submit.
-- Validate obvious input issues for usability; the backend remains responsible for authorization, validation, and trusted decisions.
-- Present only data intentionally returned for display.
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Release-check fixes: a clear message when judging is refused, `NEXT_PUBLIC_EMAIL_AUTH=off` hides email features, and baseline security headers. Larger hidden cases are in the backend under [GRA-4](https://linear.app/graduate-project-ai-tutor/issue/GRA-4). Lint, typecheck, build and mock-API browser checks passed. Next: owner review, then set the variable on staging and redeploy.
 
-### Backend and services
+- [x] **Verified locally** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Show a session status while restoring sign-in on refresh. Chromium passed delayed signed-in and signed-out responses and recovery after an API error. Lint, typecheck and build passed.
 
-- FastAPI handles authentication and authorization, API validation, data access, submission orchestration, test-result filtering, progress, and tutor requests.
-- PostgreSQL stores server-side application data. The browser must never connect to it.
-- Judge0 executes submitted code through the backend. The browser must never call Judge0.
-- Gemini and any fine-tuned Gemma/Qwen Coder model are called by the backend. The browser must never receive their credentials or call them directly.
-- The backend decides which test details are public. Hidden inputs, expected outputs, and secret test metadata must not be sent to the browser.
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Deployed the same-origin API route. Vercel returned the five live Render labs. Local Chromium passed session refresh with a fixture. Verify a real student session after refresh. See [staging notes](docs/016-v1-frontend.md).
+- [ ] **In Progress** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Implemented Thai problem chat against backend decision 028. History, consent, quota and retry passed with browser fixtures. Verify against FastAPI when available, including saved history on a second device.
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Lint, types, build and local Chromium checks passed. Verify live accounts, judging, progress and accessibility on staging before release. See [V1 verification](docs/016-v1-frontend.md).
 
-## Student journeys
+- [ ] **In Progress** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
+  - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
+  - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
 
-1. **Google sign-in:** Student starts sign-in from the frontend. FastAPI owns the OAuth exchange, provider secrets, callback, and agreed session mechanism. Frontend handles pending, success, cancellation, and error states, then loads the student's available data.
-2. **Choose a course:** Fetch the student's courses from the API, show loading/empty/error states, and open a selected course's lab/problem list.
-3. **Open a problem:** Load the statement, constraints, examples, supported language choices, and any starter code the backend marks public. If loading fails, allow retry and preserve navigation context.
-4. **Write code:** Monaco is the editing surface in the lab workspace. Show language and editor labels, keyboard-accessible controls, and a clear draft state. Save drafts locally per user/course/problem/language after the persistence policy is agreed; never treat a browser draft as a submission.
-5. **Submit and see results:** Send problem identifier, chosen language, and code to the documented FastAPI endpoint. Show submitting/queued/running/completed states only as supported by the contract. Display public sample details and safe aggregate hidden-test results (for example, passed count and a generic failure label). Never display hidden test input or expected output. Distinguish compile/runtime/time-limit errors only when the API provides safe fields.
-6. **Request gradual hints:** Send a context-limited request through FastAPI. Start with a conceptual nudge, then offer a more specific next hint when requested. Show each hint separately; do not reveal full code/solution by default. Backend policy and response shape need agreement.
-7. **Check progress:** Fetch server-owned completion/progress information and show loading, empty, error, and refreshed states. Do not infer official progress solely from local drafts.
+## Project goal and confirmed direction
 
-## Proposed page and component structure
+### Long-term product vision
 
-These names describe an intended organization, not existing files or routes. Confirm exact routes after the app scaffold and API/auth design.
+Build a Thai-first tutoring platform, not a school administration or class-management system. Students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor helps students understand concepts and work through challenges with progressive guidance rather than immediately giving the answer. Subjects can use different activity types and evaluators: DSA code may be checked against visible and hidden tests; Flutter challenges may use behavior checks, UI tests, or screen comparisons; other subjects may use suitable practice, projects, quizzes, or rubrics.
 
-- **Sign-in page:** Google sign-in button, pending/error feedback.
-- **Course page:** course cards/list, loading skeleton, empty state, retry action.
-- **Course labs page:** problem list with completion states returned by the backend.
-- **Lab workspace:** problem statement and examples; language selector; Monaco editor; draft indicator; submit/run controls; results panel; tutor hint panel.
-- **Progress page:** course-level summary and links back to work.
-- **Shared components:** site navigation, accessible page headings, error/empty/loading states, confirmation/status messages, and language control.
+Shared experiences may eventually include subject and learning-path selection, tutor conversations, practice history, progress, overall learner levels, topic skill levels, milestone badges, and explainable next-step recommendations. Overall learner level represents broad milestones or engagement; skill level describes progress in a particular topic. Badges should recognize meaningful learning achievements rather than clicks or time spent.
 
-Suggested conceptual component boundaries: `CourseList`, `ProblemList`, `ProblemStatement`, `CodeEditor`, `SubmissionControls`, `SubmissionResults`, `HintPanel`, and `ProgressSummary`. They should be created only when useful in the actual app structure.
+### Current MVP boundary
 
-## API communication and states
+The MVP remains focused on DSA labs using C/C++. Students browse problems by topic and difficulty, solve them in Monaco, run visible examples, submit to the full suite, request progressive hints on demand, and review basic progress. Multi-subject navigation and authoring, Flutter app evaluation screens, skill mastery levels, and badges are future work. Do not describe planned vision as implemented frontend behavior.
 
-There is no endpoint list or request/response schema in the repository. Agree an API contract with the backend owner before implementing integration; do not invent endpoint paths, payload fields, authentication headers/cookies, or Judge0 status formats.
+### Implemented and verified frontend
 
-Once agreed, centralize calls in a small typed API client configured with the public FastAPI base URL. Define request/response types from the real contract. Include credentials only if the agreed session design requires them, handle expired sessions consistently, and show user-safe error messages without exposing tokens or internal traces.
+The live frontend has course/problem catalog and detail views, Google sign-in/session handling through FastAPI, C/C++ editing, separate run and submit flows, safe judging results, progressive hint requests, progress/history views, and a recommendation view. Hints are requested one level at a time. The Thai chat panel appears only when FastAPI advertises chat support. Verification status is tracked below: implementation in the frontend does not by itself mean the complete live backend journey or release behavior is verified. The offline demo is a separate simulation.
 
-For every data action, design explicit states: initial loading, success, empty (where relevant), submitting/pending, recoverable error with retry, and unauthorized/session-expired. Prevent accidental duplicate submission while a request is active. For long-running judging, implement only the completion mechanism selected in the API contract (such as polling or a stream); show progress and a timeout/retry explanation. Never claim completion until the backend says it is complete.
+### Planned or undecided
 
-## Editor drafts and lab experience
+Broader subject experiences and subject-specific evaluation, lessons and non-code activities, Flutter assessment, overall learner levels, topic skill levels, milestone badges, and adaptive recommendations are future work. Keep pending product, API, model, privacy, and release decisions open until agreed and implemented.
 
-Monaco is planned for code editing, not code execution. The backend/Judge0 workflow runs submitted code. Start with a deliberate submit action and a clear language selection. Keep a local draft keyed by user, problem, and language only after resolving logout/shared-device behavior and draft expiry. Restore drafts with a visible notice and allow clearing them. Do not overwrite a recovered draft silently with starter code. Debounce local writes to avoid excessive storage work, and handle storage unavailable/quota errors without losing the editor session. Server-side draft sync is a later option unless the team explicitly includes it in the API.
+- Frontend: Next.js, TypeScript, Monaco Editor.
+- Backend: FastAPI with PostgreSQL; FastAPI owns authentication and calls Judge0 and AI models.
+- The browser must communicate only with FastAPI. It must never connect directly to PostgreSQL, Judge0, Gemini, or fine-tuned models.
+- Agreed first course: Data Structures and Algorithms.
+- Agreed first lab problem: find the maximum value in an array.
+- Agreed first language support: C17 and C++17.
+- Confirmed target: Thai interface; desktop and mobile; about three months; two student contributors.
+- Confirmed local backend address: `http://localhost:8000`. The contract comes from the FastAPI routers in `lab-tutor-be/app/api`.
+- MVP goal: DSA course/problem pages, editor, separate visible-example run and full-suite submit, safe results, on-demand progressive hints, and basic progress. A recommendation view exists in the current frontend; adaptive recommendations and learner/skill levels remain future product work.
 
-## Safe results and progressive tutoring
+## Progress snapshot
 
-- The API must return a display-safe result model. Frontend rendering should use an allowlist of public fields, not display arbitrary raw judge output.
-- Public examples can show their inputs/outputs if they are part of the problem statement. Hidden cases may show aggregate counts and generic status only. No hidden inputs, expected outputs, or secret test names should be included in browser responses, logs, telemetry, or UI.
-- Hint requests and responses go through FastAPI. Present one hint at a time with a clear “next hint” action. Keep full solutions hidden by default and avoid putting secrets or answer keys into frontend code.
-- The backend owns model choice, prompt policy, rate limits, and safe hint content. Fine-tuning is a backend/model project and is not a frontend dependency.
+- [x] Create the Next.js App Router + TypeScript + Tailwind starter scaffold.
+- [x] Create and switch to `develop`; push the scaffold work to `origin/develop` in separate commits.
+- [x] Add a `package-lock.json` and npm `typecheck` script.
+- [x] Set Thai document language and Lab Tutor page metadata; remove the starter's remote Google font dependency.
+- [x] Build responsive, Figma-inspired local mock screens for sign-in, course overview, lab workspace, progressive hint/results states, and progress.
+- [x] Add a safe `.env.example` with the confirmed local FastAPI base URL and clarify that OAuth credentials stay in the backend.
+- [x] Update setup and project status documentation to distinguish mock interactions from real features.
+- [x] Confirm `npm ls --depth=0` succeeds.
+- [x] Run `npm run typecheck` successfully.
+- [x] Add `.npmrc` for the peer-dependency resolution required by this scaffold and complete a clean `npm ci`.
+- [x] Start the dev server; confirm `GET /` returns HTTP 200.
+- [x] Run `npm run lint` successfully.
+- [x] Run `npm run build` successfully.
+- [x] Inspect the sibling backend and connect the frontend to the implemented auth, catalog, judging, hint, progress, history, and recommendation routes.
+- [x] Start the local FastAPI app and verify its health route and cross-origin preflight from `http://localhost:3000`.
+- [x] Verify the integrated frontend passes lint, type checking, and production build, and that the local build serves `/` with HTTP 200.
+- [x] Verify the database-backed catalog. FastAPI on port `8000` connects to Docker PostgreSQL on port `5433`. The catalog returns HTTP 200 with an empty list and allows requests from `http://localhost:3000`.
+- [x] Verify the seeded development course and first lab. FastAPI returned the published course, problem, two public examples, and C/C++ starter code. The browser displayed all three catalog screens.
+- [x] Verify the five published Arrays labs through the local FastAPI catalog. Each lab has two public examples and C/C++ starter code.
+- [ ] **Blocked:** Complete the release review of the five labs’ wording, tests, and hints with the team.
+- [ ] Agree the remaining product and integration decisions listed below.
 
-## Accessibility, responsiveness, and basic security
+## Phase 1 — Confirm scope and unblock integration (Weeks 1–2)
 
-- Use semantic headings, landmarks, labels, keyboard-operable buttons, visible focus, and clear text for status/error messages; do not rely on color alone.
-- Check contrast, text resizing, and screen-reader labels. Ensure Monaco has a usable accessible label and a reasonable fallback/help path if its canvas/editor interaction is unavailable.
-- Support desktop and mobile. On narrow screens, stack problem text, editor, results, and hints; keep primary actions reachable and avoid horizontal page scrolling. Monaco itself may require a practical minimum editor height.
-- Keep secrets server-side. Use HTTPS outside local development, avoid logging source code or tokens unless an explicit privacy policy permits it, and render problem/user-generated text safely (no raw HTML injection).
-- Keep authentication, authorization, rate limiting, code sandboxing, and hidden-test isolation as backend responsibilities. Frontend checks are not security controls.
+- [x] Capture the initial student journey, security boundaries, proposed pages, and MVP scope in the project docs.
+- [x] Record the agreed Thai interface, desktop/mobile support, three-month target, and local backend port.
+- [x] Set up the starter app, lockfile, project metadata, and TypeScript check script.
+- [x] Repair dependency installation and the Windows SWC problem; confirm the app can start locally.
+- [x] Repair ESLint and confirm `npm run lint` succeeds.
+- [x] Agree the first course: Data Structures and Algorithms.
+- [x] Agree the first lab problem: find the maximum value in an array.
+- [x] Agree first language support: C17 and C++17.
+- [x] Record and use the backend contract for sign-in/session, catalog, judging, hints, progress, and recommendations.
+- [x] Map verdicts, visible output, and aggregate hidden results from the backend response. Compile errors have a status only.
+- [x] Implement Google Identity Services credential exchange, profile lookup, and cookie-based sign-out using the backend contract.
+- [x] Agree that drafts survive refresh, closing the tab, and sign-out. [Draft retention decision](docs/011-draft-retention.md)
+- [ ] Agree the supported browser list and production origins with the team.
+- [x] Record request fields and polling behavior in README from the backend source.
+- **Local setup milestone:** complete; clean install, lint, typecheck, build, and local HTTP startup pass.
+- **Integration milestone:** request wiring and both empty and populated catalog responses are verified. The full student journey still needs live Google sign-in and a configured judging worker.
 
-## Three-month phases and milestones
+## Phase 2 — Core pages and navigation (Weeks 3–4)
 
-Assumption: approximately 12 weeks remain, with two student contributors. Re-plan after learning course workload, backend readiness, and demo/submission dates. Keep a short weekly review and reserve the final two weeks for integration and stabilization.
+- [x] Build a shared responsive layout and Thai-first navigation (visual/local mock only).
+- [x] Mock the Data Structures and Algorithms course and maximum-value lab with C17 and C++17 drafts, simulated results, hints, and progress.
+- [x] Verify the development lab expects a full program that reads input and prints one answer. Both C and C++ starter programs are published. Release approval and compiler verification remain open.
+- [x] Connect the Google account chooser, credential exchange, pending/error states, profile restore, and sign-out.
+- [x] Connect password sign-in, email-verified registration, and Google password setup to the [implemented FastAPI routes](README.md#username-and-password-sign-in). Verify invalid credentials against live FastAPI and the successful flows with browser test responses.
+- [x] Add a link Google screen for password accounts, checked with browser test responses. [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16/build-the-login-and-sign-up-pages); the backend `google_linked` field is merged ([backend #24](https://github.com/labspace-graduation-project/lab-tutor-be/pull/24)). Not yet tried with a real Google account.
+- [x] Add forgot and reset password screens, checked with browser test responses. [Reset screens](docs/014-password-reset-frontend.md)
+- [ ] **Blocked:** Verify successful registration, password sign-in, password reset, session restore, and Google password setup with a real inbox and authorized test account. FastAPI needs SMTP configured before it can deliver verification codes.
+- [x] Build the course list with loading, empty, error, and retry states.
+- [x] Build a course problem list with topic and difficulty labels and completion status from progress, with topic, difficulty and solved filters over the loaded page.
+- [x] Build the problem description view with constraints, public examples, and starter code.
+- [x] Keep the offline mock separate from the FastAPI-backed screens.
+- [x] Smoke-test keyboard activation, focus on the retry control, leaving Monaco with Tab, status text, and the catalog and lab layouts in Edge desktop and touch emulation.
+- [ ] Complete keyboard and contrast coverage across all student controls and screens, including the Google account chooser.
+- **Milestone:** students can navigate course and problem pages with accessible responsive states.
+- **Depends on:** Phase 1 route/data decisions; auth work depends on the OAuth contract.
 
-### Phase 1 — Confirm scope and unblock integration (Weeks 1–2)
+## Phase 3 — Editor, runs, submissions, and results (Weeks 5–7)
 
-- Agree MVP course/problem, language(s), OAuth/session approach, API contract, safe result fields, hint progression, and supported browsers/devices.
-- Sketch student journeys and responsive lab layout; scaffold Next.js + TypeScript and establish formatting/check scripts.
-- **Milestone:** frontend boots locally; backend contract and sample non-secret responses are documented.
-- **Depends on:** both contributors and backend owner agreeing interface boundaries.
-- **Risks:** API/auth uncertainty delays all integration. Reduce risk by agreeing a small contract early and tracking changes.
+- [x] Add Monaco syntax highlighting for C and C++, with a plain-text alternative for touch devices or failed editor loads. Compiler standards depend on Judge0 configuration.
+- [x] Implement local draft recovery and an explicit clear action. Verify refresh, closing the tab, and signing back in with browser test accounts. [Local draft recovery](docs/012-local-draft-recovery.md)
+- [x] Wire **Run** and **Submit** to separate FastAPI endpoints.
+- [x] Keep results separate, prevent duplicate requests while an operation is active, and resume the same attempt after polling errors.
+- [x] Display compile-error status, visible output, and hidden pass/total counts.
+- [x] Display the compiler message for compile errors when FastAPI returns it. [GRA-7](https://linear.app/graduate-project-ai-tutor/issue/GRA-7/detect-and-locate-errors-in-student-code)
+- [x] Browser-test Run and Submit for all five Arrays labs in C and C++ with sample judging responses. Verify the problem ID, language, edited source, polling, accepted results, compile errors, and hidden counts. Live FastAPI rejects signed-out judging requests with HTTP 401.
+- [ ] **Blocked:** Verify real queued, running, accepted, failed, and expired attempts and inspect the actual result payloads. The local backend still needs the Judge0 URL, C/C++ language IDs, and a running worker.
+- **Milestone:** one course problem can run public examples and submit the full suite end-to-end without exposing hidden data.
+- **Depends on:** stable run/submit endpoints, response schema, supported language, and backend test setup.
 
-### Phase 2 — Core pages and navigation (Weeks 3–4)
+## Phase 4 — Tutor, progress, and starter recommendations (Weeks 8–9)
 
-- Build shared layout, Thai-first navigation, sign-in entry, course list, course labs, and problem statement page using typed mock data only where clearly isolated from production API code.
-- Add loading, empty, unauthorized, and retry states.
-- **Milestone:** student can navigate the full page skeleton with accessible responsive layouts.
-- **Depends on:** Phase 1 routes/data shape decisions.
-- **Risks:** polishing mock data while API changes; keep mock fixtures separate and disposable.
+- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action. Hints have three levels (nudge, direction, detailed guidance without full code) and the agreed limit is 10 successful AI replies per student per problem. The backend enforces it with HTTP 429; the frontend shows the remaining count only when the response includes `quota_remaining`.
+- [x] Verify hint quota behavior (API and PostgreSQL with a stubbed Qwen model; reopen behavior from frontend source). Authored and fallback hints omit `quota_remaining` and spend no AI quota. A successful C++ AI hint spends one slot, even for a level already requested; a failed AI request spends nothing. Returning to the same open problem keeps the displayed hints.
+- [x] Load saved hints from FastAPI per account and problem, so they survive closing the tab and follow the student across devices (replaces the `sessionStorage` copy). C++ pilot requests send a `request_id` so a retry reuses the saved reply. [GRA-23](https://linear.app/graduate-project-ai-tutor/issue/GRA-23/build-the-hint-api); needs the backend history endpoint. Checked in Chromium with mocked API responses.
+- [x] Send the current C++ editor code and a matching public feedback attempt during the local Qwen pilot. Keep the same hint level available after a model failure.
+- [x] Show backend progress, attempt history, and recommendation reasons. Handle empty lists and request errors.
+- [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.
+- [x] Verify all three authored and fallback levels, hint-count updates, and recommendation navigation in a real signed-in Edge session against isolated local FastAPI and PostgreSQL. The browser check used the Qwen pilot frontend branch with C selected.
+- [ ] **Release:** Localize fallback hints and recommendation reasons into Thai. Review the proposed wording and the reverse-array level 3 hint with the team. See the [tutor release review](docs/009-tutor-release-verification.md).
+- [ ] Recheck the signed-in flow after the pilot frontend merges into `develop`. Verify recommendation changes after a real judged submission.
+- **Milestone:** an authenticated student can request progressive help and see progress plus a useful next step.
+- **Depends on:** backend auth, hint, progress, and recommendation contracts and policies.
 
-### Phase 3 — Editor and submission journey (Weeks 5–7)
+## Phase 5 — Integration, accessibility, and release readiness (Weeks 10–12)
 
-- Add Monaco, supported language selection, local draft recovery, submit action, submission status display, and safe results UI.
-- Connect to the agreed FastAPI contract; handle pending states and network/server failures.
-- **Milestone:** one supported course problem can be submitted end-to-end and display public/aggregate outcomes.
-- **Depends on:** backend submission and safe-result endpoints being usable.
-- **Risks:** judge latency or changing response shapes. Use a stable contract and realistic pending/error handling.
+- [x] Verify the public course, problem list, and problem detail against live FastAPI, and walk through the offline lab demo. Both passed in Edge desktop and mobile viewport emulation.
+- [ ] **Blocked:** Walk through the full signed-in student journey on the agreed desktop and mobile browsers. This needs a Google test session and live judging.
+- [ ] Complete screen-reader, contrast, and text-resizing checks on the supported browsers.
+- [x] Review the frontend configuration, UI, and backend response definitions for private data. The browser uses the public API URL and Google client ID, visible outputs, and hidden pass/total counts. The judging worker keeps hidden cases server-side.
+- [ ] **Blocked:** Inspect real judging responses and release logs for hidden test data or private judge data after live judging is configured.
+- [x] Verify catalog retry and attempt recovery with browser test responses. The workspace resumed polling the same queued attempt after an error and rendered the final verdict only after receiving it.
+- [x] Run the configured checks. On 2026-12-09, lint, TypeScript checking, and the production build passed. The production server returned HTTP 200 for the home page.
+- [x] Document setup, backend configuration, known limitations, and demo steps.
+- [ ] Agree hosting, production environment values, allowed origins, and the privacy/retention policy for submitted code.
+- **Milestone:** stable end-to-end demo/release candidate with setup documentation and known limitations.
+- **Depends on:** working backend environment, test account/data, resolved production origins, and completed MVP work.
 
-### Phase 4 — Tutor, authentication, and progress (Weeks 8–9)
+## MVP and stretch work
 
-- Complete Google sign-in return/session handling, progressive hints, and server-backed progress view.
-- Test session expiry, cancellation, empty progress, hint errors, and repeated requests.
-- **Milestone:** core student journey works for an authenticated account from sign-in through review.
-- **Depends on:** backend auth, tutor, and progress endpoints/policies.
-- **Risks:** OAuth callback/deployment configuration and model latency. Validate on the intended origins early.
+### MVP checklist
 
-### Phase 5 — Integration, accessibility, and release readiness (Weeks 10–12)
+- [ ] Thai-first responsive student experience.
+- [ ] Google sign-in through FastAPI.
+- [ ] Course/problem browsing by topic and difficulty, with completion status.
+- [x] Problem description, constraints, examples, and starter code verified against the published development lab.
+- [x] Monaco editor and C/C++ editing. Judge0 compiler standards remain a separate check.
+- [x] Same-browser draft recovery and per-language draft deletion.
+- [ ] Separate visible-example Run and full-suite Submit flows.
+- [ ] Compile errors and safe test results; hidden test data stays private.
+- [ ] Optional help after failure and on-demand progressive tutor hints.
+- [ ] Progress for attempts, solved problems, hints, and topics.
+- [x] Recommendation view backed by FastAPI; release wording and live behavior after judged attempts still need verification.
+- [ ] Accessible loading, empty, error, and pending states; stable end-to-end demo.
 
-- Resolve integration defects, review mobile/desktop layouts, keyboard/screen-reader behavior, error copy, and privacy-safe logging.
-- Run only the checks actually configured by the project; document exact commands and results. Verify hidden data is absent from all frontend-facing payloads and UI.
-- Prepare demo data and deployment configuration after hosting/origins are decided.
-- **Milestone:** stable demo/release candidate with setup docs and known limitations.
-- **Depends on:** backend integration environment and test accounts/data.
-- **Risks:** backend changes or deployment setup arriving late. Freeze API shape for the stabilization window and keep a smaller reliable demo path.
+### Stretch checklist — only after MVP is stable
 
-## MVP versus later work
+- [ ] More sophisticated adaptive recommendations.
+- [ ] Additional programming languages beyond the required first language.
+- [ ] Server-synced drafts and cross-device resume.
+- [ ] Richer analytics, streaming tutor responses, and personalized hints.
+- [ ] Instructor/problem-authoring tools, offline behavior, and advanced editor customization.
+- [ ] Broader automated end-to-end coverage.
 
-**MVP for the three-month target:** Thai-first responsive UI; Google sign-in through FastAPI; course and lab browsing; problem statement; Monaco with agreed language(s); local draft recovery; submission lifecycle; visible samples and hidden-test aggregate results only; progressive hints via backend; progress page; accessible loading/empty/error states; documented setup; and a stable end-to-end demo.
+Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/AI work, not frontend tasks.
 
-This is an ambitious scope for two beginners. If integration time shrinks, protect one complete, reliable course-to-submission journey first, then add sign-in/progress/hints based on what the project evaluation requires. That fallback is a planning decision for the team, not an assumption that a feature is excluded.
+## Decisions and inputs still needed
 
-**Stretch goals (only after MVP is stable):** multiple language support beyond the required first language; server-synced drafts and cross-device resume; richer visual analytics; streaming tutor responses; hint personalization; instructor/authoring tools; offline behavior; advanced editor customization; and broader automated end-to-end coverage. Fine-tuning, model hosting, and judge infrastructure are backend work and must not be treated as frontend tasks.
+- [x] **Backend owner:** seed the first development course and its five Arrays labs. The frontend reads them from the running API.
+- [ ] **Team:** review the five labs, tests, and hints before release.
+- [ ] **Team:** verify Google sign-in using the matching public web client ID and confirm production origins.
+- [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
+- [ ] **Team:** (compiler messages are decided: show them cleaned) confirm which C and C++ standards the configured Judge0 languages use.
+- [ ] **Team:** decide whether saved drafts expire or have additional shared-device controls. Cross-device sync remains stretch work.
+- [ ] **AI/backend owner:** select Gemini/fine-tuned model(s), define hint safety/evaluation policy, and document external fine-tuning data sources and usage rights.
+- [ ] **Team:** review the backend’s recommendation rules and student-facing reasons for the initial course.
+- [ ] **Team:** confirm minimum Node.js version, supported browsers, deployment target, production origins, and code privacy/retention policy.
+- [ ] **Team:** decide whether English UI/content is needed alongside Thai and who reviews Thai technical wording.
 
-## Open decisions
+## Working rules
 
-- Exact submission/demo date, weekly availability, and how much of the three months can be spent on frontend versus backend.
-- API endpoints, schemas, versioning, error format, CORS policy, and submission completion mechanism.
-- Google OAuth callback and browser session design (secure cookie or another documented approach).
-- Required first programming language(s), course/problem content, and public example data.
-- Whether both Thai and English content are required, and who reviews Thai technical terminology. Current direction is Thai interface; English content need remains unsettled.
-- Draft lifetime, logout cleanup, shared-device behavior, and whether drafts stay local or sync.
-- Exact definition of production readiness, hosting/deployment target, supported browsers, and privacy/retention policy for submitted code.
-- Package manager, Node.js version, UI/test tooling, and checks after the app scaffold exists.
+- Do not invent API routes, request fields, response fields, auth behavior, or model behavior; check the agreed contract first.
+- Keep all auth, data, judging, progress, and AI-provider requests behind FastAPI.
+- Never expose secrets, credentials, or hidden test data in frontend code.
+- Start each change on a focused branch from the latest `develop`. Commit locally, run checks, then push the branch and open a pull request into `develop` for review. Follow the [Git workflow in AGENTS.md](AGENTS.md#git-workflow).
+
+## Pull request review
+
+- [x] **Done** · [GRA-29](https://linear.app/graduate-project-ai-tutor/issue/GRA-29/review-the-open-frontend-pull-requests) · Reviewed frontend PRs #11–#17 against `develop` and checked the referenced backend dependencies.
+  - [#11](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/11), [#12](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/12), [#13](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/13), and [#14](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/14) have no merge-blocking code findings. #11 still needs a browser check for the 503 message. #12 filters the current page and hides the status selector until progress includes a solved problem. #13 still needs a real SMTP reset flow. #14 is pending owner review and merge.
+  - [#15](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/15) can request level 1 after history fails, spend quota on a previously completed level, and reuse an earlier request key after history advances. Legacy histories with gaps can also hide missing hints. Fix the history and retry handling and verify live with [backend #18](https://github.com/labspace-graduation-project/lab-tutor-be/pull/18), which is open.
+  - [#16](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/16) needs the backend `google_linked` field, which is on a branch without a PR. Verify the real Google link flow once the field reaches the backend. Git's merge preview of #13 with #16 found documentation conflicts in `PLAN.md` and `README.md`.
+  - [#17](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/17) needs [backend #20](https://github.com/labspace-graduation-project/lab-tutor-be/pull/20), which is open. Clarify the old status-only wording in the plan and verify the compiler message against a live judge after the backend change.
+  - Lint, generated route types, TypeScript, and diff whitespace checks passed for all seven PR heads. A focused check reproduced the #15 state problems. The review branch built successfully. Per-PR production builds and live service flows were outside the completed verification.
+  - **Follow-up (2026-12-13):** #11–#14 and #18 are merged. #15 is fixed: the hint button waits for saved history, the next level is the lowest missing one, and a retry key is tied to its level. Lint, type check, build and a browser test with simulated responses passed. The backend findings for #18 and #20 are fixed in [backend #23](https://github.com/labspace-graduation-project/lab-tutor-be/pull/23). Still open: #16 (waiting for the backend `google_linked` field) and a live run of the full flow.
+
+- [x] **Done** · [GRA-31](https://linear.app/graduate-project-ai-tutor/issue/GRA-31) · Reviewed frontend PRs [#19](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/19), [#20](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/20) and [#21](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/21) and closed them without merging. Branches are kept. Their work (GRA-16, GRA-24, GRA-30, GRA-13) is not in `develop`. Reopened later the same day with fixes, recorded below.
+  - #20 must fix: students share one FastAPI sign-in rate limit behind the Next.js route. Needs a frontend and a backend change.
+  - #21 should fix: a guest has no catalog or demo button while the session check waits, up to 90 seconds.
+  - #19 is not verified against a live backend; backend PR 27 is open. Chat and hint reply counters can disagree.
+  - Lint, typecheck and build passed on the #21 head, which includes #19 and #20. No live or browser checks were run in this review.
+
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Fixed the three review findings and reopened #19–#21 for owner review.
+  - The route sends the student's address with a server-only `PROXY_SECRET`; [backend PR 29](https://github.com/labspace-graduation-project/lab-tutor-be/pull/29) trusts it. Set the same value on Vercel and Render.
+  - Guests can open the catalog or demo while the session check waits. If a signed-in student clicks one before the check finishes, they browse as a guest; when it finishes, the view resets to the course list and code typed as a guest is lost.
+  - Hints and chat now show one shared reply count.
+  - Lint, typecheck and build passed. Chromium with a mock API passed the loading screen, both counter directions and the forwarded headers. Backend pytest: 132 passed, 9 live skipped.
+  - Reviewed and merged #19, #20 and #21 into `develop` on 2026-12-13 at the owner's request. Remaining: enable chat on Render, redeploy staging, then live account, judging, chat and accessibility checks before the release PR.
+
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · 2026-12-13 staging update: Render runs backend 1f43a49 (chore/v1-staging-checks fast-forwarded to develop). PROXY_SECRET is set on Render. Vercel staging serves frontend 9d78deb; courses 200, guest /me 401, logout 204, chat=false. Later the same day PROXY_SECRET was set on Vercel (Preview) and Render, and both were redeployed. That the two values match, and that sign-in limits are now separate, is not verified. Pending: GEMINI_API_KEY plus TUTOR_CHAT=true on Render.
+
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · 2026-12-13 release check.
+  - Blockers for real students: Run is refused for normal accounts on staging (public Judge0, test accounts only); no SMTP; no production hosting (the site is behind Vercel sign-in).
+  - Passed: five reference solutions (1000/1000 runs each), ten starters compile, mock-API layout, contrast, labels and keyboard checks at 1366 px, 320 px and doubled text; staging catalog, lab, first hint and progress.
+  - Fixable: hidden cases never exceed n=5 although the limit is 1000; the refused-Run message blames the account or address; password sign-up buttons show without email; no security headers in the frontend.
+  - Not checked: full Submit journey with a real account, screen reader, backend dependency audit, five-lab Thai wording, sandbox escape tests.
+  - Backend update: [lab-tutor-be#31](https://github.com/labspace-graduation-project/lab-tutor-be/pull/31) lets listed team emails use the public judge. It is merged but not on staging yet.
