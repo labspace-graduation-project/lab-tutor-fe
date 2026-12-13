@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError, type Profile } from "./api";
+import { api, ApiError, emailAuth, type Profile } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
 import { Brand, Navigation, type Screen } from "./navigation";
 import { GoogleSignIn } from "./google-signin";
@@ -100,9 +100,11 @@ export default function Home() {
                 <button className="secondary-button" disabled={authPending} onClick={() => { setAuthError(undefined); setSignInMethod("login"); }}>
                   ใช้ชื่อผู้ใช้และรหัสผ่าน
                 </button>
-                <button className="secondary-button" disabled={authPending} onClick={() => { setAuthError(undefined); setSignInMethod("register"); }}>
-                  สมัครบัญชี
-                </button>
+                {emailAuth && (
+                  <button className="secondary-button" disabled={authPending} onClick={() => { setAuthError(undefined); setSignInMethod("register"); }}>
+                    สมัครบัญชี
+                  </button>
+                )}
               </div>
             </>
           ) : signInMethod === "forgot" ? (
@@ -111,7 +113,7 @@ export default function Home() {
             <PasswordForm key={signInMethod} mode={signInMethod} onSuccess={signedIn}
               onBack={() => setSignInMethod("google")} />
           )}
-          {signInMethod === "login" && (
+          {emailAuth && signInMethod === "login" && (
             <div className="live-actions">
               <button className="secondary-button" onClick={() => setSignInMethod("forgot")}>ลืมรหัสผ่าน?</button>
             </div>
@@ -187,7 +189,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
         </button>
       </header>
       <Navigation screen={screen} onNavigate={setScreen} hasProblem={problemId !== null} />
-      {profile?.username === null && (
+      {emailAuth && profile?.username === null && (
         <section className="content account-settings" aria-label="ตั้งค่าบัญชี">
           {showPasswordSetup ? (
             <PasswordForm mode="setup" onBusyChange={setSetupPending} onBack={() => setShowPasswordSetup(false)} onSuccess={(user) => {

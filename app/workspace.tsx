@@ -232,7 +232,9 @@ function AttemptResult({ title, operation, onSessionExpired }: {
         {sending ? "กำลังส่งคำขอ…" : attempt ? `${languageLabel[attempt.language]} · ${statusLabel[attempt.status]}`
           : error == null ? "ยังไม่มีผลการตรวจ" : "ยังไม่ได้รับรหัสรายการตรวจ"}
       </p>
-      {error != null && <ApiNotice error={error} />}
+      {error instanceof ApiError && error.detail === "Judging is limited to team and demo accounts"
+        ? <p className="notice" role="status">บัญชีนี้ยังไม่ได้รับสิทธิ์ให้รันหรือส่งโค้ดในระบบนี้ กรุณาติดต่อผู้ดูแล</p>
+        : error != null && <ApiNotice error={error} />}
       {expired && <button className="secondary-button" onClick={onSessionExpired}>เข้าสู่ระบบอีกครั้ง</button>}
       {!expired && error != null && attempt && isPending(attempt) && (
         <button className="secondary-button" onClick={resume}>ตรวจสอบรายการเดิมอีกครั้ง</button>

@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Release-check fixes: a clear message when judging is refused, `NEXT_PUBLIC_EMAIL_AUTH=off` hides email features, and baseline security headers. Larger hidden cases are in the backend under [GRA-4](https://linear.app/graduate-project-ai-tutor/issue/GRA-4). Lint, typecheck, build and mock-API browser checks passed. Next: owner review, then set the variable on staging and redeploy.
+
 - [x] **Verified locally** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Show a session status while restoring sign-in on refresh. Chromium passed delayed signed-in and signed-out responses and recovery after an API error. Lint, typecheck and build passed.
 
 - [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Deployed the same-origin API route. Vercel returned the five live Render labs. Local Chromium passed session refresh with a fixture. Verify a real student session after refresh. See [staging notes](docs/016-v1-frontend.md).
