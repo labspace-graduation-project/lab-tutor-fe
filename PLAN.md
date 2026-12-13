@@ -219,7 +219,7 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 
 - [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Fixed the three review findings and reopened #19–#21 for owner review.
   - The route sends the student's address with a server-only `PROXY_SECRET`; [backend PR 29](https://github.com/labspace-graduation-project/lab-tutor-be/pull/29) trusts it. Set the same value on Vercel and Render.
-  - Guests can open the catalog or demo while the session check waits. Signing in during that time resets the guest view to the course list.
+  - Guests can open the catalog or demo while the session check waits. If a signed-in student clicks one before the check finishes, they browse as a guest; when it finishes, the view resets to the course list and code typed as a guest is lost.
   - Hints and chat now show one shared reply count.
   - Lint, typecheck and build passed. Chromium with a mock API passed the loading screen, both counter directions and the forwarded headers. Backend pytest: 132 passed, 9 live skipped.
   - Remaining: merge #19, #20, #21 in order, enable chat on Render, redeploy staging, then live account, judging, chat and accessibility checks before the release PR.
