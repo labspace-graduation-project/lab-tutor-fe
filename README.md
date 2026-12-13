@@ -83,7 +83,7 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Hints | `GET /tutor/capabilities` reports whether the local C++ pilot is enabled. `POST /problems/{problem_id}/hints` takes `level` and `language`. With the C++ pilot enabled, also send the active `source_code` and optionally the matching completed `attempt_id`. |
 | Learning activity | `GET /me/progress`, `GET /me/submissions`, `GET /me/recommendations` |
 
-Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. The frontend sends editor code only when the student requests a C++ pilot hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “AI hint unavailable. Please try again.” The student can retry the same level.
+Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. The frontend sends editor code only when the student requests a C++ pilot hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง” (AI hint unavailable). The student can retry the same level.
 
 ## Checks and troubleshooting
 
