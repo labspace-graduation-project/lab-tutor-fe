@@ -8,7 +8,7 @@ Shared experiences such as subject/path selection, tutor conversations, practice
 
 ## Current MVP
 
-The current MVP is a DSA programming lab using C/C++: students browse problems, edit code, run visible examples, submit to the full suite, request progressive hints, and review basic progress. The tutor interaction currently requests one hint at a time through FastAPI; it is not an open-ended tutor conversation. The frontend also contains a recommendation view backed by FastAPI. Multi-subject navigation, lessons and non-code activity experiences, Flutter evaluation screens, skill mastery levels, badges, and adaptive recommendations are future work unless implemented and verified. See [PLAN.md](PLAN.md) for what is implemented, verified, planned, and still undecided.
+The current MVP is a DSA programming lab using C/C++: students browse problems, edit code, run visible examples, submit to the full suite, request progressive hints, and review basic progress. Hints are requested one level at a time. The Thai chat panel appears only when FastAPI advertises chat support. The frontend also contains a recommendation view backed by FastAPI. Multi-subject navigation, lessons and non-code activity experiences, Flutter evaluation screens, skill mastery levels, badges, and adaptive recommendations are future work unless implemented and verified. See [PLAN.md](PLAN.md) for what is implemented, verified, planned, and still undecided.
 
 Authentication, saved progress, tutor requests, and evaluation go through FastAPI. The browser does not connect directly to databases, Judge0, or model APIs, and must not expose secrets or hidden tests.
 
@@ -35,7 +35,7 @@ For every project task, review [PLAN.md](PLAN.md) and the [Linear project](https
 - **ดูรายวิชา** opens the public course list. Choose a course and problem to see its statement, constraints, visible examples, and starter code. Courses and problems must be published in the backend to appear. Filter the problem list by topic, difficulty, or solved status. Filters apply to the current page of 25.
 - **Google sign-in** opens the account chooser. The frontend sends the returned ID token to FastAPI. FastAPI verifies it and sets an HTTP-only session cookie, which the browser manages. The frontend checks the profile on reload. Match the frontend public client ID to backend `GOOGLE_CLIENT_ID` and add `http://localhost:3000` as an authorized JavaScript origin in Google Cloud. [Google sign-in reference](https://developers.google.com/identity/gsi/web/reference/js-reference)
 - **รันตัวอย่าง** checks the visible examples. **ส่งตรวจทั้งหมด** submits to the full test suite. Both show the verdict and any visible output. A full submission can also show how many hidden cases passed. A compile error also shows the compiler's message, when the backend provides it.
-- **ขอคำใบ้** retrieves one hint at a time across three levels (nudge, direction, detailed guidance without full code). The backend supplies reviewed hints or general fallback guidance. Each student gets at most 10 hint requests per problem; the remaining count is shown when the backend reports it (currently the Qwen C++ pilot).
+- **ขอคำใบ้** retrieves one hint at a time across three levels (nudge, direction, detailed guidance without full code). The backend supplies reviewed hints or general fallback guidance. The C++ pilot displays the remaining AI budget when FastAPI reports it.
 - **ความก้าวหน้า** shows submission and hint counts, topic progress, judging history, and recommended problems with reasons.
 - **เปิดเว็บตัวอย่าง** opens an offline simulation of the sample lab. The simulated results reset when you exit or refresh.
 
@@ -68,9 +68,11 @@ Usernames use 3–32 English letters, digits, or underscores. Matching ignores c
 
 Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](../lab-tutor-be/README.md#username-and-password-sign-in).
 
-## Planned tutor and history behavior
+## Thai tutor chat and saved history
 
-Signed-in students will be able to attempt any published problem, reopen the exact code from their own full submissions, and continue a saved tutor chat across signed-in devices. The 10-hint limit per problem is agreed and enforced by the backend; the frontend shows the remaining count only when the backend returns it. The count should carry across submissions and conversations. Whether conceptual chat stays available after the budget is exhausted, and the saved chat itself, are not implemented.
+The frontend follows [backend decision 028](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/028-tutor-chat-design.md). The chat endpoints are pending. When GET /tutor/capabilities returns chat=true, the problem page shows **ถามติวเตอร์ AI** below hints. GET and POST /problems/{id}/chat load history and send questions through FastAPI. The student confirms age 18+ and acknowledges Google review before sending. Only that confirmation is saved locally for chat, by account. Each send can include current code up to 6,000 characters and a matching attempt. Longer code is omitted. Retry preserves the question and request ID.
+
+The agreed budget covers 10 successful AI replies per problem per student, including conceptual questions and previous AI hints. The server supplies the remaining count. Prewritten hints remain separate. Reopening exact submission code is future work. See [V1 staging checks](docs/016-v1-frontend.md).
 
 Password-first users can select **เชื่อมบัญชี Google** after signing in, and keep using their password too. The button needs the backend `google_linked` profile field.
 
@@ -91,7 +93,7 @@ All paths start with `/api/v1`. Requests include the browser-managed session coo
 | Hints | `GET /tutor/capabilities` reports whether the local C++ pilot is enabled. `POST /problems/{problem_id}/hints` takes `level` and `language`. With the C++ pilot enabled, also send the active `source_code`, a `request_id` for safe retries, and optionally the matching completed `attempt_id`. `GET` on the same path returns the saved hints. |
 | Learning activity | `GET /me/progress`, `GET /me/submissions`, `GET /me/recommendations` |
 
-Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. The frontend sends editor code only when the student requests a C++ pilot hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง” (AI hint unavailable). The student can retry the same level.
+Enable `QWEN_CPP_PILOT=true` on the local FastAPI backend to use Qwen in the C++ editor. For pilot hints, the frontend sends editor code when the student requests a C++ hint. A successful hint advances the level and displays the remaining code-hint quota. Model failure displays “คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง” (AI hint unavailable). The student can retry the same level.
 
 ## Checks and troubleshooting
 

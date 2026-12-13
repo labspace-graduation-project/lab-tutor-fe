@@ -10,6 +10,10 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Vercel staging returned 403 on project discovery. Confirm team access, FastAPI URL and Google client ID, then check catalog and refresh persistence.
+- [ ] **In Progress** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Implemented Thai problem chat against backend decision 028. History, consent, quota and retry passed with browser fixtures. Verify against FastAPI when available, including saved history on a second device.
+- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Lint, types, build and local Chromium checks passed. Verify live accounts, judging, progress and accessibility on staging before release. See [V1 verification](docs/016-v1-frontend.md).
+
 - [ ] **In Progress** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
   - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
   - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
@@ -28,7 +32,7 @@ The MVP remains focused on DSA labs using C/C++. Students browse problems by top
 
 ### Implemented and verified frontend
 
-The live frontend has course/problem catalog and detail views, Google sign-in/session handling through FastAPI, C/C++ editing, separate run and submit flows, safe judging results, progressive hint requests, progress/history views, and a recommendation view. The tutor interaction currently requests one backend hint at a time; it is not an open-ended tutor conversation. Verification status is tracked below: implementation in the frontend does not by itself mean the complete live backend journey or release behavior is verified. The offline demo is a separate simulation.
+The live frontend has course/problem catalog and detail views, Google sign-in/session handling through FastAPI, C/C++ editing, separate run and submit flows, safe judging results, progressive hint requests, progress/history views, and a recommendation view. Hints are requested one level at a time. The Thai chat panel appears only when FastAPI advertises chat support. Verification status is tracked below: implementation in the frontend does not by itself mean the complete live backend journey or release behavior is verified. The offline demo is a separate simulation.
 
 ### Planned or undecided
 
@@ -121,7 +125,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 
 ## Phase 4 — Tutor, progress, and starter recommendations (Weeks 8–9)
 
-- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action. Hints have three levels (nudge, direction, detailed guidance without full code) and the agreed limit is 10 hint requests per problem. The backend enforces it with HTTP 429; the frontend shows the remaining count only when the response includes `quota_remaining`.
+- [x] Offer optional help after a failed submission and fetch exactly one hint level per student action. Hints have three levels (nudge, direction, detailed guidance without full code) and the agreed limit is 10 successful AI replies per student per problem. The backend enforces it with HTTP 429; the frontend shows the remaining count only when the response includes `quota_remaining`.
 - [x] Verify hint quota behavior (API and PostgreSQL with a stubbed Qwen model; reopen behavior from frontend source). Authored and fallback hints omit `quota_remaining` and spend no AI quota. A successful C++ AI hint spends one slot, even for a level already requested; a failed AI request spends nothing. Returning to the same open problem keeps the displayed hints.
 - [x] Load saved hints from FastAPI per account and problem, so they survive closing the tab and follow the student across devices (replaces the `sessionStorage` copy). C++ pilot requests send a `request_id` so a retry reuses the saved reply. [GRA-23](https://linear.app/graduate-project-ai-tutor/issue/GRA-23/build-the-hint-api); needs the backend history endpoint. Checked in Chromium with mocked API responses.
 - [x] Send the current C++ editor code and a matching public feedback attempt during the local Qwen pilot. Keep the same hint level available after a model failure.
