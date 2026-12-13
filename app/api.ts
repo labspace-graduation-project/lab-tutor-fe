@@ -33,7 +33,14 @@ export type Hint = {
 export type HintSelection = {
   level: number; language: Language; source_code?: string; attempt_id?: string; request_id?: string;
 };
-type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean };
+export type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean; chat?: boolean };
+export type ChatRequest = {
+  message: string; language: Language; request_id: string; source_code?: string; attempt_id?: string;
+};
+type ChatHistory = {
+  messages: { role: "student" | "tutor"; content: string; created_at: string; request_id?: string | null }[];
+  quota_remaining: number;
+};
 export type Progress = {
   total_problems: number;
   submissions: number;
@@ -102,7 +109,11 @@ export const api = {
     request<Attempt>(kind === "run" ? "/runs" : "/submissions", signal, "POST", { problem_id, language, source_code }),
   attempt: (id: string, signal: AbortSignal) =>
     request<Attempt>(`/submissions/${encodeURIComponent(id)}`, signal),
-  tutorCapabilities: async (signal: AbortSignal) => {
+  chat: (id: number, signal: AbortSignal) =>
+    request<ChatHistory>(`/problems/${id}/chat`, signal, "GET", undefined, { timeout: 45000 }),
+  sendChat: (id: number, body: ChatRequest, signal: AbortSignal) =>
+    request<{ reply: string; quota_remaining: number }>(`/problems/${id}/chat`, signal, "POST", body, { timeout: 45000 }),
+  tutorCapabilities: async (signal: AbortSignal): Promise<TutorCapabilities> => {
     try {
       return await request<TutorCapabilities>("/tutor/capabilities", signal);
     } catch (error) {

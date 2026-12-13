@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api, ApiError, difficultyLabel, isPending, languageLabel, statusLabel,
   type Attempt, type AttemptKind, type Hint, type HintSelection, type Language, type Problem, type Profile,
+  type TutorCapabilities,
 } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
 import { CodeEditor } from "./code-editor";
+import { TutorChat } from "./tutor-chat";
 
 type WorkspaceProps = {
   profile: Profile | null;
@@ -113,9 +115,14 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   const cannotJudge = !profile || !code.trim() || tooLarge || code.includes("\0") || run.sending || submission.sending;
   const failedSubmission = submission.attempt?.status === "wrong_answer" || submission.attempt?.status === "time_limit"
     || submission.attempt?.status === "compile_error" || submission.attempt?.status === "runtime_error";
-  const feedbackAttempt = [run, submission].find(({ attempt, attemptCode }) =>
-    attemptCode === code && attempt?.language === language && attempt.visible_results.length > 0 && !isPending(attempt),
-  )?.attempt?.id;
+  const capability = useApiData(api.tutorCapabilities);
+  // Hints and chat spend one budget, which only goes down, so the lowest count either has seen is current.
+  const [quota, setQuota] = useState<number>();
+  const reportQuota = useCallback((left: number) => setQuota((seen) => Math.min(seen ?? left, left)), []);
+  const matchingAttempts = [run, submission].flatMap(({ attempt, attemptCode }) =>
+    attemptCode === code && attempt?.language === language && !isPending(attempt) ? [attempt] : [],
+  );
+  const feedbackAttempt = matchingAttempts.find((attempt) => attempt.visible_results.length > 0)?.id;
 
   function saveDraft(value: string) {
     const next: Draft = { code: value };
@@ -163,7 +170,13 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
         </div>
         <Tutor key={problem.id} problemId={problem.id} profile={profile} onSignIn={onSignIn}
           onSessionExpired={onSessionExpired} onActivity={onActivity} offerHelp={failedSubmission}
-          language={language} code={code} attemptId={feedbackAttempt} />
+          language={language} code={code} attemptId={feedbackAttempt} capability={capability}
+          quota={quota} onQuota={reportQuota} />
+        {capability.data?.chat === true && (
+          <TutorChat problemId={problem.id} profile={profile} onSignIn={onSignIn}
+            onSessionExpired={onSessionExpired} language={language} code={code} attemptId={matchingAttempts[0]?.id}
+            quota={quota} onQuota={reportQuota} />
+        )}
       </section>
       <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
         <div className="editor-toolbar mock-toolbar">
@@ -248,9 +261,11 @@ function AttemptResult({ title, operation, onSessionExpired }: {
 }
 
 function Tutor({
-  problemId, profile, onSignIn, onSessionExpired, onActivity, offerHelp, language, code, attemptId,
+  problemId, profile, onSignIn, onSessionExpired, onActivity, offerHelp, language, code, attemptId, capability, quota, onQuota,
 }: WorkspaceProps & {
   problemId: number; offerHelp: boolean; language: Language; code: string; attemptId?: string;
+  capability: ReturnType<typeof useApiData<TutorCapabilities>>;
+  quota?: number; onQuota: (left: number) => void;
 }) {
   const [added, setAdded] = useState<Hint[]>([]);
   const loadHistory = useCallback((signal: AbortSignal) => api.hintHistory(problemId, signal), [problemId]);
@@ -267,13 +282,13 @@ function Tutor({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const request = useRef<AbortController | null>(null);
-  const capability = useApiData(api.tutorCapabilities, profile !== null);
   const pilot = language === "cpp" && capability.data?.qwen_cpp_pilot === true;
   useEffect(() => () => request.current?.abort(), []);
   const expired = [error, history.error].some((failure) => failure instanceof ApiError && failure.status === 401);
   const unavailable = pilot && error instanceof ApiError && error.status === 503;
   const invalidCode = pilot && (!code.trim() || Array.from(code).length > 3800 || code.includes("\0"));
   const quotas = hints.flatMap((hint) => hint.quota_remaining ?? []);
+  if (quota !== undefined && (pilot || quotas.length)) quotas.push(quota);
   const remainingQuota = quotas.length ? Math.min(...quotas) : undefined;
   const quotaExhausted = pilot && (remainingQuota === 0 || (
     error instanceof ApiError && error.status === 429 && error.retryAfter === null
@@ -296,6 +311,7 @@ function Tutor({
       const hint = await api.hint(problemId, selection, controller.signal);
       if (controller.signal.aborted) return;
       requestKey.current = null;
+      if (hint.quota_remaining !== undefined) onQuota(hint.quota_remaining);
       setAdded((shown) => [...shown, hint]);
       onActivity();
     } catch (error) {

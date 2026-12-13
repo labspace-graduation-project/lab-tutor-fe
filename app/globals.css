@@ -1,5 +1,42 @@
 @import "tailwindcss";
 
+.live-lab .tutor-chat {
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.live-lab .tutor-chat :is(p, strong, button) { font-size: inherit; }
+.live-lab .tutor-chat h2 { font-size: 1.125rem; }
+.tutor-chat label { display: block; margin-block: .75rem; }
+.tutor-chat [role="log"] { max-height: 18rem; overflow: auto; }
+.tutor-chat [role="log"] p, .tutor-chat textarea {
+  background: white;
+  border-radius: .5rem;
+  padding: .65rem;
+}
+.tutor-chat textarea {
+  width: 100%;
+  border: 1px solid var(--muted);
+  resize: vertical;
+}
+.tutor-chat :focus-visible {
+  outline: 3px solid var(--green-dark);
+  outline-offset: 2px;
+}
+.tutor-chat button:disabled { cursor: not-allowed; }
+
+.live-app .topbar { height: auto; min-height: 50px; flex-wrap: wrap; }
+.live-app .editor-toolbar { height: auto; min-height: 48px; flex-wrap: wrap; }
+.live-app .editor-toolbar select { height: auto; min-height: 32px; }
+.live-app .editor-actions { flex-wrap: wrap; }
+.live-app .mock-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.live-app, .signin-page { --muted: #50646d; --green: #086e59; }
+
+@media (max-width: 760px) {
+  .live-app :focus-visible { scroll-margin-bottom: 6rem; }
+}
+
 .live-actions {
   display: flex;
   flex-wrap: wrap;
