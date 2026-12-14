@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] **In Progress** · [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · Document the approved V2 direction (documentation only). Added the [V2 frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) [019](docs/019-v2-review-outcomes.md) and [020](docs/020-v2-final-review.md), the [V2 plan](#v2-plan) and V2 notes in README.md and AGENTS.md. Links to backend V2 documents work once the backend branch `docs/v2-documentation` merges. Linear synchronized on 2026-12-14. Pending: owner approval and merge, after the backend PR.
+
 - **v1.0.0 released** (2026-12-13): [frontend](https://github.com/labspace-graduation-project/lab-tutor-fe/releases/tag/v1.0.0) and [backend](https://github.com/labspace-graduation-project/lab-tutor-be/releases/tag/v1.0.0). Demo release; real-student items stay open.
 
 - [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · 2026-12-13 demo rehearsal. Staging runs backend 0e6636a and frontend 7dafd6f with `NEXT_PUBLIC_EMAIL_AUTH=off`; Arrays was reseeded once and `STAGING_SEED_ARRAYS` is false again. With a listed team account: compiler error, Run, Submit (4 of 4 hidden), saved hint, progress and recommendations worked on lab 1. Chat stays off. Not checked: a fresh Google sign-in after the redeploy, labs 2-5 on the judge, a phone or second device. This supersedes the earlier "set the variable on staging" next step.
@@ -25,6 +27,23 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 - [ ] **In Progress** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
   - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
   - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
+
+## V2 plan
+
+Approved on 2026-12-14 and revised after review ([019](docs/019-v2-review-outcomes.md), [020](docs/020-v2-final-review.md)). Rules: backend `docs/v2-requirements.md`. Screens: [docs/v2-frontend.md](docs/v2-frontend.md). Nothing below is built. Milestones and backend, database and AI tasks are in the backend `PLAN.md` and Linear; this list holds the frontend work. Pem takes the frontend and content; Yoshi reviews content. Linear was synchronized on 2026-12-14.
+
+| Issue | Milestone (target) | Depends on | Acceptance criteria |
+| --- | --- | --- | --- |
+| [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) Today's Practice, skill check, micro-lesson screens | V2-B (2027-01-10) | GRA-36, GRA-38 | Check and lesson can be skipped; Thai, keyboard, 320 px; shown only with `practice: true`; loading, empty, error and retry states |
+| [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) Problem page diagnostics, chat modes, review and guided screens | V2-B (2027-01-10) | GRA-37, GRA-38, GRA-42 | Detected misconceptions show their labels; code help only for listed languages; no help during an open assessment; time left, void and recovery states |
+| [GRA-44](https://linear.app/graduate-project-ai-tutor/issue/GRA-44) Skill progress with evidence, mistake profile | V2-B (2027-01-10) | GRA-36, GRA-38, GRA-41 | Evidence summary without source; provisional note; four misconception states; V1 progress stays |
+| [GRA-49](https://linear.app/graduate-project-ai-tutor/issue/GRA-49) Test-out screens and Progress button | V2-C (2027-01-17) | GRA-43, GRA-45 | Button only when offered; effect explained; shared time limit; result and void paths |
+| [GRA-50](https://linear.app/graduate-project-ai-tutor/issue/GRA-50) Consent notice | V2-E (2027-02-28) | GRA-48 | Names providers; shown before first run or AI help |
+| [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) End-to-end and accessibility checks | V2-E (2027-02-28) | GRA-24, GRA-46, GRA-49, GRA-50 | Desktop, phone, keyboard, 200% text on staging |
+
+Reused from V1: navigation, catalog, problem workspace (Monaco, Run, Submit, polling, drafts), hint panel, chat panel, progress page, `app/api.ts` request helper and error messages.
+
+Open for the frontend: the Thai status labels. Open rules are in the backend requirements.
 
 ## Project goal and confirmed direction
 

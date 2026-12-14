@@ -6,6 +6,10 @@ Lab Tutor is a tutoring platform, not a school administration or class-managemen
 
 Shared experiences such as subject/path selection, tutor conversations, practice history, progress, overall learner levels, topic skill levels, milestone badges, and explainable next-step recommendations are long-term direction. Overall learner level refers to broad milestones or engagement; skill level refers to progress in a particular topic. Badges should reflect meaningful learning achievements, not clicks or time spent.
 
+## Version 2 (planned)
+
+V1.0.0 is released as a demo. V2 is approved and **not built**: Today's Practice, optional skill checks and micro-lessons, misconception detection, time-limited reviews 3 days later without in-app help, test-out, guided practice, and skill status with evidence. The target is two Arrays skills, Range Sum Queries then Array Maximum. Qwen writes C++ hints once it passes evaluation, with prepared hints as the free fallback; chat offers discussion without code and, where a model passed, code help. See the [frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) and [019](docs/019-v2-review-outcomes.md), and the [V2 plan](PLAN.md#v2-plan). The rest of this README describes V1 as it exists.
+
 ## Current MVP
 
 The current MVP is a DSA programming lab using C/C++: students browse problems, edit code, run visible examples, submit to the full suite, request progressive hints, and review basic progress. Hints are requested one level at a time. The Thai chat panel appears only when FastAPI advertises chat support. The frontend also contains a recommendation view backed by FastAPI. Multi-subject navigation, lessons and non-code activity experiences, Flutter evaluation screens, skill mastery levels, badges, and adaptive recommendations are future work unless implemented and verified. See [PLAN.md](PLAN.md) for what is implemented, verified, planned, and still undecided.
