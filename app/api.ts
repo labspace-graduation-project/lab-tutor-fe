@@ -44,7 +44,9 @@ export type PracticeItem = {
 export type CheckItem = { id: number; kind: "predict_output" | "trace"; prompt: string; code?: string };
 export type PracticeFeedback = { correct: boolean; explanation: string };
 export type CheckFeedback = PracticeFeedback & { recommend: "lab" | "lesson" | null };
-export type MicroLesson = { id: number; title: string; body: string; exercise: { prompt: string } };
+export type MicroLesson = {
+  id: number; position: number; title: string; objective: string; body: string; exercise: { prompt: string };
+};
 export type ChatRequest = {
   message: string; language: Language; request_id: string; source_code?: string; attempt_id?: string;
 };
@@ -133,7 +135,7 @@ export const api = {
   answerCheck: (skill: number, item_id: number, answer: string, request_id: string, signal: AbortSignal) =>
     request<CheckFeedback>(`/skills/${skill}/check/answers`, signal, "POST", { item_id, answer, request_id }),
   skillLesson: (skill: number, signal: AbortSignal) =>
-    request<MicroLesson>(`/skills/${skill}/lesson`, signal),
+    request<{ lessons: MicroLesson[] }>(`/skills/${skill}/lesson`, signal),
   completeLesson: (skill: number, lesson_id: number, exercise_answer: string, request_id: string, signal: AbortSignal) =>
     request<PracticeFeedback>(`/skills/${skill}/lesson/complete`, signal, "POST", { lesson_id, exercise_answer, request_id }),
   queue: (kind: AttemptKind, problem_id: number, language: Language, source_code: string, signal: AbortSignal) =>

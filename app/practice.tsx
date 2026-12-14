@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Markdown from "react-markdown";
 import { api, ApiError, type CheckFeedback, type CheckItem, type PracticeFeedback, type PracticeItem, type PracticeSkill } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
@@ -156,24 +156,32 @@ function SkillLesson({ skill, onLab, onBack, onSessionExpired }: {
   onSessionExpired: () => void;
 }) {
   const lesson = useApiData(useCallback((signal: AbortSignal) => api.skillLesson(skill.id, signal), [skill.id]));
-  const content = lesson.data;
+  const [index, setIndex] = useState(0);
+  const lessons = lesson.data?.lessons;
+  const content = lessons?.[index];
+  const nextLesson = () => setIndex((value) => value + 1);
+  const hasNext = lessons !== undefined && index + 1 < lessons.length;
 
   return (
     <section className="panel practice-panel" aria-labelledby="lesson-title">
       <PracticeHeading id="lesson-title">บทเรียนสั้น · {skill.name}</PracticeHeading>
-      {content ? (
-        <>
-          <h3>{content.title}</h3>
+      <p>เมื่อส่งคำตอบแบบฝึกของบทเรียนแรก ทักษะนี้จะเริ่มนับว่ากำลังฝึก และจะหมดสิทธิ์ทดสอบข้ามบทเรียน</p>
+      {!lessons ? <PracticeNotice error={lesson.error} retry={lesson.retry} onSessionExpired={onSessionExpired} /> : content ? (
+        <Fragment key={content.id}>
+          <PracticeHeading id="lesson-unit" level={3}>บทที่ {index + 1} จาก {lessons.length} · {content.title}</PracticeHeading>
+          <p>{content.objective}</p>
           <div className="practice-markdown">
             <Markdown skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{content.body}</Markdown>
           </div>
-          <h3>ลองตอบ</h3>
+          <h4>ลองตอบ</h4>
           <p id="lesson-prompt">{content.exercise.prompt}</p>
           <PracticeAnswer<PracticeFeedback> promptId="lesson-prompt" onSessionExpired={onSessionExpired}
-            send={(value, id, signal) => api.completeLesson(skill.id, content.id, value, id, signal)} />
-        </>
-      ) : <PracticeNotice error={lesson.error} retry={lesson.retry} onSessionExpired={onSessionExpired} />}
+            send={(value, id, signal) => api.completeLesson(skill.id, content.id, value, id, signal)}
+            next={() => hasNext && <button className="primary-button" onClick={nextLesson}>บทถัดไป</button>} />
+        </Fragment>
+      ) : <p role="status">ยังไม่มีบทเรียนสำหรับทักษะนี้</p>}
       <div className="live-actions">
+        {hasNext && <button className="secondary-button" onClick={nextLesson}>ข้ามบทนี้</button>}
         <button className="secondary-button" onClick={onLab}>ไปทำแล็บ</button>
         <button className="secondary-button" onClick={onBack}>กลับไปฝึกวันนี้</button>
       </div>
