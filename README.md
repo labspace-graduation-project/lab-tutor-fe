@@ -8,7 +8,11 @@ Shared experiences such as subject/path selection, tutor conversations, practice
 
 ## Version 2 (planned)
 
-V1.0.0 is released as a demo. V2 is approved and **not built**: Today's Practice, optional skill checks and micro-lessons, misconception detection, time-limited reviews 3 days later without in-app help, test-out, guided practice, and skill status with evidence. The target is two Arrays skills, Range Sum Queries then Array Maximum. Qwen writes C++ hints once it passes evaluation, with prepared hints as the free fallback; chat offers discussion without code and, where a model passed, code help. See the [frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) and [019](docs/019-v2-review-outcomes.md), and the [V2 plan](PLAN.md#v2-plan). The rest of this README describes V1 as it exists.
+V1.0.0 is the released demo. See [V2 decision 021](docs/021-learning-cycle.md) and the [delivery plan](PLAN.md#v2-plan).
+
+**Diagnose → Learn → Guided Practice → Independent Assessment → Delayed Review → Adapt.** A valid first lab pass or test-out qualifies the student. Only an unseen, unassisted review verifies independence. Guided practice is dedicated and private. The practice switch preserves existing progress. All changes are planned, with V1 behavior unchanged when disabled.
+
+V2 uses separately evaluated Qwen hints for C and C++ with no authored fallback. Versioned backend consent gates the adult pilot. Managed Judge0 CE selection is pending. The setup and runtime details below describe V1.
 
 ## Current MVP
 
@@ -76,7 +80,7 @@ If you forget your password, select **ใช้ชื่อผู้ใช้แ
 
 Usernames use 3–32 English letters, digits, or underscores. Matching ignores case. Passwords use 15–128 characters and preserve spaces and case. The frontend sends credentials to FastAPI and uses the browser-managed session cookie.
 
-Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](../lab-tutor-be/README.md#username-and-password-sign-in).
+Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/README.md#username-and-password-sign-in).
 
 ## Thai tutor chat and saved history
 

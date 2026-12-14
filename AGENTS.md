@@ -39,7 +39,7 @@ This workflow applies to every project task, regardless of size, including front
 - Agreed first language support: C17 and C++17.
 - First-version focus: DSA course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand progressive hints, and basic progress. Keep any current recommendation view distinct from future adaptive recommendations and skill-level features.
 - Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. Hints are authored or fallback levels; a local Qwen C++ pilot and an opt-in Gemini chat also exist.
-- V2 is approved and planned, not built ([docs/v2-frontend.md](docs/v2-frontend.md), decisions 018 to 020). Its rules live in the backend's `docs/v2-requirements.md` and its API in `docs/v2-api.md`; follow those and do not build against fields they do not define. In V2, Qwen writes C++ hints once it passes evaluation, prepared hints are the free fallback and cover C, discussion chat sends no code, and code help appears only for languages the API lists. Show V2 screens only when FastAPI reports `practice: true`.
+- Follow the planned [frontend contract](docs/v2-frontend.md) and backend docs/v2-api.md. Gate all practice UI on FastAPI capabilities.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
@@ -58,6 +58,24 @@ This workflow applies to every project task, regardless of size, including front
 ## Conventions and checks
 
 Use the existing TypeScript strict settings, ESLint configuration, and npm scripts. There is no formatter or test runner configured. Keep types aligned with the documented API and update setup instructions when scripts change. Do not claim any check passed unless it was actually run.
+
+## V2 decisions (planned)
+
+Follow [decision 021](docs/021-learning-cycle.md). Never expose private assignments in public routes, URLs, search or API results. Enforce authorization on the backend. Never put assessment material into AI context or public fixtures.
+
+**Diagnose → Learn → Guided Practice → Independent Assessment → Delayed Review → Adapt.** A valid first lab pass or test-out qualifies the student. Only an unseen, unassisted review verifies independence. Guided practice is dedicated and private. The practice switch preserves existing progress. All changes are planned, with V1 behavior unchanged when disabled.
+
+Each skippable lesson targets 3–5 minutes and 2,500 Thai characters excluding code (soft guidance only). One objective, ≥1 worked example and one retrieval exercise. Split complex topics into ordered lessons. No timer or assessment solutions.
+
+First valid lab acceptance or passed test-out starts configurable 72h default. Keep overdue available. Fixed 48h retry and one 72h provisional follow-up. Use unseen same-skill problems only. Keep original due date for invalid reviews, immediately available if due. Preserve void reasons, attempts and unique links. Wait when exhausted. Invalid qualifying evidence requires a valid replacement pass and fresh interval.
+
+All three V2 levels are Qwen-only for separately qualified C and C++. One controlled regeneration on validation failure. Share 10 delivered AI replies per student/problem. Return 429 for exhausted quota or 503 for unavailable/unreliable output. No prepared fallback, charge or advancement on error. Practice continues.
+
+Per language AND level, score final results after at most one retry, missing replies fail. Development ≥20 held-out samples and ≥85% human pass by Jan 10. Trial ≥100 and ≥90% human before student access. Both require ≥90% automated, ≥95% technical correctness and zero observed solution leaks.
+
+Store student, type, version, accepted and withdrawn timestamps on backend. Current terms, privacy acknowledgement and research consent required for adults in pilot. Withdrawal of any required item stops pilot activity. AI training independent and optional, no training authorized by this change.
+
+Use a provider-independent managed Judge0 CE adapter. Selection awaits owner approval after estimates, live checks and privacy review. Demo time shifts require explicit authorization in demo or test only. Adaptive timing is future work.
 
 ## Git workflow
 
