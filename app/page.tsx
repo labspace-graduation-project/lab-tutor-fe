@@ -11,6 +11,7 @@ import { PasswordForm } from "./password-form";
 import { ForgotPasswordForm } from "./password-reset";
 import { Catalog, StudentProgress } from "./student-pages";
 import { ProblemWorkspace } from "./workspace";
+import { TodayPractice } from "./practice";
 
 const Demo = dynamic(() => import("./demo"), { loading: () => <p role="status">กำลังเปิดเว็บตัวอย่าง…</p> });
 const checkSession = (signal: AbortSignal) => api.profile(signal).catch((error: unknown) => {
@@ -162,6 +163,8 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
   const [showPasswordSetup, setShowPasswordSetup] = useState(false);
   const [setupPending, setSetupPending] = useState(false);
   const [setupCompleted, setSetupCompleted] = useState(false);
+  const capabilities = useApiData(api.tutorCapabilities, profile !== null);
+  const practiceAvailable = profile !== null && capabilities.data?.practice === true;
   const progress = useApiData(api.progress, profile !== null);
   const recommendations = useApiData(api.recommendations, profile !== null && screen === "progress");
   const solvedIds = new Set([...(progress.data?.solved_problem_ids ?? []), ...solved]);
@@ -188,7 +191,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
           {authPending ? "กำลังออกจากระบบ…" : profile ? "ออกจากระบบ" : "เข้าสู่ระบบ"}
         </button>
       </header>
-      <Navigation screen={screen} onNavigate={setScreen} hasProblem={problemId !== null} />
+      <Navigation screen={screen} onNavigate={setScreen} hasProblem={problemId !== null} showPractice={practiceAvailable} />
       {emailAuth && profile?.username === null && (
         <section className="content account-settings" aria-label="ตั้งค่าบัญชี">
           {showPasswordSetup ? (
@@ -219,6 +222,9 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
           setCourseId(id);
           setCourseTitle(title);
         }} openProblem={openProblem} solved={solvedIds} onDemo={onDemo} />
+      )}
+      {screen === "practice" && practiceAvailable && (
+        <TodayPractice initialCourseId={courseId} openProblem={openProblem} onSessionExpired={onSessionExpired} />
       )}
       {problemId !== null && (
         <div hidden={screen !== "lab"}>

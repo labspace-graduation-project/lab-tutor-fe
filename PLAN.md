@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] **In Progress** · [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) · Implemented the signed-in Today’s Practice, optional check and micro-lesson screens on `feature/todays-practice`. ESLint, TypeScript and production build passed. Edge with API fixtures passed at 320 px: keyboard navigation, capability off and guest gates, the check and lesson flow, skips, loading, empty and error states, retry with the same request ID, and the transition into the V1 lab. Lesson Markdown excludes raw HTML and external content. Next: verify live endpoints from GRA-36 and GRA-38, then connect assessment, guided and test-out cards when GRA-43 and GRA-49 land.
+
 - [ ] **In Progress** · [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · Document the approved V2 direction (documentation only). Added the [V2 frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) [019](docs/019-v2-review-outcomes.md) and [020](docs/020-v2-final-review.md), the [V2 plan](#v2-plan) and V2 notes in README.md and AGENTS.md. Links to backend V2 documents work once the backend branch `docs/v2-documentation` merges. Linear synchronized on 2026-12-14. Pending: owner approval and merge, after the backend PR.
 
 - **v1.0.0 released** (2026-12-13): [frontend](https://github.com/labspace-graduation-project/lab-tutor-fe/releases/tag/v1.0.0) and [backend](https://github.com/labspace-graduation-project/lab-tutor-be/releases/tag/v1.0.0). Demo release; real-student items stay open.
@@ -30,7 +32,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ## V2 plan
 
-Approved on 2026-12-14 and revised after review ([019](docs/019-v2-review-outcomes.md), [020](docs/020-v2-final-review.md)). Rules: backend `docs/v2-requirements.md`. Screens: [docs/v2-frontend.md](docs/v2-frontend.md). Nothing below is built. Milestones and backend, database and AI tasks are in the backend `PLAN.md` and Linear; this list holds the frontend work. Pem takes the frontend and content; Yoshi reviews content. Linear was synchronized on 2026-12-14.
+Approved on 2026-12-14 and revised after review ([019](docs/019-v2-review-outcomes.md), [020](docs/020-v2-final-review.md)). Rules: backend `docs/v2-requirements.md`. Screens: [docs/v2-frontend.md](docs/v2-frontend.md). See the tracked changes above for implementation and verification status. Milestones and backend, database and AI tasks are in the backend `PLAN.md` and Linear. Pem takes the frontend and content, and Yoshi reviews content.
 
 | Issue | Milestone (target) | Depends on | Acceptance criteria |
 | --- | --- | --- | --- |
