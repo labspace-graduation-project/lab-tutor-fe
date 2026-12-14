@@ -38,7 +38,8 @@ This workflow applies to every project task, regardless of size, including front
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
 - First-version focus: DSA course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand progressive hints, and basic progress. Keep any current recommendation view distinct from future adaptive recommendations and skill-level features.
-- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
+- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. Hints are authored or fallback levels; a local Qwen C++ pilot and an opt-in Gemini chat also exist.
+- V2 is approved and planned, not built ([docs/v2-frontend.md](docs/v2-frontend.md), decision 018). Its rules live in the backend's `docs/v2-requirements.md` and its API in `docs/v2-api.md`; follow those and do not build against fields they do not define. In V2, hints are prewritten only, Gemini answers discussion questions and Qwen helps with the student's code. Show V2 screens only when FastAPI reports `practice: true`.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
