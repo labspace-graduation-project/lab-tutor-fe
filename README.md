@@ -8,7 +8,7 @@ Shared experiences such as subject/path selection, tutor conversations, practice
 
 ## Version 2 (planned)
 
-V1.0.0 is released as a demo. V2 is approved and **not built**: Today's Practice, skill checks, micro-lessons, mistake detection, a review 3 days later without hints, test-out, and skill status with evidence, starting with Range Sum Queries. Hints stay as three prewritten levels; the chat adds a Qwen mode for the student's own C++ code beside Gemini for discussion. See the [frontend design](docs/v2-frontend.md), [decision 018](docs/018-v2-direction.md) and the [V2 plan](PLAN.md#v2-plan). The rest of this README describes V1 as it exists.
+V1.0.0 is released as a demo. V2 is approved and **not built**: Today's Practice, optional skill checks and micro-lessons, misconception detection, time-limited reviews 3 days later without in-app help, test-out, guided practice, and skill status with evidence. The target is two Arrays skills, Range Sum Queries then Array Maximum. Qwen writes C++ hints once it passes evaluation, with prepared hints as the free fallback; chat offers discussion without code and, where a model passed, code help. See the [frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) and [019](docs/019-v2-review-outcomes.md), and the [V2 plan](PLAN.md#v2-plan). The rest of this README describes V1 as it exists.
 
 ## Current MVP
 
