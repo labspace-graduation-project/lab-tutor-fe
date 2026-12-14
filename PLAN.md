@@ -10,7 +10,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
-- [ ] **In Progress** · [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · Document the approved V2 direction (documentation only). Added the [V2 frontend design](docs/v2-frontend.md), [decision 018](docs/018-v2-direction.md), the [V2 plan](#v2-plan) and V2 notes in README.md and AGENTS.md. Links to backend V2 documents work once the backend branch `docs/v2-documentation` merges. Pending: owner approval of proposals P1–P8 in the backend requirements.
+- [ ] **In Progress** · [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · Document the approved V2 direction (documentation only). Added the [V2 frontend design](docs/v2-frontend.md), [decision 018](docs/018-v2-direction.md), the [V2 plan](#v2-plan) and V2 notes in README.md and AGENTS.md. Links to backend V2 documents work once the backend branch `docs/v2-documentation` merges. P1–P8 approved by the owner on 2026-12-14.
 
 - **v1.0.0 released** (2026-12-13): [frontend](https://github.com/labspace-graduation-project/lab-tutor-fe/releases/tag/v1.0.0) and [backend](https://github.com/labspace-graduation-project/lab-tutor-be/releases/tag/v1.0.0). Demo release; real-student items stay open.
 
@@ -42,7 +42,7 @@ Approved on 2026-12-14. Rules: backend `docs/v2-requirements.md`. Screens: [docs
 
 Reused from V1: navigation, catalog, problem workspace (Monaco, Run, Submit, polling, drafts), hint panel, chat panel, progress page, `app/api.ts` request helper and error messages.
 
-Open for the frontend: who builds it; the Thai status labels; the proposals P1–P8 in the backend requirements (P4 decides the chat mode picker).
+Open for the frontend: who builds it (Yoshi is currently on AI and backend; the split with Pem is not decided) and the Thai status labels.
 
 ## Project goal and confirmed direction
 

@@ -46,7 +46,7 @@ Mistake labels come from the API (`label`); do not hard-code them.
 
 1. **Mistake result.** When `GET /submissions/{id}` returns `mistake.result: "detected"`, show `mistake.label` under the verdict with a button to the linked micro-lesson. Show nothing extra for `not_sure`, and a quiet "กำลังวิเคราะห์" for `pending`, then poll as V1 does.
 2. **Hints.** Unchanged UI: three levels in order. The text may be a mistake-specific version; the frontend does not need to know. Once the code helper ships, hints no longer send `source_code`.
-3. **Chat modes (proposal P4).** Two choices above the input: "ถามแนวคิด" (`mode: "discuss"`, Gemini) and "ถามเรื่องโค้ดของฉัน" (`mode: "code"`, Qwen). Code mode sends the current editor code and is disabled for C while Qwen supports C++ only. One shared counter of remaining AI replies, as in V1.
+3. **Chat modes (P4).** Two choices above the input: "ถามแนวคิด" (`mode: "discuss"`, Gemini) and "ถามเรื่องโค้ดของฉัน" (`mode: "code"`, Qwen). Code mode sends the current editor code and is disabled for C while Qwen supports C++ only. One shared counter of remaining AI replies, as in V1.
 
 ## Review and test-out rules for the UI
 
@@ -61,7 +61,7 @@ Mistake labels come from the API (`label`); do not hard-code them.
 type SkillStatus = "not_started" | "practising" | "solved_with_help" | "solved_review_pending"
   | "tested_out_review_pending" | "independent";
 type Mistake = { skill_id: number; result: "detected" | "not_sure" | "pending"; code?: string; label?: string };
-type PracticeItem = { kind: "review_due" | "continue_skill" | "start_skill" | "test_out_offer";
+type PracticeItem = { kind: "review_due" | "continue_skill" | "guided_problem" | "start_skill" | "test_out_offer";
   skill_id: number; reason: string; assessment_id?: string; problem_id?: number };
 ```
 
