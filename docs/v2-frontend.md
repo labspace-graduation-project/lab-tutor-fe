@@ -1,9 +1,9 @@
 # Lab Tutor V2 frontend design
 
 - Status: **Planned.** Nothing here is built.
-- Rules (single source of truth): [backend `docs/v2-requirements.md`](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-requirements.md). Rule numbers R1–R47 and details P1–P8 refer to it.
+- Rules (single source of truth): [backend `docs/v2-requirements.md`](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-requirements.md). Rule numbers R1–R48 and details P1–P8 refer to it.
 - API: [backend `docs/v2-api.md`](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-api.md). Do not call an endpoint or read a field that is not there.
-- Decisions: [018](018-v2-direction.md), revised by [019](019-v2-review-outcomes.md). Tracking: the V2 section of [PLAN.md](../PLAN.md#v2-plan).
+- Decisions: [018](018-v2-direction.md), revised by [019](019-v2-review-outcomes.md) and [020](020-v2-final-review.md). Tracking: the V2 section of [PLAN.md](../PLAN.md#v2-plan).
 
 ## Boundaries
 
@@ -35,7 +35,7 @@ Show the chat panel when `chat` is true or `code_help_languages` is not empty.
 | Problem page (lab) | V1 page | V1 content plus detected misconceptions, hints and chat modes | V1 routes plus `diagnostics` on attempts and chat `mode` | Whole V1 workspace |
 | Guided practice | From a card or the skill list when `guided_available` | V1 workspace with hints and chat | `GET /me/skills/{id}/guided`, V1 `POST /runs` and `/submissions` | V1 workspace |
 | Review and test-out | From a Today's Practice card | V1 editor, Run and Submit, time left, a "จบการทดสอบ" button. No hints, chat or lessons | `GET /me/assessments`, `POST …/start`, `GET …/problems/{id}`, V1 `POST /runs` and `/submissions`, `POST …/finish` | V1 workspace with help hidden |
-| Progress | V1 page, new section on top | Each skill's status and evidence; "awaiting independent verification" note; mistake profile | `GET /me/skills`, `GET /me/skills/{id}/history`, `GET /me/mistakes` | V1 totals, history, recommendations below |
+| Progress | V1 page, new section on top | Each skill's status and evidence summary (no source code); a Test Out button while offered; "awaiting independent verification" and provisional notes; mistake profile with every core misconception | `GET /me/skills`, `GET /me/skills/{id}/history`, `GET /me/mistakes` | V1 totals, history, recommendations below |
 
 Before starting a test-out or check, say what it affects: answering a check question starts the skill, so the test-out is no longer offered (R42).
 
@@ -53,7 +53,7 @@ The API sends codes (R19). Draft Thai labels, to be reviewed with the content (G
 | `independent` | Solved without in-app hints | ทำได้เองโดยไม่ใช้คำใบ้ |
 | `awaiting_verification: true` (a note, not a status) | Awaiting independent verification | รอการตรวจสอบโดยไม่ใช้ตัวช่วย |
 
-Misconception labels come from the API (`label`); do not hard-code them. Mistake profile states are `active` and `cleared`.
+A `provisional: true` status is shown as "ทำได้เองโดยไม่ใช้คำใบ้ (รอยืนยัน)" (draft). Misconception labels come from the API (`label`); do not hard-code them. Mistake profile states are `not_assessed`, `active`, `awaiting_verification` and `cleared`, shown in text and not by colour alone.
 
 ## Problem page changes
 
@@ -65,7 +65,7 @@ Misconception labels come from the API (`label`); do not hard-code them. Mistake
 ## Review and test-out rules for the UI
 
 - Show the time left from `expires_at`. The server decides expiry; reloading or signing out does not reset it.
-- Leaving the page does not finish the assessment. It closes when all its problems are accepted (both, for a test-out), when the student finishes, or at expiry.
+- Leaving the page does not finish the assessment. It closes when all its problems are accepted (every one, for a test-out, which may have more than two), when the student finishes, or at expiry.
 - A submission sent in time can still be judging after the end. Keep showing the assessment as open until the server closes it.
 - For `void`, say that it was a system problem, not a failure, and that a replacement follows. Label a recovery attempt (`recovery: true`).
 - Do not save assessment drafts under the lab's draft key; V1 drafts are already per problem and language.
@@ -78,6 +78,7 @@ Misconception labels come from the API (`label`); do not hard-code them. Mistake
 type SkillStatus = "not_started" | "practising" | "solved_with_help" | "solved_review_pending"
   | "tested_out_review_pending" | "independent";
 type Diagnostic = { skill_id: number; code: string; label: string };
+type MistakeState = "not_assessed" | "active" | "awaiting_verification" | "cleared";
 type AssessmentState = "scheduled" | "due" | "open" | "passed" | "failed" | "void";
 type PracticeItem = { kind: "resume_assessment" | "review_due" | "guided_problem" | "continue_skill"
   | "start_skill" | "test_out_offer"; skill_id: number; reason: string; assessment_id?: string; problem_id?: number };
@@ -87,4 +88,4 @@ Add `diagnostics?: Diagnostic[]` to `Attempt`, `practice_only?: boolean` to `Att
 
 ## Not in V2
 
-Class rooms, instructor views, confidence ratings, badges, a course builder, other subjects.
+Class rooms, instructor views, confidence ratings, badges, a course builder, other subjects, break your own code, locked prerequisites.

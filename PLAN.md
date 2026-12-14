@@ -10,7 +10,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
-- [ ] **In Progress** · [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · Document the approved V2 direction (documentation only). Added the [V2 frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) and [019](docs/019-v2-review-outcomes.md), the [V2 plan](#v2-plan) and V2 notes in README.md and AGENTS.md. Links to backend V2 documents work once the backend branch `docs/v2-documentation` merges. Pending, needs approval: the Linear updates listed in the backend `PLAN.md`.
+- [ ] **In Progress** · [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · Document the approved V2 direction (documentation only). Added the [V2 frontend design](docs/v2-frontend.md), decisions [018](docs/018-v2-direction.md) [019](docs/019-v2-review-outcomes.md) and [020](docs/020-v2-final-review.md), the [V2 plan](#v2-plan) and V2 notes in README.md and AGENTS.md. Links to backend V2 documents work once the backend branch `docs/v2-documentation` merges. Linear synchronized on 2026-12-14. Pending: owner approval and merge, after the backend PR.
 
 - **v1.0.0 released** (2026-12-13): [frontend](https://github.com/labspace-graduation-project/lab-tutor-fe/releases/tag/v1.0.0) and [backend](https://github.com/labspace-graduation-project/lab-tutor-be/releases/tag/v1.0.0). Demo release; real-student items stay open.
 
@@ -30,16 +30,16 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ## V2 plan
 
-Approved on 2026-12-14 and revised after review ([019](docs/019-v2-review-outcomes.md)). Rules: backend `docs/v2-requirements.md`. Screens: [docs/v2-frontend.md](docs/v2-frontend.md). Nothing below is built. Milestones and backend, database and AI tasks are in the backend `PLAN.md` and Linear; this list holds the frontend work. Pem takes the frontend; content is shared with Yoshi.
+Approved on 2026-12-14 and revised after review ([019](docs/019-v2-review-outcomes.md), [020](docs/020-v2-final-review.md)). Rules: backend `docs/v2-requirements.md`. Screens: [docs/v2-frontend.md](docs/v2-frontend.md). Nothing below is built. Milestones and backend, database and AI tasks are in the backend `PLAN.md` and Linear; this list holds the frontend work. Pem takes the frontend and content; Yoshi reviews content. Linear was synchronized on 2026-12-14.
 
 | Issue | Milestone (target) | Depends on | Acceptance criteria |
 | --- | --- | --- | --- |
-| [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) Today's Practice, skill check, micro-lesson screens | V2-B (2027-01-10) | GRA-36, GRA-38 | Check and lesson can be skipped; Thai, keyboard and phone checked; shown only with `practice: true`; loading, empty, error and retry states |
-| [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) Problem page diagnostics, chat modes, review and guided screens | V2-B (2027-01-10) | GRA-37, GRA-38, GRA-42 | Detected misconceptions show their labels; code help only for listed languages; no hints, chat or lessons while an assessment on the skill is open; time left, void and recovery states |
-| [GRA-44](https://linear.app/graduate-project-ai-tutor/issue/GRA-44) Skill progress with evidence, mistake profile | V2-B (2027-01-10) | GRA-36, GRA-41 | Each status shows its evidence; awaiting-verification note; active and cleared misconceptions; V1 progress stays |
-| [GRA-45](https://linear.app/graduate-project-ai-tutor/issue/GRA-45) Test-out (frontend part) | V2-C (2027-01-17) | GRA-45 backend part, GRA-43 | Offer while not started, two problems, one shared time limit, result and return path |
-| New: consent notice (R47) | V2-E | Backend provider reviews | Names the providers; shown before first use |
-| [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) End-to-end and accessibility checks | V2-E (2027-02-28) | All of the above | Desktop, phone, keyboard, 200% text on staging |
+| [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) Today's Practice, skill check, micro-lesson screens | V2-B (2027-01-10) | GRA-36, GRA-38 | Check and lesson can be skipped; Thai, keyboard, 320 px; shown only with `practice: true`; loading, empty, error and retry states |
+| [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) Problem page diagnostics, chat modes, review and guided screens | V2-B (2027-01-10) | GRA-37, GRA-38, GRA-42 | Detected misconceptions show their labels; code help only for listed languages; no help during an open assessment; time left, void and recovery states |
+| [GRA-44](https://linear.app/graduate-project-ai-tutor/issue/GRA-44) Skill progress with evidence, mistake profile | V2-B (2027-01-10) | GRA-36, GRA-38, GRA-41 | Evidence summary without source; provisional note; four misconception states; V1 progress stays |
+| [GRA-49](https://linear.app/graduate-project-ai-tutor/issue/GRA-49) Test-out screens and Progress button | V2-C (2027-01-17) | GRA-43, GRA-45 | Button only when offered; effect explained; shared time limit; result and void paths |
+| [GRA-50](https://linear.app/graduate-project-ai-tutor/issue/GRA-50) Consent notice | V2-E (2027-02-28) | GRA-48 | Names providers; shown before first run or AI help |
+| [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) End-to-end and accessibility checks | V2-E (2027-02-28) | GRA-24, GRA-46, GRA-49, GRA-50 | Desktop, phone, keyboard, 200% text on staging |
 
 Reused from V1: navigation, catalog, problem workspace (Monaco, Run, Submit, polling, drafts), hint panel, chat panel, progress page, `app/api.ts` request helper and error messages.
 
