@@ -1,6 +1,6 @@
 # Lab Tutor V2 frontend design
 
-- Status: **Planned.** Nothing here is built.
+- Status: **In progress.** GRA-40 implements the capability-gated Today’s Practice, optional check and micro-lesson screens. Verification uses API fixtures pending GRA-36 and GRA-38. Assessment, guided practice and test-out cards await their respective workspaces. See [PLAN.md](../PLAN.md#v2-plan) for delivery status.
 - Rules (single source of truth): [backend `docs/v2-requirements.md`](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-requirements.md). Rule numbers R1–R48 and details P1–P8 refer to it.
 - API: [backend `docs/v2-api.md`](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-api.md). Do not call an endpoint or read a field that is not there.
 - [Decision 021](021-learning-cycle.md) updates decisions 018–020. See [PLAN.md](../PLAN.md#v2-plan). Diagnose → Learn → Guided Practice → Independent Assessment → Delayed Review → Adapt. These are optional learning paths where allowed, never a new prerequisite.

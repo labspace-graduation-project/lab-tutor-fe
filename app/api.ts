@@ -33,7 +33,20 @@ export type Hint = {
 export type HintSelection = {
   level: number; language: Language; source_code?: string; attempt_id?: string; request_id?: string;
 };
-export type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean; chat?: boolean };
+export type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean; chat?: boolean; practice?: boolean };
+export type PracticeSkill = { id: number; name: string; lab_problem_id: number };
+export type PracticeItem = {
+  kind: "resume_assessment" | "review_due" | "guided_problem" | "continue_skill" | "start_skill" | "test_out_offer";
+  skill_id: number;
+  reason: string;
+  problem_id?: number;
+};
+export type CheckItem = { id: number; kind: "predict_output" | "trace"; prompt: string; code?: string };
+export type PracticeFeedback = { correct: boolean; explanation: string };
+export type CheckFeedback = PracticeFeedback & { recommend: "lab" | "lesson" | null };
+export type MicroLesson = {
+  id: number; position: number; title: string; objective: string; body: string; exercise: { prompt: string };
+};
 export type ChatRequest = {
   message: string; language: Language; request_id: string; source_code?: string; attempt_id?: string;
 };
@@ -113,6 +126,18 @@ export const api = {
   problems: (id: number, offset: number, signal: AbortSignal) =>
     request<ProblemSummary[]>(`/courses/${id}/problems${page(offset)}`, signal),
   problem: (id: number, signal: AbortSignal) => request<Problem>(`/problems/${id}`, signal),
+  practiceSkills: (course: number, signal: AbortSignal) =>
+    request<PracticeSkill[]>(`/courses/${course}/skills`, signal),
+  today: (course: number, signal: AbortSignal) =>
+    request<{ items: PracticeItem[] }>(`/me/practice/today?course_id=${course}`, signal),
+  skillCheck: (skill: number, signal: AbortSignal) =>
+    request<{ items: CheckItem[] }>(`/skills/${skill}/check`, signal),
+  answerCheck: (skill: number, item_id: number, answer: string, request_id: string, signal: AbortSignal) =>
+    request<CheckFeedback>(`/skills/${skill}/check/answers`, signal, "POST", { item_id, answer, request_id }),
+  skillLesson: (skill: number, signal: AbortSignal) =>
+    request<{ lessons: MicroLesson[] }>(`/skills/${skill}/lesson`, signal),
+  completeLesson: (skill: number, lesson_id: number, exercise_answer: string, request_id: string, signal: AbortSignal) =>
+    request<PracticeFeedback>(`/skills/${skill}/lesson/complete`, signal, "POST", { lesson_id, exercise_answer, request_id }),
   queue: (kind: AttemptKind, problem_id: number, language: Language, source_code: string, signal: AbortSignal) =>
     request<Attempt>(kind === "run" ? "/runs" : "/submissions", signal, "POST", { problem_id, language, source_code }),
   attempt: (id: string, signal: AbortSignal) =>
