@@ -69,9 +69,9 @@ Each skippable lesson targets 3–5 minutes and 2,500 Thai characters excluding 
 
 First valid lab acceptance or passed test-out starts configurable 72h default. Keep overdue available. Fixed 48h retry and one 72h provisional follow-up. Use unseen same-skill problems only. Keep original due date for invalid reviews, immediately available if due. Preserve void reasons, attempts and unique links. Wait when exhausted. Invalid qualifying evidence requires a valid replacement pass and fresh interval.
 
-All three V2 levels are Qwen-only for separately qualified C and C++. One controlled regeneration on validation failure. Share 10 delivered AI replies per student/problem. Return 429 for exhausted quota or 503 for unavailable/unreliable output. No prepared fallback, charge or advancement on error. Practice continues.
+V2 hints are three prepared levels with no model call and no AI quota. Discussion chat uses Gemini; code help uses the fine-tuned main model, only for a language in `code_help_languages`. Chat shares 10 delivered AI replies per student and problem and returns 429 for an exhausted quota or 503 for unavailable or unreliable output, with no charge on error. Practice continues.
 
-Per language AND level, score final results after at most one retry, missing replies fail. Development ≥20 held-out samples and ≥85% human pass by Jan 10. Trial ≥100 and ≥90% human before student access. Both require ≥90% automated, ≥95% technical correctness and zero observed solution leaks.
+Model evaluation follows the advisor-approved plan in backend decision 042 (simulated students, tutors A/B/C, 50 buggy programs). Owners are provisional until the team splits the work. The second V2 skill is sorting.
 
 Store student, type, version, accepted and withdrawn timestamps on backend. Current terms, privacy acknowledgement and research consent required for adults in pilot. Withdrawal of any required item stops pilot activity. AI training independent and optional, no training authorized by this change.
 

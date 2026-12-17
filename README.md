@@ -12,7 +12,7 @@ V1.0.0 is the released demo. See [V2 decision 021](docs/021-learning-cycle.md) a
 
 **Diagnose → Learn → Guided Practice → Independent Assessment → Delayed Review → Adapt.** A valid first lab pass or test-out qualifies the student. Only an unseen, unassisted review verifies independence. Guided practice is dedicated and private. The practice switch preserves existing progress. All changes are planned, with V1 behavior unchanged when disabled.
 
-V2 uses separately evaluated Qwen hints for C and C++ with no authored fallback. Versioned backend consent gates the adult pilot. Managed Judge0 CE selection is pending. The setup and runtime details below describe V1.
+V2 uses prepared hints, Gemini for discussion and a fine-tuned main model for code help after its evaluation ([022](docs/022-tutor-roles-and-evaluation.md)). Versioned backend consent gates the adult pilot. Managed Judge0 CE selection is pending. The setup and runtime details below describe V1.
 
 ## Current MVP
 
