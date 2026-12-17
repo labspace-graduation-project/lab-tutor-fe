@@ -20,7 +20,6 @@ Show V2 screens only when `GET /api/v1/tutor/capabilities` returns `practice: tr
 
 | Capability | Controls |
 | --- | --- |
-| `hint_languages` | Send editor context only for the selected eligible language on an explicit hint request. |
 | `chat` | The "discuss" chat mode |
 | `code_help_languages` | The "my code" chat mode, only for a listed language |
 
@@ -59,8 +58,8 @@ A `provisional: true` status is shown as "ทำได้เองโดยไ�
 ## Problem page changes
 
 1. **Misconceptions.** `diagnostics` on a finished submission lists only detected misconceptions. Show each `label` under the verdict with a button to its lesson. Show nothing when the list is empty. There is no waiting state and no extra polling.
-2. **Hints.** All three V2 levels are Qwen-only for separately qualified C and C++. One controlled regeneration on validation failure. Share 10 delivered AI replies per student/problem. Return 429 for exhausted quota or 503 for unavailable/unreliable output. No prepared fallback, charge or advancement on error. Practice continues. Submit level, language, source and request UUID. Only advance after delivery. Do not automatically resubmit. Allow for the 60-second server budget. Offer the relevant lesson before level 2. Keep failed attempts out of history.
-3. **Chat modes (P4).** "ถามแนวคิด" (`mode: "discuss"`) sends no code. "ถามเรื่องโค้ดของฉัน" (`mode: "code"`) sends the current editor code and is offered only for a language in `code_help_languages`. Both share one history and one counter of remaining AI replies.
+2. **Hints.** Three prepared levels, requested one at a time by the student, as in V1 ([022](022-tutor-roles-and-evaluation.md)). Send level and language; no editor code. Hints use no AI quota. Offer the relevant lesson before level 2. Never show a hint automatically.
+3. **Chat modes (P4).** "ถามแนวคิด" (`mode: "discuss"`, Gemini) sends no code. "ถามเรื่องโค้ดของฉัน" (`mode: "code"`, the fine-tuned main model) sends the current editor code and is offered only for a language in `code_help_languages`. Both share one history and one counter of 10 remaining AI replies. Show `429` (quota used up) and `503` (try again later) without charging or substituting text. Do not resubmit automatically.
 4. **Open assessment on this skill.** Hint, chat and lesson requests return `409`. Say that help is paused until the assessment closes, and link to it.
 
 ## Review and test-out rules for the UI
@@ -86,7 +85,7 @@ type PracticeItem = { kind: "resume_assessment" | "review_due" | "guided_problem
   | "start_skill" | "test_out_offer"; skill_id: number; reason: string; assessment_id?: string; problem_id?: number };
 ```
 
-Add `diagnostics?: Diagnostic[]` to `Attempt`, `practice_only?: boolean` to `AttemptSummary`, `practice?: boolean`, `hint_languages?: Language[]` and `code_help_languages?: Language[]` to `TutorCapabilities`, and `mode?: "discuss" | "code"` to `ChatRequest`. Keep V1 fields for V1 only.
+Add `diagnostics?: Diagnostic[]` to `Attempt`, `practice_only?: boolean` to `AttemptSummary`, `practice?: boolean` and `code_help_languages?: Language[]` to `TutorCapabilities`, and `mode?: "discuss" | "code"` to `ChatRequest`. Keep V1 fields for V1 only.
 
 ## Not in V2
 
