@@ -31,7 +31,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) — February lab integration
 
-In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Live verification with reviewed private content remains pending.
+In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
 
 ## V2 plan
 
