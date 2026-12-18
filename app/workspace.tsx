@@ -312,7 +312,10 @@ function Tutor({
       const selection: HintSelection | Pick<HintSelection, "level"> = capability.data.legacy ? { level } : {
         level,
         language,
-        ...(pilot ? { source_code: code, attempt_id: attemptId, request_id: (requestKey.current ??= { level, id: crypto.randomUUID() }).id } : {}),
+        ...(pilot ? { source_code: code, attempt_id: attemptId } : {}),
+        ...(pilot || capability.data.practice ? {
+          request_id: (requestKey.current ??= { level, id: crypto.randomUUID() }).id,
+        } : {}),
       };
       const hint = await api.hint(problemId, selection, controller.signal);
       if (controller.signal.aborted) return;
