@@ -8,6 +8,7 @@ import {
 } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
 import { CodeEditor } from "./code-editor";
+import { LabPractice } from "./practice";
 import { TutorChat } from "./tutor-chat";
 
 type WorkspaceProps = {
@@ -154,6 +155,9 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
         <p className="eyebrow">{problem.topic} · {difficultyLabel[problem.difficulty]}</p>
         <h1 id="problem-title">{problem.title}</h1>
         <p className="live-text">{problem.statement}</p>
+        {profile && capability.data?.practice && (
+          <LabPractice courseId={problem.course_id} problemId={problem.id} onSessionExpired={onSessionExpired} />
+        )}
         {problem.constraints && (
           <div className="detail-block"><h2>ข้อจำกัด</h2><p className="live-text">{problem.constraints}</p></div>
         )}

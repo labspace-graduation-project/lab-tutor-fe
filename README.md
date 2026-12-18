@@ -1,5 +1,9 @@
 # Lab Tutor Frontend
 
+## Optional Range Sum activities
+
+When the backend advertises practice and the signed-in lab has a matching published skill, the statement offers a check and a short lesson. Both can be closed without leaving the editor. They require the corresponding practice API and imported lab content.
+
 ## Product vision
 
 Lab Tutor is a tutoring platform, not a school administration or class-management system. Students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor should help students understand concepts and work through challenges with progressive guidance rather than immediately giving the answer. Over time, subjects may use different activities and evaluation: DSA code with visible and hidden tests, Flutter app challenges with behavior and UI checks (possibly screen comparisons), and other subjects with suitable practice, projects, quizzes, or rubrics.

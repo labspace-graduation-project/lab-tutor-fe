@@ -56,6 +56,25 @@
   margin-block: 12px;
 }
 
+.practice-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .625rem;
+  border: 1px solid #788e93;
+  border-radius: .5rem;
+  background: #fff;
+  color: var(--ink);
+}
+.practice-panel { padding: clamp(.875rem, 3vw, 1.25rem); overflow-wrap: anywhere; }
+.practice-panel pre { overflow-x: auto; padding: .75rem; margin: .75rem 0; background: #f3f6fb; border-radius: .5rem; }
+.practice-panel :focus-visible { outline: 3px solid #4d9c88; outline-offset: 2px; }
+.practice-form { display: grid; justify-items: start; gap: .75rem; margin: 1rem 0; }
+.practice-form label { display: grid; gap: .375rem; width: min(100%, 32rem); }
+.practice-form textarea { resize: vertical; }
+.practice-markdown ul { list-style: disc; }
+.practice-markdown ol { list-style: decimal; }
+.practice-markdown :is(ol, ul) { padding-inline-start: 1.5rem; }
+
 .live-app .topbar .crumb {
   overflow: hidden;
   text-overflow: ellipsis;
