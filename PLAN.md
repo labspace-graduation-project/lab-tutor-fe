@@ -29,6 +29,10 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
   - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
   - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
 
+### [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) — February lab integration
+
+In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
+
 ## V2 plan
 
 [Learning cycle decision](docs/021-learning-cycle.md), revised by [decision 022](docs/022-tutor-roles-and-evaluation.md) on hints, tutor roles, evaluation, ownership and the second skill, supersedes prior gates. Priorities and blockers below use Linear values. Dependencies gate completion. Start content drafting, judge research, consent design and model evaluation preparation in parallel with the migration. Use synthetic fixtures for shared loader and diagnostic rules.
