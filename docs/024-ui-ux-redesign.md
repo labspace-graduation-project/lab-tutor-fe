@@ -1,4 +1,4 @@
-# 023 — Comprehensive UI/UX Redesign and Public Landing Page
+# 024 — Comprehensive UI/UX Redesign and Public Landing Page
 
 **Date:** 2026-12-19
 **Branch:** `feature/ui-ux-redesign`
@@ -36,6 +36,9 @@ Completed a comprehensive UI/UX redesign of the Lab Tutor (`ได้คิด�
 
 ## Verification
 
+- Run `npx playwright install` once and `npx playwright test` to check the production build in Chromium, Firefox, and WebKit. The suite starts Lab Tutor locally and uses synthetic API responses to verify progressive hints on the landing page and keyboard switching between the problem and editor at 320 px.
+- GitHub Actions runs the same suite on pull requests targeting `develop` or `main` and on pushes to those branches.
+
 - `npm run typecheck`: passed (`tsc --noEmit`, exit 0).
 - `npx eslint app`: passed (0 errors, 0 warnings). Note: pre-existing scripts under `.agents/skills/` still trigger `@typescript-eslint/no-require-imports` when running unscoped `npm run lint`.
 - `npm run build`: verified (see `PLAN.md` for final exit code).
@@ -44,4 +47,4 @@ Completed a comprehensive UI/UX redesign of the Lab Tutor (`ได้คิด�
 ## Known Limitations / Pending
 
 - Live end-to-end verification against FastAPI, real Google OAuth, and Judge0 remains pending in the staging environment (tracked under existing issues).
-- Linear synchronization was unavailable in this session (no Linear plugin/MCP connected); pending update is recorded in `PLAN.md`.
+- Tracking: [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51).
