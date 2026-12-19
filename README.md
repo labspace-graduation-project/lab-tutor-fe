@@ -12,11 +12,7 @@ Shared experiences such as subject/path selection, tutor conversations, practice
 
 ## Version 2 (planned)
 
-V1.0.0 is the released demo. See [V2 decision 021](docs/021-learning-cycle.md) and the [delivery plan](PLAN.md#v2-plan).
-
-**Diagnose → Learn → Guided Practice → Independent Assessment → Delayed Review → Adapt.** A valid first lab pass or test-out qualifies the student. Only an unseen, unassisted review verifies independence. Guided practice is dedicated and private. The practice switch preserves existing progress. All changes are planned, with V1 behavior unchanged when disabled.
-
-V2 uses prepared hints, Gemini for discussion and a fine-tuned main model for code help after its evaluation ([022](docs/022-tutor-roles-and-evaluation.md)). Versioned backend consent gates the adult pilot. Managed Judge0 CE selection is pending. The setup and runtime details below describe V1.
+V1.0.0 is the released demo. The [February V2 agreement](docs/023-february-v2-agreement.md) and [delivery plan](PLAN.md#v2-plan) define a Thai Range Sum practice path in C and C++, plus a separate C++ study. Prepared hints are available in both languages. C++ code help requires the release go decision. Gemini concept chat, guided practice, product delayed review and test-out are outside required February scope. The setup and runtime details below describe V1.
 
 ## Current MVP
 

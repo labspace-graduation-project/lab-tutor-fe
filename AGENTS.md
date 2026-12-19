@@ -59,23 +59,9 @@ This workflow applies to every project task, regardless of size, including front
 
 Use the existing TypeScript strict settings, ESLint configuration, and npm scripts. There is no formatter or test runner configured. Keep types aligned with the documented API and update setup instructions when scripts change. Do not claim any check passed unless it was actually run.
 
-## V2 decisions (planned)
+## February V2 agreement
 
-Follow [decision 021](docs/021-learning-cycle.md). Never expose private assignments in public routes, URLs, search or API results. Enforce authorization on the backend. Never put assessment material into AI context or public fixtures.
-
-**Diagnose → Learn → Guided Practice → Independent Assessment → Delayed Review → Adapt.** A valid first lab pass or test-out qualifies the student. Only an unseen, unassisted review verifies independence. Guided practice is dedicated and private. The practice switch preserves existing progress. All changes are planned, with V1 behavior unchanged when disabled.
-
-Each skippable lesson targets 3–5 minutes and 2,500 Thai characters excluding code (soft guidance only). One objective, ≥1 worked example and one retrieval exercise. Split complex topics into ordered lessons. No timer or assessment solutions.
-
-First valid lab acceptance or passed test-out starts configurable 72h default. Keep overdue available. Fixed 48h retry and one 72h provisional follow-up. Use unseen same-skill problems only. Keep original due date for invalid reviews, immediately available if due. Preserve void reasons, attempts and unique links. Wait when exhausted. Invalid qualifying evidence requires a valid replacement pass and fresh interval.
-
-V2 hints are three prepared levels with no model call and no AI quota. Discussion chat uses Gemini; code help uses the fine-tuned main model, only for a language in `code_help_languages`. Chat shares 10 delivered AI replies per student and problem and returns 429 for an exhausted quota or 503 for unavailable or unreliable output, with no charge on error. Practice continues.
-
-Model evaluation follows the advisor-approved plan in backend decision 042 (simulated students, tutors A/B/C, 50 buggy programs). Owners are provisional until the team splits the work. The second V2 skill is sorting.
-
-Store student, type, version, accepted and withdrawn timestamps on backend. Current terms, privacy acknowledgement and research consent required for adults in pilot. Withdrawal of any required item stops pilot activity. AI training independent and optional, no training authorized by this change.
-
-Use a provider-independent managed Judge0 CE adapter. Selection awaits owner approval after estimates, live checks and privacy review. Demo time shifts require explicit authorization in demo or test only. Adaptive timing is future work.
+[Decision 023](docs/023-february-v2-agreement.md) governs February. Range Sum is required in C and C++ with prepared hints, optional check and lesson, and safe Submit diagnostics. The dedicated study is C++ only. Code help requires a go decision. Gemini concept chat and the full product learning cycle are outside the required scope. Follow the documented API and study protocol for private tasks and consent. The browser receives no test data, patterns or answer keys.
 
 ## Git workflow
 
