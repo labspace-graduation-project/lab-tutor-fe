@@ -1,10 +1,18 @@
 # Lab Tutor Frontend
 
+## Optional Range Sum activities
+
+When the backend advertises practice and the signed-in lab has a matching published skill, the statement offers a check and a short lesson. Both can be closed without leaving the editor. They require the corresponding practice API and imported lab content.
+
 ## Product vision
 
 Lab Tutor is a tutoring platform, not a school administration or class-management system. Students choose subjects and learn through learning paths, lessons, practice activities, and projects. An AI tutor should help students understand concepts and work through challenges with progressive guidance rather than immediately giving the answer. Over time, subjects may use different activities and evaluation: DSA code with visible and hidden tests, Flutter app challenges with behavior and UI checks (possibly screen comparisons), and other subjects with suitable practice, projects, quizzes, or rubrics.
 
 Shared experiences such as subject/path selection, tutor conversations, practice history, progress, overall learner levels, topic skill levels, milestone badges, and explainable next-step recommendations are long-term direction. Overall learner level refers to broad milestones or engagement; skill level refers to progress in a particular topic. Badges should reflect meaningful learning achievements, not clicks or time spent.
+
+## Version 2 (planned)
+
+V1.0.0 is the released demo. The [February V2 agreement](docs/023-february-v2-agreement.md) and [delivery plan](PLAN.md#v2-plan) define a Thai Range Sum practice path in C and C++, plus a separate C++ study. Prepared hints are available in both languages. C++ code help requires the release go decision. Gemini concept chat, guided practice, product delayed review and test-out are outside required February scope. The setup and runtime details below describe V1.
 
 ## Current MVP
 
@@ -72,7 +80,7 @@ If you forget your password, select **ใช้ชื่อผู้ใช้แ
 
 Usernames use 3–32 English letters, digits, or underscores. Matching ignores case. Passwords use 15–128 characters and preserve spaces and case. The frontend sends credentials to FastAPI and uses the browser-managed session cookie.
 
-Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](../lab-tutor-be/README.md#username-and-password-sign-in).
+Apply the backend password-account migration and configure SMTP, the service that sends verification emails, to test signup and Google password setup with a real inbox. See the [backend authentication setup](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/README.md#username-and-password-sign-in).
 
 ## Thai tutor chat and saved history
 

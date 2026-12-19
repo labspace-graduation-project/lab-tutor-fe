@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, errorMessage, type ChatRequest, type Language, type Profile } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
+import { LoaderIcon, LogInIcon, MessageSquareIcon, SendIcon } from "./icons";
 
 type Props = {
   problemId: number;
@@ -27,15 +28,26 @@ export function TutorChat(props: Props) {
   const history = useApiData(load, !!profile);
   const [signedOut, setSignedOut] = useState(false);
   return (
-    <section className="hint-card tutor-chat" aria-labelledby="chat-title">
-      <h2 id="chat-title">ถามติวเตอร์ AI</h2>
+    <section className="tutor-card" style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }} aria-labelledby="chat-title">
+      <div className="tutor-card-head">
+        <h2 id="chat-title" className="tutor-title" style={{ color: "var(--ink)" }}>
+          <MessageSquareIcon size={18} style={{ color: "var(--brand)" }} />
+          <span>ถามติวเตอร์ AI</span>
+        </h2>
+      </div>
       {!profile || signedOut || expired(history.error) ? (
-        <button className="secondary-button" onClick={profile ? onSessionExpired : onSignIn}>
-          เข้าสู่ระบบเพื่อถามติวเตอร์
-        </button>
+        <div>
+          <button type="button" className="secondary-button btn-sm" onClick={profile ? onSessionExpired : onSignIn}>
+            <LogInIcon size={14} /> เข้าสู่ระบบเพื่อถามติวเตอร์
+          </button>
+        </div>
       ) : history.data ? (
-        <Conversation {...props} initial={history.data} consentKey={`lab-tutor-chat-consent:${profile.id}`}
-          expire={() => setSignedOut(true)} />
+        <Conversation
+          {...props}
+          initial={history.data}
+          consentKey={`lab-tutor-chat-consent:${profile.id}`}
+          expire={() => setSignedOut(true)}
+        />
       ) : <ApiNotice error={history.error} retry={history.retry} />}
     </section>
   );
@@ -120,48 +132,97 @@ function Conversation({ problemId, language, code, attemptId, quota, onQuota, in
   }
 
   return (
-    <>
-      <p role="status">คำตอบ AI คงเหลือ {remaining} ครั้ง</p>
-      <div ref={log} role="log" aria-label="ประวัติการสนทนา" aria-live="polite" tabIndex={messages.length ? 0 : -1}>
+    <div style={{ display: "grid", gap: 12 }}>
+      <span className="tag-chip" style={{ width: "fit-content" }} role="status">
+        คำตอบ AI คงเหลือ {remaining} ครั้ง
+      </span>
+
+      <div className="chat-log" ref={log} role="log" aria-label="ประวัติการสนทนา" aria-live="polite" tabIndex={messages.length ? 0 : -1}>
         {messages.map((item, index) => (
-          <div key={index}>
-            <p className="live-text"><strong>{item.role === "student" ? "คุณ" : "ติวเตอร์ AI"}</strong>{"\n"}{item.content}</p>
+          <div key={index} style={{ display: "grid", gap: 6 }}>
+            <div className={`chat-bubble is-${item.role}`}>
+              <span className="chat-bubble-role">{item.role === "student" ? "คุณ" : "ติวเตอร์ AI"}</span>
+              {item.content}
+            </div>
             {remaining > 0 && unanswered.includes(item) && (
-              <button className="secondary-button" disabled={pending || !!draft} onClick={() => {
-                setDraft(item.content);
-                if (item.request_id) retry.current = { message: item.content, request_id: item.request_id };
-                input.current?.focus();
-              }}>นำคำถามที่ยังไม่ได้รับคำตอบไปส่งอีกครั้ง</button>
+              <button
+                type="button"
+                className="secondary-button btn-sm"
+                style={{ justifySelf: "end" }}
+                disabled={pending || !!draft}
+                onClick={() => {
+                  setDraft(item.content);
+                  if (item.request_id) retry.current = { message: item.content, request_id: item.request_id };
+                  input.current?.focus();
+                }}
+              >
+                นำคำถามนี้ไปส่งอีกครั้ง
+              </button>
             )}
           </div>
         ))}
       </div>
-      {remaining === 0 ? <p role="status">ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว</p> : (
+
+      {remaining === 0 ? (
+        <p className="notice notice-warning" role="status">ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว</p>
+      ) : (
         <>
-          <p>เมื่อส่งคำถาม ติวเตอร์จะเห็นโค้ดปัจจุบันด้วยหากมีไม่เกิน 6,000 ตัวอักษร</p>
-          <label>
-            <input type="checkbox" checked={consent} disabled={pending} onChange={(event) => {
-              const checked = event.target.checked;
-              setConsent(checked);
-              try {
-                if (checked) localStorage.setItem(consentKey, "yes");
-                else localStorage.removeItem(consentKey);
-              } catch { /* Consent lasts for this view when storage is unavailable. */ }
-            }} /> ฉันอายุ 18 ปีขึ้นไป และเข้าใจว่า Google อาจนำข้อความและโค้ดไปใช้และให้คนตรวจสอบได้ จึงจะไม่พิมพ์ข้อมูลส่วนตัว
+          <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
+            เมื่อส่งคำถาม ติวเตอร์จะเห็นโค้ดปัจจุบันด้วยหากมีไม่เกิน 6,000 ตัวอักษร
+          </p>
+          <label className="consent-box">
+            <input
+              type="checkbox"
+              checked={consent}
+              disabled={pending}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setConsent(checked);
+                try {
+                  if (checked) localStorage.setItem(consentKey, "yes");
+                  else localStorage.removeItem(consentKey);
+                } catch { /* Consent lasts for this view when storage is unavailable. */ }
+              }}
+            />
+            <span>ฉันอายุ 18 ปีขึ้นไป และเข้าใจว่า Google อาจนำข้อความและโค้ดไปใช้และให้คนตรวจสอบได้ จึงจะไม่พิมพ์ข้อมูลส่วนตัว</span>
           </label>
-          {omitCode && <p role="status">โค้ดยาวเกิน 6,000 ตัวอักษร จึงส่งเฉพาะข้อความ</p>}
-          <label htmlFor="chat-message">คำถามของคุณ (ไม่เกิน 1,000 ตัวอักษร)</label>
-          <textarea id="chat-message" rows={3} maxLength={1000} ref={input} readOnly={pending}
-            value={draft} onChange={(event) => {
-              setDraft(event.target.value);
-              setFailure("");
-            }} />
-          <p role="status">{pending ? "กำลังรอคำตอบ…" : failure}</p>
+          {omitCode && (
+            <p className="notice notice-info" role="status">โค้ดยาวเกิน 6,000 ตัวอักษร จึงส่งเฉพาะข้อความ</p>
+          )}
+          <div className="auth-field">
+            <label htmlFor="chat-message" style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--ink-secondary)" }}>
+              คำถามของคุณ (ไม่เกิน 1,000 ตัวอักษร)
+            </label>
+            <textarea
+              id="chat-message"
+              className="text-area"
+              rows={3}
+              maxLength={1000}
+              ref={input}
+              readOnly={pending}
+              placeholder="พิมพ์คำถามที่สงสัยเกี่ยวกับแนวคิดหรือข้อผิดพลาด…"
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setFailure("");
+              }}
+            />
+          </div>
+          {(pending || failure) && (
+            <p role="status" style={{ fontSize: "var(--text-xs)", color: failure ? "var(--error)" : "var(--ink-muted)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              {pending && <LoaderIcon size={14} />}
+              {pending ? "กำลังรอคำตอบจากติวเตอร์ AI…" : failure}
+            </p>
+          )}
         </>
       )}
-      <button className="primary-button" disabled={!canSend} onClick={() => void send()}>
-        {failure && remaining > 0 ? "ลองส่งอีกครั้ง" : "ส่ง"}
-      </button>
-    </>
+
+      <div>
+        <button type="button" className="primary-button btn-sm" disabled={!canSend} onClick={() => void send()}>
+          <SendIcon size={14} />
+          <span>{failure && remaining > 0 ? "ลองส่งอีกครั้ง" : "ส่งคำถาม"}</span>
+        </button>
+      </div>
+    </div>
   );
 }

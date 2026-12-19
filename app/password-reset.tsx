@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
+import { ArrowLeftIcon, CheckCircleIcon, LoaderIcon } from "./icons";
 import { useSubmit } from "./password-form";
 
 export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
@@ -22,18 +23,37 @@ export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
     <div className="password-flow">
       {sent ? (
         // Same text whether or not the account exists.
-        <p role="status">หากบัญชีนี้มีอีเมลกู้คืน เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว ลิงก์ใช้ได้ 15 นาที</p>
+        <p className="notice notice-success" role="status">
+          <span className="notice-body">
+            <CheckCircleIcon size={18} className="notice-icon" />
+            <span>หากบัญชีนี้มีอีเมลกู้คืน เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว ลิงก์ใช้ได้ 15 นาที</span>
+          </span>
+        </p>
       ) : (
         <form onSubmit={submit} className="auth-form">
-          <label htmlFor="forgot-username">ชื่อผู้ใช้</label>
-          <input id="forgot-username" name="username" autoComplete="username" autoCapitalize="off" spellCheck={false}
-            required disabled={pending} pattern="[A-Za-z0-9_]{3,32}" />
-          <button type="submit" className="primary-button" disabled={pending}>ส่งลิงก์ตั้งรหัสผ่านใหม่</button>
+          <div className="auth-field">
+            <label htmlFor="forgot-username">ชื่อผู้ใช้</label>
+            <input
+              id="forgot-username"
+              name="username"
+              autoComplete="username"
+              autoCapitalize="off"
+              spellCheck={false}
+              required
+              disabled={pending}
+              pattern="[A-Za-z0-9_]{3,32}"
+            />
+          </div>
+          <button type="submit" className="primary-button" disabled={pending}>
+            {pending && <LoaderIcon size={15} />}
+            <span>ส่งลิงก์ตั้งรหัสผ่านใหม่</span>
+          </button>
         </form>
       )}
-      {pending && <p role="status">กำลังดำเนินการ…</p>}
-      {error && <p className="notice" role="alert">{error}</p>}
-      <button className="secondary-button" disabled={pending} onClick={onBack}>ย้อนกลับ</button>
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <button type="button" className="ghost-button btn-sm" style={{ justifySelf: "start" }} disabled={pending} onClick={onBack}>
+        <ArrowLeftIcon size={15} /> ย้อนกลับ
+      </button>
     </div>
   );
 }
@@ -56,21 +76,34 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <div className="password-flow">
       {done ? (
-        <p role="status">ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่</p>
+        <p className="notice notice-success" role="status">ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่</p>
       ) : !token ? (
-        <p role="alert">ลิงก์ไม่ถูกต้อง กรุณาขอลิงก์ตั้งรหัสผ่านใหม่อีกครั้ง</p>
+        <p className="notice notice-error" role="alert">ลิงก์ไม่ถูกต้อง กรุณาขอลิงก์ตั้งรหัสผ่านใหม่อีกครั้ง</p>
       ) : (
         <form onSubmit={submit} className="auth-form">
-          <label htmlFor="new-password">รหัสผ่านใหม่</label>
-          <input id="new-password" name="password" type="password" autoComplete="new-password"
-            required disabled={pending} aria-describedby="new-password-rule" />
-          <p id="new-password-rule">ใช้รหัสผ่าน 15–128 ตัวอักษร</p>
-          <button type="submit" className="primary-button" disabled={pending}>ตั้งรหัสผ่านใหม่</button>
+          <div className="auth-field">
+            <label htmlFor="new-password">รหัสผ่านใหม่</label>
+            <input
+              id="new-password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required
+              disabled={pending}
+              aria-describedby="new-password-rule"
+            />
+            <span className="auth-hint" id="new-password-rule">ใช้รหัสผ่าน 15–128 ตัวอักษร</span>
+          </div>
+          <button type="submit" className="primary-button" disabled={pending}>
+            {pending && <LoaderIcon size={15} />}
+            <span>ตั้งรหัสผ่านใหม่</span>
+          </button>
         </form>
       )}
-      {pending && <p role="status">กำลังดำเนินการ…</p>}
-      {error && <p className="notice" role="alert">{error}</p>}
-      <Link className="brand" href="/">ไปหน้าเข้าสู่ระบบ</Link>
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <Link className="ghost-button btn-sm" style={{ justifySelf: "start" }} href="/">
+        <ArrowLeftIcon size={15} /> ไปหน้าเข้าสู่ระบบ
+      </Link>
     </div>
   );
 }

@@ -38,7 +38,8 @@ This workflow applies to every project task, regardless of size, including front
 - Agreed first lab problem: find the maximum value in an array.
 - Agreed first language support: C17 and C++17.
 - First-version focus: DSA course/problem pages, Monaco editor, separate visible-example run and full-suite submit flows, safe results, on-demand progressive hints, and basic progress. Keep any current recommendation view distinct from future adaptive recommendations and skill-level features.
-- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. The tutor currently returns authored or fallback hints. Model and data source decisions remain open.
+- Use the FastAPI contract in the sibling `lab-tutor-be` repository. The API returns a compile-error status, a cleaned compiler message and safe test results. Hints are authored or fallback levels; a local Qwen C++ pilot and an opt-in Gemini chat also exist.
+- Follow the planned [frontend contract](docs/v2-frontend.md) and backend docs/v2-api.md. Gate all practice UI on FastAPI capabilities.
 - Read `PLAN.md` and `README.md` for current scope and open decisions. Do not present a proposal as an agreed API or implemented behavior.
 
 ## Boundaries and safety
@@ -57,6 +58,10 @@ This workflow applies to every project task, regardless of size, including front
 ## Conventions and checks
 
 Use the existing TypeScript strict settings, ESLint configuration, and npm scripts. There is no formatter or test runner configured. Keep types aligned with the documented API and update setup instructions when scripts change. Do not claim any check passed unless it was actually run.
+
+## February V2 agreement
+
+[Decision 023](docs/023-february-v2-agreement.md) governs February. Range Sum is required in C and C++ with prepared hints, optional check and lesson, and safe Submit diagnostics. The dedicated study is C++ only. Code help requires a go decision. Gemini concept chat and the full product learning cycle are outside the required scope. Follow the documented API and study protocol for private tasks and consent. The browser receives no test data, patterns or answer keys.
 
 ## Git workflow
 
