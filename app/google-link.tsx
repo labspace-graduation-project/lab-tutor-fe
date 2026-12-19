@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, errorMessage, type Profile } from "./api";
+import { LoaderIcon } from "./icons";
 import { GoogleSignIn } from "./google-signin";
 
 export function GoogleLink({ onBusyChange, onSuccess }: {
@@ -38,14 +39,29 @@ export function GoogleLink({ onBusyChange, onSuccess }: {
     }
   }
 
-  if (!open) return <button className="secondary-button" onClick={() => setOpen(true)}>เชื่อมบัญชี Google</button>;
+  if (!open) {
+    return (
+      <>
+        <span>เชื่อมบัญชี Google เพื่อให้เข้าสู่ระบบได้สะดวกขึ้น</span>
+        <button type="button" className="secondary-button btn-sm" onClick={() => setOpen(true)}>
+          เชื่อมบัญชี Google
+        </button>
+      </>
+    );
+  }
   return (
-    <div className="password-flow">
-      <p>เลือกบัญชี Google ที่ต้องการใช้เข้าสู่ระบบบัญชีนี้</p>
+    <div className="password-flow" style={{ width: "100%" }}>
+      <p className="auth-hint">เลือกบัญชี Google ที่ต้องการใช้เข้าสู่ระบบบัญชีนี้</p>
       <GoogleSignIn onCredential={link} pending={pending} />
-      {pending && <p role="status">กำลังดำเนินการ…</p>}
-      {error && <p className="notice" role="alert">{error}</p>}
-      <button className="secondary-button" disabled={pending} onClick={() => { setOpen(false); setError(""); }}>ยกเลิก</button>
+      {pending && (
+        <p className="session-loading-status" style={{ justifySelf: "start" }} role="status">
+          <LoaderIcon size={15} /> กำลังดำเนินการ…
+        </p>
+      )}
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <button type="button" className="ghost-button btn-sm" style={{ justifySelf: "start" }} disabled={pending} onClick={() => { setOpen(false); setError(""); }}>
+        ยกเลิก
+      </button>
     </div>
   );
 }

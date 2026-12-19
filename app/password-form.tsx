@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage, type Profile, type VerifiedCredentials } from "./api";
+import { ArrowLeftIcon, LoaderIcon } from "./icons";
 import { GoogleSignIn } from "./google-signin";
 
 type Mode = "login" | "register" | "setup";
@@ -93,55 +94,96 @@ export function PasswordForm({ mode, onSuccess, onBack, onBusyChange }: {
     <div className="password-flow">
       {mode !== "login" && !credentials && (
         <form onSubmit={sendCode} className="auth-form">
-          <label htmlFor="recovery-email">อีเมลสำหรับกู้คืนบัญชี</label>
-          <input id="recovery-email" type="email" autoComplete="email" maxLength={254} required
-            value={email} disabled={pending || codeSent} onChange={(event) => setEmail(event.target.value)} />
+          <div className="auth-field">
+            <label htmlFor="recovery-email">อีเมลสำหรับกู้คืนบัญชี</label>
+            <input
+              id="recovery-email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              required
+              value={email}
+              disabled={pending || codeSent}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
           {codeSent ? (
             <>
-              <p role="status">คัดลอกรหัสจากอีเมล รหัสใช้ได้ 15 นาที ขอรหัสใหม่ได้หลัง 90 วินาที</p>
-              <div className="live-actions">
-                <button type="submit" className="secondary-button" disabled={pending}>ส่งรหัสใหม่</button>
-                <button type="button" className="secondary-button" disabled={pending} onClick={() => { setCodeSent(false); setError(""); }}>
+              <p className="notice notice-info" role="status">คัดลอกรหัสจากอีเมล รหัสใช้ได้ 15 นาที ขอรหัสใหม่ได้หลัง 90 วินาที</p>
+              <div className="button-group">
+                <button type="submit" className="secondary-button btn-sm" disabled={pending}>ส่งรหัสใหม่</button>
+                <button type="button" className="ghost-button btn-sm" disabled={pending} onClick={() => { setCodeSent(false); setError(""); }}>
                   เปลี่ยนอีเมล
                 </button>
               </div>
             </>
-          ) : <button type="submit" className="secondary-button" disabled={pending}>ส่งรหัสยืนยัน</button>}
+          ) : (
+            <button type="submit" className="secondary-button" disabled={pending}>ส่งรหัสยืนยัน</button>
+          )}
         </form>
       )}
       {credentials ? (
         <>
-          <p>ยืนยันด้วยบัญชี Google เดิมเพื่อเปิดใช้รหัสผ่าน</p>
+          <p className="auth-hint">ยืนยันด้วยบัญชี Google เดิมเพื่อเปิดใช้รหัสผ่าน</p>
           <GoogleSignIn onCredential={confirmGoogle} pending={pending} />
-          <button className="secondary-button" disabled={pending} onClick={() => { setCredentials(undefined); setError(""); }}>
+          <button type="button" className="secondary-button" disabled={pending} onClick={() => { setCredentials(undefined); setError(""); }}>
             กลับไปกรอกข้อมูล
           </button>
         </>
       ) : (mode === "login" || codeSent) && (
         <form onSubmit={finish} className="auth-form">
-          <label htmlFor="auth-username">ชื่อผู้ใช้</label>
-          <input id="auth-username" name="username" autoComplete="username" autoCapitalize="off" spellCheck={false}
-            required disabled={pending} pattern="[A-Za-z0-9_]{3,32}" aria-describedby="username-rule" />
-          <p id="username-rule">ใช้ตัวอักษรอังกฤษ ตัวเลข หรือ _ จำนวน 3–32 ตัว</p>
-          <label htmlFor="auth-password">รหัสผ่าน</label>
-          <input id="auth-password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"}
-            required disabled={pending} aria-describedby="password-rule" />
-          <p id="password-rule">ใช้รหัสผ่าน 15–128 ตัวอักษร</p>
+          <div className="auth-field">
+            <label htmlFor="auth-username">ชื่อผู้ใช้</label>
+            <input
+              id="auth-username"
+              name="username"
+              autoComplete="username"
+              autoCapitalize="off"
+              spellCheck={false}
+              required
+              disabled={pending}
+              pattern="[A-Za-z0-9_]{3,32}"
+              aria-describedby="username-rule"
+            />
+            <span className="auth-hint" id="username-rule">ใช้ตัวอักษรอังกฤษ ตัวเลข หรือ _ จำนวน 3–32 ตัว</span>
+          </div>
+          <div className="auth-field">
+            <label htmlFor="auth-password">รหัสผ่าน</label>
+            <input
+              id="auth-password"
+              name="password"
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              required
+              disabled={pending}
+              aria-describedby="password-rule"
+            />
+            <span className="auth-hint" id="password-rule">ใช้รหัสผ่าน 15–128 ตัวอักษร</span>
+          </div>
           {mode !== "login" && (
-            <>
+            <div className="auth-field">
               <label htmlFor="email-token">รหัสยืนยันจากอีเมล</label>
-              <input id="email-token" name="email_token" autoComplete="one-time-code" autoCapitalize="off"
-                spellCheck={false} required disabled={pending} />
-            </>
+              <input
+                id="email-token"
+                name="email_token"
+                autoComplete="one-time-code"
+                autoCapitalize="off"
+                spellCheck={false}
+                required
+                disabled={pending}
+              />
+            </div>
           )}
           <button type="submit" className="primary-button" disabled={pending}>
-            {mode === "login" ? "เข้าสู่ระบบ" : mode === "register" ? "สร้างบัญชี" : "ยืนยันบัญชี Google"}
+            {pending && <LoaderIcon size={15} />}
+            <span>{mode === "login" ? "เข้าสู่ระบบ" : mode === "register" ? "สร้างบัญชี" : "ยืนยันบัญชี Google"}</span>
           </button>
         </form>
       )}
-      {pending && <p role="status">กำลังดำเนินการ…</p>}
-      {error && <p className="notice" role="alert">{error}</p>}
-      <button className="secondary-button" disabled={pending} onClick={onBack}>ย้อนกลับ</button>
+      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      <button type="button" className="ghost-button btn-sm" style={{ justifySelf: "start" }} disabled={pending} onClick={onBack}>
+        <ArrowLeftIcon size={15} /> ย้อนกลับ
+      </button>
     </div>
   );
 }
