@@ -1,13 +1,23 @@
+import { BarChartIcon, BookOpenIcon, CodeIcon } from "./icons";
+
 export type Screen = "course" | "lab" | "progress";
 
-export function Brand() {
-  return <span className="brand"><span className="brand-icon" aria-hidden="true">&lt;&gt;</span> ได้คิดครู</span>;
+export function Brand({ showSubtitle = false }: { showSubtitle?: boolean }) {
+  return (
+    <span className="brand">
+      <span className="brand-mark" aria-hidden="true">
+        <CodeIcon size={17} />
+      </span>
+      <span>ได้คิดครู</span>
+      {showSubtitle && <span className="brand-sub">Lab Tutor</span>}
+    </span>
+  );
 }
 
-const items: { screen: Screen; label: string; icon: string }[] = [
-  { screen: "course", label: "รายวิชา", icon: "⌂" },
-  { screen: "lab", label: "โจทย์", icon: "▦" },
-  { screen: "progress", label: "ความก้าวหน้า", icon: "▣" },
+const items: { screen: Screen; label: string; icon: typeof BookOpenIcon }[] = [
+  { screen: "course", label: "รายวิชา", icon: BookOpenIcon },
+  { screen: "lab", label: "โจทย์", icon: CodeIcon },
+  { screen: "progress", label: "ความก้าวหน้า", icon: BarChartIcon },
 ];
 
 export function Navigation({ screen, onNavigate, hasProblem = true }: {
@@ -16,13 +26,22 @@ export function Navigation({ screen, onNavigate, hasProblem = true }: {
   hasProblem?: boolean;
 }) {
   return (
-    <nav className="sidebar mock-nav" aria-label="เมนูหลัก">
-      {items.filter((item) => item.screen !== "lab" || hasProblem).map((item) => (
-        <button key={item.screen} className={screen === item.screen ? "selected" : undefined}
-          aria-current={screen === item.screen ? "page" : undefined} onClick={() => onNavigate(item.screen)}>
-          <span aria-hidden="true">{item.icon}</span> {item.label}
-        </button>
-      ))}
+    <nav className="sidebar" aria-label="เมนูหลัก">
+      <span className="sidebar-label">เมนูการเรียน</span>
+      {items
+        .filter((item) => item.screen !== "lab" || hasProblem)
+        .map(({ screen: id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`sidebar-item${screen === id ? " selected" : ""}`}
+            aria-current={screen === id ? "page" : undefined}
+            onClick={() => onNavigate(id)}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </button>
+        ))}
     </nav>
   );
 }

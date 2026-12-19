@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lab Tutor | Programming Practice",
+  title: "ได้คิดครู (Lab Tutor) | ฝึกเขียนโค้ด C/C++ พร้อมติวเตอร์ AI",
   description:
-    "A programming lab for practicing data structures and algorithms.",
+    "แพลตฟอร์มฝึกแก้โจทย์โครงสร้างข้อมูลและอัลกอริทึมด้วยภาษา C และ C++ พร้อมการตรวจแบบแยกตัวอย่างและคำใบ้ทีละขั้น",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
