@@ -31,7 +31,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ## V2 plan
 
-[GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) | **In Progress** | Branch `docs/february-v2-agreement`. This change synchronizes the confirmed scope and protocol. Implementation and advisor approvals remain open.
+[GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) | **In Progress** | Branch `docs/february-v2-agreement`. This change synchronizes the confirmed scope and protocol. Implementation and advisor approvals remain open. Frontend PR #35 records the lab activities merged in PR #36, 320 px fixture verification, and pending live FastAPI validation.
 
 See [Decision 023](docs/023-february-v2-agreement.md). Release the Thai Range Sum practice path for C and C++, with optional check and micro-lesson, three prepared hints, Submit diagnostics and V1 Progress. Sorting is stretch. Only approved C++ code help may run. Keep the C++ study separate from regular practice and reuse the editor and judge.
 

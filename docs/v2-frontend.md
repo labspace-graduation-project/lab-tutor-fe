@@ -1,6 +1,6 @@
 # Lab Tutor V2 frontend design
 
-Status: **Planned.** The existing V1 editor, visible-example Run, full Submit and Progress provide the base. Today's Practice and ordered lessons have branch and fixture evidence only. The February contract and study flow require backend integration.
+Status: **Planned.** The existing V1 editor, visible-example Run, full Submit and Progress provide the base. The optional skill check and ordered micro-lessons are available on the lab page in develop through PR #36. Edge verification at 320 px used fixture API responses. Live FastAPI verification with reviewed content remains pending. The standalone Today's Practice screen is deferred, and the dedicated study flow requires backend integration.
 
 - [February agreement](023-february-v2-agreement.md)
 - [Backend requirements](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-requirements.md#february-release)
