@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { errorMessage, pageSize } from "./api";
+import { ApiError, errorMessage, pageSize } from "./api";
+import { AlertTriangleIcon, ArrowLeftIcon, ArrowRightIcon, LoaderIcon, RefreshIcon, XCircleIcon } from "./icons";
 
 export function useApiData<T>(load: (signal: AbortSignal) => Promise<T>, enabled = true) {
   const [state, setState] = useState<{ data?: T; error?: unknown }>({});
@@ -18,11 +19,35 @@ export function useApiData<T>(load: (signal: AbortSignal) => Promise<T>, enabled
   return { ...state, retry: () => { setState({}); setRevision((value) => value + 1); } };
 }
 
+function noticeTone(error: unknown): { tone: "error" | "warning" | "info"; title: string } {
+  if (!error) return { tone: "info", title: "กำลังโหลดข้อมูล" };
+  if (error instanceof ApiError) {
+    if (error.status === 401) return { tone: "warning", title: "เซสชันหมดอายุ" };
+    if (error.status === 403) return { tone: "warning", title: "ไม่มีสิทธิ์ทำรายการ" };
+    if (error.status === 429) return { tone: "warning", title: "คำขอถี่เกินไป" };
+    if (error.status === 404) return { tone: "info", title: "ไม่พบข้อมูล" };
+  }
+  return { tone: "error", title: "เกิดข้อผิดพลาด" };
+}
+
 export function ApiNotice({ error, retry }: { error: unknown; retry?: () => void }) {
+  const { tone, title } = noticeTone(error);
+  const Icon = !error ? LoaderIcon : tone === "warning" ? AlertTriangleIcon : XCircleIcon;
   return (
-    <div className="notice">
-      <p role="status">{error ? errorMessage(error) : "กำลังโหลด…"}</p>
-      {error != null && retry && <button className="secondary-button" onClick={retry}>ลองใหม่</button>}
+    <div className={`notice notice-${tone}`}>
+      <div className="notice-body" role="status">
+        <Icon size={18} className="notice-icon" />
+        <div className="notice-text">
+          <strong>{title}</strong>
+          <span>{error ? errorMessage(error) : "กรุณารอสักครู่ ระบบกำลังดึงข้อมูลล่าสุด…"}</span>
+        </div>
+      </div>
+      {error != null && retry && (
+        <button type="button" className="secondary-button btn-sm" onClick={retry}>
+          <RefreshIcon size={14} />
+          <span>ลองใหม่</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -30,12 +55,25 @@ export function ApiNotice({ error, retry }: { error: unknown; retry?: () => void
 export function Pagination({ offset, count, change }: {
   offset: number; count: number; change: (offset: number) => void;
 }) {
+  if (offset === 0 && count < pageSize) return null;
   return (
-    <nav className="live-actions" aria-label="เปลี่ยนหน้ารายการ">
-      {offset > 0 && <button className="secondary-button" onClick={() => change(offset - pageSize)}>ก่อนหน้า</button>}
-      {count === pageSize && offset < 10000 && (
-        <button className="secondary-button" onClick={() => change(offset + pageSize)}>ถัดไป</button>
-      )}
+    <nav className="button-group" style={{ justifyContent: "space-between", paddingTop: 16 }} aria-label="เปลี่ยนหน้ารายการ">
+      <div>
+        {offset > 0 && (
+          <button type="button" className="secondary-button btn-sm" onClick={() => change(offset - pageSize)}>
+            <ArrowLeftIcon size={14} />
+            <span>ก่อนหน้า</span>
+          </button>
+        )}
+      </div>
+      <div>
+        {count === pageSize && offset < 10000 && (
+          <button type="button" className="secondary-button btn-sm" onClick={() => change(offset + pageSize)}>
+            <span>ถัดไป</span>
+            <ArrowRightIcon size={14} />
+          </button>
+        )}
+      </div>
     </nav>
   );
 }

@@ -2,14 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  api, ApiError, difficultyLabel, isPending, languageLabel, statusLabel,
+  api, ApiError, isPending, languageLabel, statusLabel,
   type Attempt, type AttemptKind, type Hint, type HintSelection, type Language, type Problem, type Profile,
   type TutorCapabilities,
 } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
-import { CodeEditor } from "./code-editor";
+import { CodeEditor, useEditorMode } from "./code-editor";
+import {
+  AlertTriangleIcon, CheckCircleIcon, CodeIcon, LightbulbIcon, LoaderIcon,
+  LogInIcon, PlayIcon, RefreshIcon, SendIcon, ShieldIcon, TerminalIcon, TrashIcon,
+} from "./icons";
 import { LabPractice } from "./practice";
 import { TutorChat } from "./tutor-chat";
+import {
+  AttemptStepper, CardSkeleton, DifficultyBadge, ExpandableLog, StatusBadge, statusGuidance, statusTone,
+} from "./ui";
 
 type WorkspaceProps = {
   profile: Profile | null;
@@ -21,8 +28,18 @@ type WorkspaceProps = {
 export function ProblemWorkspace({ id, ...props }: WorkspaceProps & { id: number }) {
   const load = useCallback((signal: AbortSignal) => api.problem(id, signal), [id]);
   const { data, error, retry } = useApiData(load);
-  return data ? <Lab key={`${props.profile?.id ?? "guest"}:${id}`} problem={data} {...props} /> : (
-    <main className="content"><h1>โจทย์ฝึกปฏิบัติ</h1><ApiNotice error={error} retry={retry} /></main>
+  if (data) return <Lab key={`${props.profile?.id ?? "guest"}:${id}`} problem={data} {...props} />;
+  return (
+    <main className="content">
+      <div className="page-header">
+        <h1>โจทย์ฝึกปฏิบัติ</h1>
+      </div>
+      {error != null ? (
+        <div className="panel panel-padded"><ApiNotice error={error} retry={retry} /></div>
+      ) : (
+        <CardSkeleton count={2} />
+      )}
+    </main>
   );
 }
 
@@ -102,12 +119,14 @@ function readDraft(studentId: number | undefined, problemId: number, language: L
 
 function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: WorkspaceProps & { problem: Problem }) {
   const [language, setLanguage] = useState<Language>("c");
+  const [mobileTab, setMobileTab] = useState<"problem" | "editor">("problem");
   const studentId = profile?.id;
   const [drafts, setDrafts] = useState<Record<Language, Draft>>(() => ({
     c: readDraft(studentId, problem.id, "c"),
     cpp: readDraft(studentId, problem.id, "cpp"),
   }));
   const [editorRevision, setEditorRevision] = useState(0);
+  const editorMode = useEditorMode();
   const run = useAttempt("run", problem.id, onActivity);
   const submission = useAttempt("submission", problem.id, onActivity);
   const draft = drafts[language];
@@ -150,77 +169,211 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   }
 
   return (
-    <main className="lab-layout mock-lab live-lab">
-      <section className="problem-pane" aria-labelledby="problem-title">
-        <p className="eyebrow">{problem.topic} · {difficultyLabel[problem.difficulty]}</p>
-        <h1 id="problem-title">{problem.title}</h1>
-        <p className="live-text">{problem.statement}</p>
-        {profile && capability.data?.practice && (
-          <LabPractice courseId={problem.course_id} problemId={problem.id} onSessionExpired={onSessionExpired} />
-        )}
-        {problem.constraints && (
-          <div className="detail-block"><h2>ข้อจำกัด</h2><p className="live-text">{problem.constraints}</p></div>
-        )}
-        <div className="detail-block">
-          <h2>ตัวอย่างที่เปิดเผย</h2>
-          {problem.visible_examples.length === 0 && <p>ยังไม่มีตัวอย่าง</p>}
-          {problem.visible_examples.map(({ input, expected_output }, index) => (
-            <section className="live-example" key={index}>
-              <h3>ตัวอย่าง {index + 1}</h3>
-              <p>ข้อมูลนำเข้า</p><pre>{input}</pre>
-              <p>ผลลัพธ์ที่คาดหวัง</p><pre>{expected_output}</pre>
-            </section>
-          ))}
-        </div>
-        <Tutor key={problem.id} problemId={problem.id} profile={profile} onSignIn={onSignIn}
-          onSessionExpired={onSessionExpired} onActivity={onActivity} offerHelp={failedSubmission}
-          language={language} code={code} attemptId={feedbackAttempt} capability={capability}
-          quota={quota} onQuota={reportQuota} />
-        {capability.data?.chat === true && (
-          <TutorChat problemId={problem.id} profile={profile} onSignIn={onSignIn}
-            onSessionExpired={onSessionExpired} language={language} code={code} attemptId={matchingAttempts[0]?.id}
-            quota={quota} onQuota={reportQuota} />
-        )}
-      </section>
-      <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
-        <div className="editor-toolbar mock-toolbar">
-          <label htmlFor="language">ภาษา</label>
-          <select id="language" value={language} onChange={(event) => {
-            const value = event.target.value;
-            if (value === "c" || value === "cpp") setLanguage(value);
-          }}>
-            <option value="c">C</option>
-            <option value="cpp">C++</option>
-          </select>
-        </div>
-        <CodeEditor revision={editorRevision} language={language} code={code} onChange={saveDraft} />
-        {studentId !== undefined && (
-          <div className="mock-controls">
-            <p role="status">
-              {draft.storageError === "clear" ? "ลบแบบร่างไม่ได้ กรุณาลองอีกครั้ง"
-                : draft.storageError === "save" ? "เข้าถึงแบบร่างในเบราว์เซอร์ไม่ได้ คัดลอกโค้ดก่อนออกจากหน้านี้"
-                : draft.code !== undefined ? "บันทึกแบบร่างในเบราว์เซอร์นี้แล้ว"
-                : "ระบบจะบันทึกแบบร่างในเบราว์เซอร์นี้เมื่อคุณแก้ไขโค้ด"}
-            </p>
-            {draft.code !== undefined && (
-              <button className="secondary-button" onClick={clearDraft}>ลบแบบร่าง {languageLabel[language]}</button>
+    <>
+      <div className="workspace-mobile-tabs" role="tablist" aria-label="สลับมุมมอง">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "problem"}
+          className={mobileTab === "problem" ? "is-active" : undefined}
+          onClick={() => setMobileTab("problem")}
+        >
+          โจทย์และคำใบ้
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "editor"}
+          className={mobileTab === "editor" ? "is-active" : undefined}
+          onClick={() => setMobileTab("editor")}
+        >
+          โค้ดและผลตรวจ
+        </button>
+      </div>
+
+      <main className={`workspace-layout mobile-tab-${mobileTab}`}>
+        {/* Left Pane: Problem Description & AI Tutor */}
+        <section className="problem-pane" aria-labelledby="problem-title">
+          <div className="problem-header">
+            <div className="problem-tags">
+              <span className="tag-chip">{problem.topic}</span>
+              <DifficultyBadge difficulty={problem.difficulty} />
+            </div>
+            <h1 id="problem-title">{problem.title}</h1>
+          </div>
+
+          <p className="problem-statement">{problem.statement}</p>
+
+          {profile && capability.data?.practice && (
+            <LabPractice courseId={problem.course_id} problemId={problem.id} onSessionExpired={onSessionExpired} />
+          )}
+
+          {problem.constraints && (
+            <div className="detail-section">
+              <h2>ข้อจำกัด</h2>
+              <div className="constraint-box">{problem.constraints}</div>
+            </div>
+          )}
+
+          <div className="detail-section">
+            <h2>ตัวอย่างที่เปิดเผย</h2>
+            {problem.visible_examples.length === 0 ? (
+              <p className="page-subtitle">ยังไม่มีตัวอย่างสำหรับโจทย์นี้</p>
+            ) : (
+              problem.visible_examples.map(({ input, expected_output }, index) => (
+                <article className="example-card" key={index}>
+                  <div className="example-card-head">ตัวอย่าง {index + 1}</div>
+                  <div className="example-grid">
+                    <div className="example-field">
+                      <span className="example-label">ข้อมูลนำเข้า</span>
+                      <pre className="example-pre">{input}</pre>
+                    </div>
+                    <div className="example-field">
+                      <span className="example-label">ผลลัพธ์ที่คาดหวัง</span>
+                      <pre className="example-pre">{expected_output}</pre>
+                    </div>
+                  </div>
+                </article>
+              ))
             )}
           </div>
-        )}
-        <div className="mock-controls">
-          {!profile && <button className="secondary-button" onClick={onSignIn}>เข้าสู่ระบบเพื่อรันหรือส่งโค้ด</button>}
-          <div className="editor-actions">
-            <button className="secondary-button" disabled={cannotJudge || run.busy}
-              onClick={() => void run.start(language, code)}>รันตัวอย่าง</button>
-            <button className="primary-button" disabled={cannotJudge || submission.busy}
-              onClick={() => void submission.start(language, code)}>ส่งตรวจทั้งหมด</button>
+
+          <Tutor
+            key={problem.id}
+            problemId={problem.id}
+            profile={profile}
+            onSignIn={onSignIn}
+            onSessionExpired={onSessionExpired}
+            onActivity={onActivity}
+            offerHelp={failedSubmission}
+            language={language}
+            code={code}
+            attemptId={feedbackAttempt}
+            capability={capability}
+            quota={quota}
+            onQuota={reportQuota}
+          />
+
+          {capability.data?.chat === true && (
+            <TutorChat
+              problemId={problem.id}
+              profile={profile}
+              onSignIn={onSignIn}
+              onSessionExpired={onSessionExpired}
+              language={language}
+              code={code}
+              attemptId={matchingAttempts[0]?.id}
+              quota={quota}
+              onQuota={reportQuota}
+            />
+          )}
+        </section>
+
+        {/* Right Pane: Editor, Actions & Results */}
+        <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
+          <div className="editor-toolbar">
+            <div className="editor-toolbar-group">
+              <CodeIcon size={16} style={{ color: "var(--brand)" }} />
+              <label htmlFor="language">ภาษา</label>
+              <select
+                id="language"
+                value={language}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "c" || value === "cpp") setLanguage(value);
+                }}
+              >
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+              </select>
+            </div>
+            <div className="editor-toolbar-group">
+              {!editorMode.loadFailed && (
+                <button type="button" className="ghost-button btn-sm" onClick={editorMode.toggle}>
+                  <TerminalIcon size={14} />
+                  <span>{editorMode.usePlain ? "ใช้ Monaco" : "โหมดข้อความ"}</span>
+                </button>
+              )}
+              {studentId !== undefined && draft.code !== undefined && (
+                <button type="button" className="danger-ghost-button btn-sm" onClick={clearDraft}>
+                  <TrashIcon size={14} />
+                  <span>ลบแบบร่าง</span>
+                </button>
+              )}
+            </div>
           </div>
-          {tooLarge && <p role="status">โค้ดต้องมีขนาดไม่เกิน 32 KiB</p>}
-        </div>
-        <AttemptResult title="ผลตัวอย่าง" operation={run} onSessionExpired={onSessionExpired} />
-        <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired} />
-      </section>
-    </main>
+
+          <CodeEditor
+            revision={editorRevision}
+            language={language}
+            code={code}
+            onChange={saveDraft}
+            mode={editorMode}
+          />
+
+          <div className="editor-footer">
+            {studentId !== undefined ? (
+              <p className="draft-status" role="status">
+                <span
+                  className={`draft-dot${
+                    draft.storageError ? " is-error" : draft.code !== undefined ? "" : " is-idle"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {draft.storageError === "clear" ? "ลบแบบร่างไม่ได้ กรุณาลองอีกครั้ง"
+                    : draft.storageError === "save" ? "บันทึกแบบร่างไม่ได้ โปรดคัดลอกโค้ดเก็บไว้"
+                    : draft.code !== undefined ? "บันทึกแบบร่างในเบราว์เซอร์แล้ว"
+                    : "บันทึกอัตโนมัติในเบราว์เซอร์เมื่อแก้ไขโค้ด"}
+                </span>
+              </p>
+            ) : (
+              <button type="button" className="ghost-button btn-sm" onClick={onSignIn}>
+                <LogInIcon size={15} />
+                <span>เข้าสู่ระบบเพื่อรันหรือส่งโค้ด</span>
+              </button>
+            )}
+
+            <div className="button-group">
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={cannotJudge || run.busy}
+                onClick={() => void run.start(language, code)}
+              >
+                {run.busy ? <LoaderIcon size={15} /> : <PlayIcon size={15} />}
+                <span>รันตัวอย่าง</span>
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                disabled={cannotJudge || submission.busy}
+                onClick={() => void submission.start(language, code)}
+              >
+                {submission.busy ? <LoaderIcon size={15} /> : <SendIcon size={15} />}
+                <span>ส่งตรวจทั้งหมด</span>
+              </button>
+            </div>
+          </div>
+
+          {tooLarge && (
+            <div style={{ padding: "0 18px 12px", background: "var(--bg-surface)" }}>
+              <div className="notice notice-warning" role="status">
+                <div className="notice-body">
+                  <AlertTriangleIcon size={16} className="notice-icon" />
+                  <span>ขนาดโค้ดเกิน 32 KiB กรุณาลดขนาดไฟล์ก่อนส่งตรวจ</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="results-stack">
+            <AttemptResult title="ผลรันตัวอย่าง" operation={run} onSessionExpired={onSessionExpired} />
+            <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired} />
+          </div>
+        </section>
+      </main>
+    </>
   );
 }
 
@@ -229,38 +382,106 @@ function AttemptResult({ title, operation, onSessionExpired }: {
 }) {
   const { attempt, sending, error, resume } = operation;
   const expired = error instanceof ApiError && error.status === 401;
+  const tone = attempt ? statusTone(attempt.status) : sending ? "running" : error != null ? "error" : "idle";
+  const guidance = attempt ? statusGuidance(attempt.status) : null;
+  const showStepper = sending || attempt !== undefined;
+
   return (
-    <section className="results mock-results">
-      <h2>{title}</h2>
-      <p role="status">
-        {sending ? "กำลังส่งคำขอ…" : attempt ? `${languageLabel[attempt.language]} · ${statusLabel[attempt.status]}`
-          : error == null ? "ยังไม่มีผลการตรวจ" : "ยังไม่ได้รับรหัสรายการตรวจ"}
-      </p>
-      {error instanceof ApiError && error.detail === "Judging is limited to team and demo accounts"
-        ? <p className="notice" role="status">บัญชีนี้ยังไม่ได้รับสิทธิ์ให้รันหรือส่งโค้ดในระบบนี้ กรุณาติดต่อผู้ดูแล</p>
-        : error != null && <ApiNotice error={error} />}
-      {expired && <button className="secondary-button" onClick={onSessionExpired}>เข้าสู่ระบบอีกครั้ง</button>}
+    <section className={`result-card${tone !== "idle" ? ` is-${tone}` : ""}`}>
+      <div className="result-card-head">
+        <h2>{title}</h2>
+        <div className="result-meta" role="status">
+          {sending ? (
+            <StatusBadge status="queued" label="กำลังส่งคำขอ…" />
+          ) : attempt ? (
+            <>
+              <span className="tag-chip">{languageLabel[attempt.language]}</span>
+              <StatusBadge status={attempt.status} />
+            </>
+          ) : error != null ? (
+            <StatusBadge status="judging_error" label="ส่งคำขอไม่สำเร็จ" />
+          ) : (
+            <span>ยังไม่มีผลการตรวจ</span>
+          )}
+        </div>
+      </div>
+
+      {showStepper && <AttemptStepper status={attempt?.status} sending={sending} />}
+
+      {guidance && <p className="result-guidance">{guidance}</p>}
+
+      {error instanceof ApiError && error.detail === "Judging is limited to team and demo accounts" ? (
+        <div className="notice notice-warning" role="status">
+          <div className="notice-body">
+            <AlertTriangleIcon size={16} className="notice-icon" />
+            <div className="notice-text">
+              <strong>บัญชีนี้ยังไม่ได้รับสิทธิ์ส่งโค้ด</strong>
+              <span>ระบบตรวจโค้ดเปิดเฉพาะบัญชีทีมและบัญชีทดสอบในขณะนี้ กรุณาติดต่อผู้ดูแล</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        error != null && <ApiNotice error={error} />
+      )}
+
+      {expired && (
+        <div>
+          <button type="button" className="secondary-button btn-sm" onClick={onSessionExpired}>
+            <LogInIcon size={14} /> เข้าสู่ระบบอีกครั้ง
+          </button>
+        </div>
+      )}
+
       {!expired && error != null && attempt && isPending(attempt) && (
-        <button className="secondary-button" onClick={resume}>ตรวจสอบรายการเดิมอีกครั้ง</button>
+        <div>
+          <button type="button" className="secondary-button btn-sm" onClick={resume}>
+            <RefreshIcon size={14} /> ตรวจสอบรายการเดิมอีกครั้ง
+          </button>
+        </div>
       )}
+
       {attempt?.compile_output && (
-        <>
-          <h3>ข้อความจากคอมไพเลอร์</h3>
-          <pre className="live-text">{attempt.compile_output}</pre>
-        </>
+        <ExpandableLog
+          title="ข้อความจากคอมไพเลอร์"
+          summary="คลิกเพื่อย่อ/ขยายรายละเอียด"
+          content={attempt.compile_output}
+          tone="error"
+          defaultOpen
+        />
       )}
+
       {attempt && attempt.visible_results.length > 0 && (
-        <ul>
+        <ul className="test-result-list">
           {attempt.visible_results.map((result) => (
-            <li key={result.example}>
-              ตัวอย่าง {result.example} · {statusLabel[result.status]}
-              {result.stdout && <pre>{result.stdout}</pre>}
+            <li className="test-result-item" key={result.example}>
+              <div className="test-result-row">
+                <span>ตัวอย่าง {result.example}</span>
+                <StatusBadge status={result.status} label={statusLabel[result.status]} />
+              </div>
+              {result.stdout && (
+                <ExpandableLog
+                  title={`ผลลัพธ์ที่ได้ (stdout)`}
+                  content={result.stdout}
+                  tone={result.status === "accepted" ? "neutral" : "error"}
+                  defaultOpen={result.status !== "accepted"}
+                />
+              )}
             </li>
           ))}
         </ul>
       )}
+
       {attempt?.kind === "submission" && attempt.hidden_summary && (
-        <p>กรณีทดสอบที่ซ่อน · ผ่าน {attempt.hidden_summary.passed} จาก {attempt.hidden_summary.total}</p>
+        <div className="hidden-summary-box">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <ShieldIcon size={16} style={{ color: "var(--brand)" }} />
+            กรณีทดสอบที่ซ่อน
+          </span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: attempt.hidden_summary.passed === attempt.hidden_summary.total ? "var(--success)" : "var(--ink)" }}>
+            {attempt.hidden_summary.passed === attempt.hidden_summary.total && <CheckCircleIcon size={16} />}
+            ผ่าน {attempt.hidden_summary.passed} / {attempt.hidden_summary.total}
+          </span>
+        </div>
       )}
     </section>
   );
@@ -332,29 +553,100 @@ function Tutor({
   }
 
   return (
-    <aside className="hint-card" aria-labelledby="hint-title">
-      <h2 id="hint-title">คำใบ้</h2>
-      {offerHelp && hints.length === 0 && <p>ลองขอคำใบ้เพื่อทบทวนแนวคิด</p>}
-      <div aria-live="polite">
-        {hints.map((hint) => <p className="live-text" key={hint.level}><strong>คำใบ้ {hint.level}</strong> {hint.hint}</p>)}
-        {pending && <p>กำลังโหลดคำใบ้…</p>}
+    <aside className="tutor-card" aria-labelledby="hint-title">
+      <div className="tutor-card-head">
+        <h2 id="hint-title" className="tutor-title">
+          <LightbulbIcon size={18} />
+          <span>คำใบ้ทีละขั้น</span>
+        </h2>
+        <div className="hint-steps" aria-label={`เปิดคำใบ้แล้ว ${hints.length} จาก 3 ระดับ`}>
+          {[1, 2, 3].map((step) => (
+            <span
+              key={step}
+              className={`hint-step-dot${hints.some((h) => h.level === step) ? " is-revealed" : ""}`}
+            />
+          ))}
+        </div>
       </div>
-      {unavailable ? <p role="status">คำใบ้ AI ยังไม่พร้อมใช้งาน กรุณาลองใหม่อีกครั้ง</p>
-        : error != null && !quotaExhausted && <ApiNotice error={error} />}
-      {quotaExhausted ? <p role="status">ใช้คำใบ้ AI สำหรับโจทย์นี้ครบแล้ว</p>
-        : remainingQuota !== undefined && <p role="status">คำใบ้ AI คงเหลือ {remainingQuota} ครั้ง</p>}
+
+      {offerHelp && hints.length === 0 && (
+        <p style={{ fontSize: "var(--text-sm)", color: "var(--emerald-800)" }}>
+          ติดขัดใช่ไหม? ลองเปิดคำใบ้ระดับแรกเพื่อทบทวนแนวคิดได้โดยไม่เสียความภูมิใจ
+        </p>
+      )}
+
+      {!offerHelp && hints.length === 0 && profile && !expired && (
+        <p style={{ fontSize: "var(--text-sm)", color: "var(--ink-secondary)" }}>
+          ระบบจะแสดงคำใบ้เมื่อคุณกดขอเท่านั้น ครั้งละ 1 ระดับ (สูงสุด 3 ระดับ)
+        </p>
+      )}
+
+      <div aria-live="polite" style={{ display: "grid", gap: 10 }}>
+        {hints.map((hint) => (
+          <div className="hint-item" key={hint.level}>
+            <span className="hint-item-label">คำใบ้ระดับ {hint.level}</span>
+            <p>{hint.hint}</p>
+          </div>
+        ))}
+        {pending && (
+          <p className="session-loading-status" style={{ justifySelf: "start" }}>
+            <LoaderIcon size={15} /> กำลังโหลดคำใบ้…
+          </p>
+        )}
+      </div>
+
+      {unavailable ? (
+        <div className="notice notice-warning" role="status">
+          <div className="notice-body">
+            <AlertTriangleIcon size={16} className="notice-icon" />
+            <span>คำใบ้ AI ยังไม่พร้อมใช้งานในขณะนี้ กรุณาลองใหม่อีกครั้ง</span>
+          </div>
+        </div>
+      ) : (
+        error != null && !quotaExhausted && <ApiNotice error={error} />
+      )}
+
+      {quotaExhausted ? (
+        <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }} role="status">
+          ใช้คำใบ้ AI สำหรับโจทย์นี้ครบแล้ว
+        </p>
+      ) : (
+        remainingQuota !== undefined && (
+          <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-secondary)", fontWeight: 600 }} role="status">
+            โควตาคำตอบ AI คงเหลือ {remainingQuota} ครั้ง
+          </p>
+        )
+      )}
+
       {capability.error != null && <ApiNotice error={capability.error} retry={capability.retry} />}
       {history.error != null && <ApiNotice error={history.error} retry={history.retry} />}
-      {invalidCode && <p role="status">ใส่โค้ด C++ ไม่เกิน 3,800 ตัวอักษรเพื่อขอคำใบ้</p>}
-      {!profile || expired ? (
-        <button className="secondary-button" onClick={expired ? onSessionExpired : onSignIn}>เข้าสู่ระบบเพื่อขอคำใบ้</button>
-      ) : nextLevel <= 3 && (
-        <button className="secondary-button"
-          disabled={pending || !historyReady || !capability.data || invalidCode || quotaExhausted}
-          onClick={() => void getHint()}>
-          {hints.length ? "ขอคำใบ้ถัดไป" : "ขอคำใบ้"}
-        </button>
+      {invalidCode && (
+        <p style={{ fontSize: "var(--text-xs)", color: "var(--warning)" }} role="status">
+          ใส่โค้ด C++ ไม่เกิน 3,800 ตัวอักษรเพื่อขอคำใบ้
+        </p>
       )}
+
+      <div>
+        {!profile || expired ? (
+          <button type="button" className="secondary-button btn-sm" onClick={expired ? onSessionExpired : onSignIn}>
+            <LogInIcon size={14} /> เข้าสู่ระบบเพื่อขอคำใบ้
+          </button>
+        ) : nextLevel <= 3 ? (
+          <button
+            type="button"
+            className="primary-button btn-sm"
+            disabled={pending || !historyReady || !capability.data || invalidCode || quotaExhausted}
+            onClick={() => void getHint()}
+          >
+            <LightbulbIcon size={14} />
+            <span>{hints.length ? `ขอคำใบ้ระดับ ${nextLevel}` : "ขอคำใบ้"}</span>
+          </button>
+        ) : (
+          <span className="status-badge status-success">
+            <CheckCircleIcon size={14} /> เปิดคำใบ้ครบทั้ง 3 ระดับแล้ว
+          </span>
+        )}
+      </div>
     </aside>
   );
 }

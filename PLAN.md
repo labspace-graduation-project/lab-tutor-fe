@@ -10,6 +10,14 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) **In Progress** · UI/UX redesign and public landing page ([PR #37](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/37), [decision 024](docs/024-ui-ux-redesign.md)). Verify the landing page and mobile workspace with Playwright on the updated develop base. Live verification remains under GRA-13.
+  - Built three-layer design token system (`app/globals.css`), balanced Thai+English typography, WCAG AA+ contrast, smooth transitions, skeleton loading, and `prefers-reduced-motion` support.
+  - Added shared SVG icons (`app/icons.tsx`) and UI primitives (`app/ui.tsx`): `StatusBadge`, `DifficultyBadge`, `AttemptStepper`, `ExpandableLog` (collapsible dark logs with copy button), `ProgressBar`, `CardSkeleton`, `EmptyState`.
+  - Built premium public landing page (`app/landing.tsx`) with sticky nav, hero with balanced Thai heading, interactive C/C++ coding & progressive hint preview, MVP vs upcoming V2 feature cards, 3-step workflow, CTA banner, and responsive footer.
+  - Redesigned auth cards, topbar/sidebar/mobile bottom nav, course cards, problem list filters, progress KPI/topic bars/history badges, dual-pane coding workspace with mobile tabs, AI Tutor hints, chat bubbles, practice banner, and offline demo (`app/demo.tsx`).
+  - Verification: `tsc --noEmit` passed, `npx eslint app` passed (0 errors, 0 warnings; pre-existing `.agents/skills/` scripts fail unscoped `npm run lint`), Playwright screenshots visually inspected across desktop (`1440×900`), tablet (`768×1024`), and mobile (`390×844`) with 0 page errors. Live backend/OAuth/Judge0 checks remain pending.
+  - Follow-up verification on the updated `develop` base: production build, typecheck, scoped ESLint and six Playwright tests passed locally across Chromium, Firefox and WebKit. Coverage includes the landing preview's progressive hints and keyboard switching in the 320 px guest workspace with API fixtures. Rerun on the PR and the merged `develop` branch via GitHub Actions. PR #31 remains deferred.
+
 - **Historical** [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) · High · docs/v2-learning-cycle. Original documentation merged in backend #37 and frontend #30. Decisions 040 and 021 update the requirements, API, DBML, UI and Linear acceptance criteria. Documentation only. Checked local links, API JSON, Linear priority and dependency readback and PostgreSQL rendering of the DBML. Corrected the replacement and judging foreign keys. 30 isolated backend tests passed. Frontend lint, typecheck and clean build passed. Full database suite excluded because it runs migrations. Keep open for PR review and external diagram synchronization. No migration or runtime acceptance claimed.
   - 2026-12-17 · decision 022 (backend 042), branch `docs/v2-requirements-sync`: prepared V2 hints, Gemini discussion and fine-tuned code help, the advisor-approved A/B/C evaluation, provisional owners and sorting as the second skill. Updated v2-frontend.md, README, AGENTS.md and the tasks above. No application code.
 
@@ -35,7 +43,7 @@ In Progress. The February agreement supersedes the earlier Today entry below. Re
 
 ## V2 plan
 
-[GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) | **In Progress** | Branch `docs/february-v2-agreement`. This change synchronizes the confirmed scope and protocol. Implementation and advisor approvals remain open. Frontend PR #35 records the lab activities merged in PR #36, 320 px fixture verification, and pending live FastAPI validation.
+[GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) | **In Progress** | Branch `docs/february-v2-agreement`. This change synchronizes the confirmed scope and protocol. Implementation and advisor approvals remain open. Frontend PR #35 merged at 5e099a1 after documentation review and verification of the companion backend merge. It records the lab activities merged in PR #36, 320 px fixture verification, and pending live FastAPI validation.
 
 See [Decision 023](docs/023-february-v2-agreement.md). Release the Thai Range Sum practice path for C and C++, with optional check and micro-lesson, three prepared hints, Submit diagnostics and V1 Progress. Sorting is stretch. Only approved C++ code help may run. Keep the C++ study separate from regular practice and reuse the editor and judge.
 

@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, emailAuth, type Profile } from "./api";
 import { ApiNotice, useApiData } from "./api-ui";
+import { ArrowLeftIcon, LoaderIcon, LogInIcon, LogOutIcon, PlayIcon } from "./icons";
+import { LandingPage } from "./landing";
 import { Brand, Navigation, type Screen } from "./navigation";
 import { GoogleSignIn } from "./google-signin";
 import { GoogleLink } from "./google-link";
@@ -12,7 +14,19 @@ import { ForgotPasswordForm } from "./password-reset";
 import { Catalog, StudentProgress } from "./student-pages";
 import { ProblemWorkspace } from "./workspace";
 
-const Demo = dynamic(() => import("./demo"), { loading: () => <p role="status">กำลังเปิดเว็บตัวอย่าง…</p> });
+const Demo = dynamic(() => import("./demo"), {
+  loading: () => (
+    <main className="session-loading">
+      <div className="session-loading-card">
+        <Brand />
+        <p className="session-loading-status" role="status">
+          <LoaderIcon size={18} /> กำลังเปิดเว็บตัวอย่าง…
+        </p>
+      </div>
+    </main>
+  ),
+});
+
 const checkSession = (signal: AbortSignal) => api.profile(signal).catch((error: unknown) => {
   if (error instanceof ApiError && error.status === 401) return null;
   throw error;
@@ -22,10 +36,10 @@ export default function Home() {
   const session = useApiData(checkSession);
   const [profileOverride, setProfileOverride] = useState<Profile | null>();
   const profile = profileOverride === undefined ? session.data : profileOverride;
-  const [view, setView] = useState<"signin" | "app" | "demo">();
+  const [view, setView] = useState<"landing" | "signin" | "app" | "demo">();
   const [signInMethod, setSignInMethod] = useState<"google" | "login" | "register" | "forgot">("google");
   const checkingSession = view === undefined && profile === undefined && session.error == null;
-  const shown = view ?? (profile ? "app" : "signin");
+  const shown = view ?? (profile ? "app" : "landing");
   const [authError, setAuthError] = useState<unknown>();
   const [authPending, setAuthPending] = useState(false);
   const authRequest = useRef<AbortController | null>(null);
@@ -35,6 +49,12 @@ export default function Home() {
     setAuthError(undefined);
     setProfileOverride(user);
     setView("app");
+  }
+
+  function openAuth(method: "google" | "login" | "register" = "google") {
+    setAuthError(undefined);
+    setSignInMethod(method);
+    setView("signin");
   }
 
   const changeSession = useCallback(async (credential?: string) => {
@@ -53,7 +73,7 @@ export default function Home() {
         await api.logout(controller.signal);
         if (controller.signal.aborted) return;
         setProfileOverride(null);
-        setView("signin");
+        setView("landing");
       }
     } catch (error) {
       if (!controller.signal.aborted) setAuthError(error);
@@ -66,89 +86,149 @@ export default function Home() {
   if (checkingSession) {
     return (
       <main className="session-loading">
-        <Brand />
-        <p role="status">กำลังตรวจสอบการเข้าสู่ระบบ…</p>
-        {/* A sleeping API can take a minute, so guests must not have to wait for it. */}
-        <div className="live-actions">
-          <button className="primary-button" onClick={() => setView("app")}>ดูรายวิชา →</button>
-          <button className="secondary-button" onClick={() => setView("demo")}>เปิดเว็บตัวอย่าง</button>
+        <div className="session-loading-card">
+          <Brand showSubtitle />
+          <p className="session-loading-status" role="status">
+            <LoaderIcon size={18} />
+            <span>กำลังตรวจสอบการเข้าสู่ระบบ…</span>
+          </p>
+          {/* A sleeping API can take a minute, so guests must not have to wait for it. */}
+          <div className="button-group" style={{ justifyContent: "center" }}>
+            <button type="button" className="primary-button" onClick={() => setView("app")}>ดูรายวิชา</button>
+            <button type="button" className="secondary-button" onClick={() => setView("demo")}>
+              <PlayIcon size={14} /> เปิดเว็บตัวอย่าง
+            </button>
+          </div>
         </div>
       </main>
     );
   }
 
-  if (shown === "demo") return <Demo onExit={() => setView(profile ? "app" : "signin")} />;
+  if (shown === "demo") return <Demo onExit={() => setView(profile ? "app" : "landing")} />;
 
-  if (shown === "signin") {
+  if (shown === "landing") {
     return (
-      <main className="signin-page">
-        <div className="signin-brand"><Brand /></div>
-        <section className="signin-copy">
-          <h1>เรียนเขียนโค้ด<br />ด้วยความเข้าใจ</h1>
-          <p>ฝึกแก้โจทย์โครงสร้างข้อมูล พร้อมคำใบ้ทีละขั้นเมื่อคุณต้องการ</p>
-        </section>
-        <section className="signin-card" aria-labelledby="signin-title">
-          <h2 id="signin-title">{signInMethod === "forgot" ? "ลืมรหัสผ่าน" : signInMethod === "register" ? "สมัครบัญชี" : signInMethod === "login" ? "เข้าสู่ระบบด้วยรหัสผ่าน" : "ยินดีต้อนรับ"}</h2>
-          <p>เข้าสู่ระบบเพื่อส่งโค้ด ขอคำใบ้ และบันทึกความก้าวหน้า</p>
-          {session.error != null && profileOverride === undefined && (
-            <ApiNotice error={session.error} retry={session.retry} />
-          )}
-          {signInMethod === "google" ? (
-            <>
-              <GoogleSignIn onCredential={changeSession} pending={authPending} />
-              <div className="live-actions">
-                <button className="secondary-button" disabled={authPending} onClick={() => { setAuthError(undefined); setSignInMethod("login"); }}>
-                  ใช้ชื่อผู้ใช้และรหัสผ่าน
-                </button>
-                {emailAuth && (
-                  <button className="secondary-button" disabled={authPending} onClick={() => { setAuthError(undefined); setSignInMethod("register"); }}>
-                    สมัครบัญชี
-                  </button>
-                )}
-              </div>
-            </>
-          ) : signInMethod === "forgot" ? (
-            <ForgotPasswordForm onBack={() => setSignInMethod("login")} />
-          ) : (
-            <PasswordForm key={signInMethod} mode={signInMethod} onSuccess={signedIn}
-              onBack={() => setSignInMethod("google")} />
-          )}
-          {emailAuth && signInMethod === "login" && (
-            <div className="live-actions">
-              <button className="secondary-button" onClick={() => setSignInMethod("forgot")}>ลืมรหัสผ่าน?</button>
-            </div>
-          )}
-          {authPending && <p role="status">กำลังเข้าสู่ระบบ…</p>}
-          {authError != null && <ApiNotice error={authError} />}
-          {signInMethod === "google" && (
-            <div className="live-actions">
-              <button className="primary-button" disabled={authPending} onClick={() => setView("app")}>ดูรายวิชา →</button>
-              <button className="secondary-button" disabled={authPending} onClick={() => setView("demo")}>เปิดเว็บตัวอย่าง</button>
-            </div>
-          )}
-        </section>
-      </main>
+      <LandingPage
+        onBrowse={() => setView("app")}
+        onDemo={() => setView("demo")}
+        onLogin={() => openAuth("google")}
+        onRegister={() => openAuth(emailAuth ? "register" : "google")}
+      />
     );
   }
 
-  return <StudentApp
-    key={profile?.id ?? "guest"}
-    profile={profile ?? null}
-    authError={authError}
-    authPending={authPending}
-    onSignIn={() => { setAuthError(undefined); setView("signin"); }}
-    onLogout={() => void changeSession()}
-    onProfile={setProfileOverride}
-    onDemo={() => setView("demo")}
-    onSessionExpired={() => { setProfileOverride(null); setView("signin"); setAuthError(new ApiError(401, null)); }}
-  />;
+  if (shown === "signin") {
+    const title = signInMethod === "forgot"
+      ? "ลืมรหัสผ่าน"
+      : signInMethod === "register"
+      ? "สมัครบัญชีใหม่"
+      : signInMethod === "login"
+      ? "เข้าสู่ระบบด้วยรหัสผ่าน"
+      : "เข้าสู่ระบบ";
+
+    return (
+      <div className="auth-page">
+        <header className="auth-header">
+          <Brand showSubtitle />
+          <button type="button" className="ghost-button" onClick={() => setView("landing")}>
+            <ArrowLeftIcon size={16} />
+            <span>กลับหน้าแรก</span>
+          </button>
+        </header>
+        <main className="auth-center">
+          <section className="auth-card" aria-labelledby="signin-title">
+            <div className="auth-card-head">
+              <h1 id="signin-title">{title}</h1>
+              <p>เข้าสู่ระบบเพื่อส่งโค้ด ขอคำใบ้ และบันทึกความก้าวหน้าของคุณ</p>
+            </div>
+            {session.error != null && profileOverride === undefined && (
+              <ApiNotice error={session.error} retry={session.retry} />
+            )}
+            {signInMethod === "google" ? (
+              <div className="auth-stack">
+                <GoogleSignIn onCredential={changeSession} pending={authPending} />
+                <div className="auth-divider">หรือ</div>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={authPending}
+                  onClick={() => { setAuthError(undefined); setSignInMethod("login"); }}
+                >
+                  ใช้ชื่อผู้ใช้และรหัสผ่าน
+                </button>
+                {emailAuth && (
+                  <button
+                    type="button"
+                    className="ghost-button"
+                    disabled={authPending}
+                    onClick={() => { setAuthError(undefined); setSignInMethod("register"); }}
+                  >
+                    ยังไม่มีบัญชี? สมัครบัญชี
+                  </button>
+                )}
+              </div>
+            ) : signInMethod === "forgot" ? (
+              <ForgotPasswordForm onBack={() => setSignInMethod("login")} />
+            ) : (
+              <PasswordForm
+                key={signInMethod}
+                mode={signInMethod}
+                onSuccess={signedIn}
+                onBack={() => setSignInMethod("google")}
+              />
+            )}
+            {emailAuth && signInMethod === "login" && (
+              <button type="button" className="ghost-button btn-sm" style={{ justifySelf: "start" }} onClick={() => setSignInMethod("forgot")}>
+                ลืมรหัสผ่าน?
+              </button>
+            )}
+            {authPending && (
+              <p className="session-loading-status" role="status">
+                <LoaderIcon size={16} /> กำลังเข้าสู่ระบบ…
+              </p>
+            )}
+            {authError != null && <ApiNotice error={authError} />}
+            {signInMethod === "google" && (
+              <div className="auth-divider" style={{ marginTop: 4 }}>ทดลองใช้งานก่อนได้</div>
+            )}
+            {signInMethod === "google" && (
+              <div className="button-group" style={{ justifyContent: "space-between" }}>
+                <button type="button" className="ghost-button btn-sm" disabled={authPending} onClick={() => setView("app")}>
+                  ดูรายวิชา →
+                </button>
+                <button type="button" className="ghost-button btn-sm" disabled={authPending} onClick={() => setView("demo")}>
+                  เปิดเว็บตัวอย่าง
+                </button>
+              </div>
+            )}
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <StudentApp
+      key={profile?.id ?? "guest"}
+      profile={profile ?? null}
+      authError={authError}
+      authPending={authPending}
+      onSignIn={() => openAuth("google")}
+      onHome={() => setView(profile ? "app" : "landing")}
+      onLogout={() => void changeSession()}
+      onProfile={setProfileOverride}
+      onDemo={() => setView("demo")}
+      onSessionExpired={() => { setProfileOverride(null); setView("signin"); setAuthError(new ApiError(401, null)); }}
+    />
+  );
 }
 
-function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDemo, onSessionExpired, onProfile }: {
+function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogout, onDemo, onSessionExpired, onProfile }: {
   profile: Profile | null;
   authError: unknown;
   authPending: boolean;
   onSignIn: () => void;
+  onHome: () => void;
   onLogout: () => void;
   onDemo: () => void;
   onSessionExpired: () => void;
@@ -166,6 +246,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
   const recommendations = useApiData(api.recommendations, profile !== null && screen === "progress");
   const solvedIds = new Set([...(progress.data?.solved_problem_ids ?? []), ...solved]);
   const expired = [progress.error, recommendations.error].some((error) => error instanceof ApiError && error.status === 401);
+  const displayName = profile?.display_name || profile?.username || profile?.email || "นักศึกษา";
 
   function refreshProgress() {
     progress.retry();
@@ -180,59 +261,128 @@ function StudentApp({ profile, authError, authPending, onSignIn, onLogout, onDem
   }
 
   return (
-    <div className="app-shell live-app">
+    <div className="app-shell">
       <header className="topbar">
-        <Brand />
-        {profile && <span className="crumb">{profile.display_name || profile.username || profile.email || "นักศึกษา"}</span>}
-        <button className="account" onClick={profile ? onLogout : onSignIn} disabled={authPending || setupPending}>
-          {authPending ? "กำลังออกจากระบบ…" : profile ? "ออกจากระบบ" : "เข้าสู่ระบบ"}
-        </button>
-      </header>
-      <Navigation screen={screen} onNavigate={setScreen} hasProblem={problemId !== null} />
-      {emailAuth && profile?.username === null && (
-        <section className="content account-settings" aria-label="ตั้งค่าบัญชี">
-          {showPasswordSetup ? (
-            <PasswordForm mode="setup" onBusyChange={setSetupPending} onBack={() => setShowPasswordSetup(false)} onSuccess={(user) => {
-              onProfile(user);
-              setShowPasswordSetup(false);
-              setSetupCompleted(true);
-            }} />
-          ) : (
-            <button className="secondary-button" disabled={authPending} onClick={() => setShowPasswordSetup(true)}>เพิ่มชื่อผู้ใช้และรหัสผ่าน</button>
+        <div className="topbar-left">
+          <button
+            type="button"
+            className="ghost-button"
+            style={{ padding: "0 6px" }}
+            onClick={() => (profile ? setScreen("course") : onHome())}
+            aria-label="กลับหน้าหลักได้คิดครู"
+          >
+            <Brand showSubtitle />
+          </button>
+        </div>
+        <div className="topbar-right">
+          {profile && (
+            <span className="topbar-user" title={displayName}>
+              <span className="user-avatar" aria-hidden="true">
+                {displayName.slice(0, 1).toUpperCase()}
+              </span>
+              <span>{displayName}</span>
+            </span>
           )}
-        </section>
-      )}
-      {profile?.username && profile.google_linked === false && (
-        <section className="content account-settings" aria-label="ตั้งค่าบัญชี">
-          <GoogleLink onBusyChange={setSetupPending} onSuccess={onProfile} />
-        </section>
-      )}
-      {setupCompleted && <p className="content live-notice" role="status">เปิดใช้ชื่อผู้ใช้และรหัสผ่านแล้ว</p>}
-      {authError != null && <div className="content live-notice"><ApiNotice error={authError} /></div>}
-      {expired && (
-        <div className="content live-notice">
-          <ApiNotice error={new ApiError(401, null)} retry={onSessionExpired} />
+          <button
+            type="button"
+            className={profile ? "secondary-button btn-sm" : "primary-button btn-sm"}
+            onClick={profile ? onLogout : onSignIn}
+            disabled={authPending || setupPending}
+          >
+            {profile ? <LogOutIcon size={15} /> : <LogInIcon size={15} />}
+            <span>{authPending ? "กำลังออกจากระบบ…" : profile ? "ออกจากระบบ" : "เข้าสู่ระบบ"}</span>
+          </button>
         </div>
-      )}
-      {screen === "course" && (
-        <Catalog courseId={courseId} courseTitle={courseTitle} selectCourse={(id, title) => {
-          setCourseId(id);
-          setCourseTitle(title);
-        }} openProblem={openProblem} solved={solvedIds} onDemo={onDemo} />
-      )}
-      {problemId !== null && (
-        <div hidden={screen !== "lab"}>
-          <ProblemWorkspace key={problemId} id={problemId} profile={profile} onSignIn={onSignIn}
-            onSessionExpired={onSessionExpired} onActivity={(acceptedId) => {
-              if (acceptedId !== undefined) setSolved((ids) => ids.includes(acceptedId) ? ids : [...ids, acceptedId]);
-              refreshProgress();
-            }} />
+      </header>
+
+      <div className="shell-body">
+        <Navigation screen={screen} onNavigate={setScreen} hasProblem={problemId !== null} />
+        <div className="shell-main">
+          {emailAuth && profile?.username === null && (
+            <section className="account-settings-bar" aria-label="ตั้งค่าบัญชี">
+              <div className="account-settings-card">
+                {showPasswordSetup ? (
+                  <PasswordForm
+                    mode="setup"
+                    onBusyChange={setSetupPending}
+                    onBack={() => setShowPasswordSetup(false)}
+                    onSuccess={(user) => {
+                      onProfile(user);
+                      setShowPasswordSetup(false);
+                      setSetupCompleted(true);
+                    }}
+                  />
+                ) : (
+                  <>
+                    <span>เพิ่มชื่อผู้ใช้และรหัสผ่านเพื่อให้เข้าสู่ระบบได้หลายช่องทาง</span>
+                    <button type="button" className="secondary-button btn-sm" disabled={authPending} onClick={() => setShowPasswordSetup(true)}>
+                      ตั้งรหัสผ่าน
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+          {profile?.username && profile.google_linked === false && (
+            <section className="account-settings-bar" aria-label="ตั้งค่าบัญชี">
+              <div className="account-settings-card">
+                <GoogleLink onBusyChange={setSetupPending} onSuccess={onProfile} />
+              </div>
+            </section>
+          )}
+          {setupCompleted && (
+            <div className="account-settings-bar">
+              <p className="notice notice-success" role="status">เปิดใช้ชื่อผู้ใช้และรหัสผ่านเรียบร้อยแล้ว</p>
+            </div>
+          )}
+          {authError != null && (
+            <div className="account-settings-bar"><ApiNotice error={authError} /></div>
+          )}
+          {expired && (
+            <div className="account-settings-bar">
+              <ApiNotice error={new ApiError(401, null)} retry={onSessionExpired} />
+            </div>
+          )}
+
+          {screen === "course" && (
+            <Catalog
+              courseId={courseId}
+              courseTitle={courseTitle}
+              selectCourse={(id, title) => {
+                setCourseId(id);
+                setCourseTitle(title);
+              }}
+              openProblem={openProblem}
+              solved={solvedIds}
+              onDemo={onDemo}
+            />
+          )}
+          {problemId !== null && (
+            <div hidden={screen !== "lab"}>
+              <ProblemWorkspace
+                key={problemId}
+                id={problemId}
+                profile={profile}
+                onSignIn={onSignIn}
+                onSessionExpired={onSessionExpired}
+                onActivity={(acceptedId) => {
+                  if (acceptedId !== undefined) setSolved((ids) => ids.includes(acceptedId) ? ids : [...ids, acceptedId]);
+                  refreshProgress();
+                }}
+              />
+            </div>
+          )}
+          {screen === "progress" && (
+            <StudentProgress
+              profile={profile}
+              progress={progress}
+              recommendations={recommendations}
+              openProblem={openProblem}
+              onSignIn={onSignIn}
+            />
+          )}
         </div>
-      )}
-      {screen === "progress" && (
-        <StudentProgress profile={profile} progress={progress} recommendations={recommendations}
-          openProblem={openProblem} onSignIn={onSignIn} />
-      )}
+      </div>
     </div>
   );
 }
