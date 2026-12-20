@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] **In Progress** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Add a signed-in student profile using the existing FastAPI account fields. Move password setup and Google linking to the profile and preserve their current availability rules. Verify desktop and mobile navigation and signed-out access.
+
 - [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Prepare frontend v1.1.0 as a demo release. Verify the version and browser checks, promote the redesign through a release PR to `main`, and prepare GitHub release notes. Package and lockfile versions match. Production build, typecheck, scoped lint, and diff checks passed. Live catalog, OAuth, judging, and student release readiness remain open under the existing deployment criteria.
 
 - [x] [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) **Verified** · UI/UX redesign and public landing page ([PR #37](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/37), [decision 024](docs/024-ui-ux-redesign.md)). Merged into `develop` at `8ee104f` after the final PR review and passing browser checks. Live verification remains under GRA-13.
