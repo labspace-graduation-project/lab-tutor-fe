@@ -5,7 +5,7 @@
 
 ## Summary
 
-Completed a comprehensive UI/UX redesign of the Lab Tutor (`ได้คิดครู`) frontend to establish a modern, cohesive, Thai-and-English-readable educational SaaS design system while preserving all existing FastAPI integrations, authentication flows, draft recovery, progressive hints, chat consent, and V2 practice capabilities.
+Completed a comprehensive UI/UX redesign of the Lab Tutor frontend to establish a modern, cohesive, Thai-and-English-readable educational SaaS design system while preserving all existing FastAPI integrations, authentication flows, draft recovery, progressive hints, chat consent, and V2 practice capabilities.
 
 ## Key Changes
 

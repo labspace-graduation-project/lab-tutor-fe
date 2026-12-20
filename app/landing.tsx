@@ -83,7 +83,7 @@ export function LandingPage({
       {/* Top Navigation */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
-          <Brand showSubtitle />
+          <Brand />
           <nav className="landing-links" aria-label="ส่วนหลักของหน้า">
             <a href="#features">ความสามารถ</a>
             <a href="#workflow">ขั้นตอนการเรียน</a>

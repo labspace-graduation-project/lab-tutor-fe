@@ -87,7 +87,7 @@ export default function Home() {
     return (
       <main className="session-loading">
         <div className="session-loading-card">
-          <Brand showSubtitle />
+          <Brand />
           <p className="session-loading-status" role="status">
             <LoaderIcon size={18} />
             <span>กำลังตรวจสอบการเข้าสู่ระบบ…</span>
@@ -129,7 +129,7 @@ export default function Home() {
     return (
       <div className="auth-page">
         <header className="auth-header">
-          <Brand showSubtitle />
+          <Brand />
           <button type="button" className="ghost-button" onClick={() => setView("landing")}>
             <ArrowLeftIcon size={16} />
             <span>กลับหน้าแรก</span>
@@ -267,9 +267,9 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
             className="ghost-button"
             style={{ padding: "0 6px" }}
             onClick={() => (profile ? setScreen("course") : onHome())}
-            aria-label="กลับหน้าหลักได้คิดครู"
+            aria-label="กลับหน้าหลัก"
           >
-            <Brand showSubtitle />
+            <Brand />
           </button>
         </div>
         <div className="topbar-right">

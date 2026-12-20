@@ -2,14 +2,13 @@ import { BarChartIcon, BookOpenIcon, CodeIcon, UserIcon } from "./icons";
 
 export type Screen = "course" | "lab" | "progress" | "profile";
 
-export function Brand({ showSubtitle = false }: { showSubtitle?: boolean }) {
+export function Brand() {
   return (
     <span className="brand">
       <span className="brand-mark" aria-hidden="true">
         <CodeIcon size={17} />
       </span>
-      <span>ได้คิดครู</span>
-      {showSubtitle && <span className="brand-sub">Lab Tutor</span>}
+      <span>Lab Tutor</span>
     </span>
   );
 }
