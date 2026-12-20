@@ -43,6 +43,13 @@ export const BarChartIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const UserIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+  </Icon>
+);
+
 export const TerminalIcon = (p: IconProps) => (
   <Icon {...p}>
     <polyline points="4 17 10 11 4 5" />

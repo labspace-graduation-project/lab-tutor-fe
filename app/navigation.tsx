@@ -1,6 +1,6 @@
-import { BarChartIcon, BookOpenIcon, CodeIcon } from "./icons";
+import { BarChartIcon, BookOpenIcon, CodeIcon, UserIcon } from "./icons";
 
-export type Screen = "course" | "lab" | "progress";
+export type Screen = "course" | "lab" | "progress" | "profile";
 
 export function Brand({ showSubtitle = false }: { showSubtitle?: boolean }) {
   return (
@@ -18,18 +18,21 @@ const items: { screen: Screen; label: string; icon: typeof BookOpenIcon }[] = [
   { screen: "course", label: "รายวิชา", icon: BookOpenIcon },
   { screen: "lab", label: "โจทย์", icon: CodeIcon },
   { screen: "progress", label: "ความก้าวหน้า", icon: BarChartIcon },
+  { screen: "profile", label: "โปรไฟล์", icon: UserIcon },
 ];
 
-export function Navigation({ screen, onNavigate, hasProblem = true }: {
+export function Navigation({ screen, onNavigate, hasProblem = true, hasProfile = false }: {
   screen: Screen;
   onNavigate: (screen: Screen) => void;
   hasProblem?: boolean;
+  hasProfile?: boolean;
 }) {
   return (
     <nav className="sidebar" aria-label="เมนูหลัก">
       <span className="sidebar-label">เมนูการเรียน</span>
       {items
         .filter((item) => item.screen !== "lab" || hasProblem)
+        .filter((item) => item.screen !== "profile" || hasProfile)
         .map(({ screen: id, label, icon: Icon }) => (
           <button
             key={id}
