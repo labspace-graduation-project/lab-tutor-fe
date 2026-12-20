@@ -42,7 +42,7 @@ export function GoogleLink({ onBusyChange, onSuccess }: {
   if (!open) {
     return (
       <>
-        <span>เชื่อมบัญชี Google เพื่อให้เข้าสู่ระบบได้สะดวกขึ้น</span>
+        <span>ยังไม่ได้เชื่อม</span>
         <button type="button" className="secondary-button btn-sm" onClick={() => setOpen(true)}>
           เชื่อมบัญชี Google
         </button>
