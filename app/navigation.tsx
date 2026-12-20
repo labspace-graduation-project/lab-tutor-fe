@@ -8,7 +8,7 @@ export function Brand({ showSubtitle = false }: { showSubtitle?: boolean }) {
       <span className="brand-mark" aria-hidden="true">
         <CodeIcon size={17} />
       </span>
-      <span>ได้คิดครู</span>
+      <span>Lab Tutor</span>
       {showSubtitle && <span className="brand-sub">Lab Tutor</span>}
     </span>
   );
