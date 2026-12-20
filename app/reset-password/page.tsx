@@ -5,7 +5,7 @@ import { Brand } from "../navigation";
 import { ResetPasswordForm } from "../password-reset";
 
 // The URL holds a one-time reset token, so never send it as a referrer.
-export const metadata: Metadata = { title: "ตั้งรหัสผ่านใหม่ | ได้คิดครู (Lab Tutor)", referrer: "no-referrer" };
+export const metadata: Metadata = { title: "ตั้งรหัสผ่านใหม่ | Lab Tutor", referrer: "no-referrer" };
 
 type SearchParams = Promise<{ token?: string | string[] }>;
 

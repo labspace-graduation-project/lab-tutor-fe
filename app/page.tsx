@@ -267,7 +267,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
             className="ghost-button"
             style={{ padding: "0 6px" }}
             onClick={() => (profile ? setScreen("course") : onHome())}
-            aria-label="กลับหน้าหลักได้คิดครู"
+            aria-label="กลับหน้าหลัก"
           >
             <Brand showSubtitle />
           </button>
