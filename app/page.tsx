@@ -8,10 +8,10 @@ import { ArrowLeftIcon, LoaderIcon, LogInIcon, LogOutIcon, PlayIcon } from "./ic
 import { LandingPage } from "./landing";
 import { Brand, Navigation, type Screen } from "./navigation";
 import { GoogleSignIn } from "./google-signin";
-import { GoogleLink } from "./google-link";
 import { PasswordForm } from "./password-form";
 import { ForgotPasswordForm } from "./password-reset";
 import { Catalog, StudentProgress } from "./student-pages";
+import { StudentProfile } from "./student-profile";
 import { ProblemWorkspace } from "./workspace";
 
 const Demo = dynamic(() => import("./demo"), {
@@ -239,9 +239,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
   const [courseTitle, setCourseTitle] = useState<string>();
   const [problemId, setProblemId] = useState<number | null>(null);
   const [solved, setSolved] = useState<number[]>([]);
-  const [showPasswordSetup, setShowPasswordSetup] = useState(false);
   const [setupPending, setSetupPending] = useState(false);
-  const [setupCompleted, setSetupCompleted] = useState(false);
   const progress = useApiData(api.progress, profile !== null);
   const recommendations = useApiData(api.recommendations, profile !== null && screen === "progress");
   const solvedIds = new Set([...(progress.data?.solved_problem_ids ?? []), ...solved]);
@@ -276,12 +274,18 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
         </div>
         <div className="topbar-right">
           {profile && (
-            <span className="topbar-user" title={displayName}>
+            <button
+              type="button"
+              className="topbar-user"
+              title={displayName}
+              aria-label={`เปิดโปรไฟล์ของ ${displayName}`}
+              onClick={() => setScreen("profile")}
+            >
               <span className="user-avatar" aria-hidden="true">
                 {displayName.slice(0, 1).toUpperCase()}
               </span>
-              <span>{displayName}</span>
-            </span>
+              <span className="topbar-user-name">{displayName}</span>
+            </button>
           )}
           <button
             type="button"
@@ -296,45 +300,13 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
       </header>
 
       <div className="shell-body">
-        <Navigation screen={screen} onNavigate={setScreen} hasProblem={problemId !== null} />
+        <Navigation
+          screen={screen}
+          onNavigate={setScreen}
+          hasProblem={problemId !== null}
+          hasProfile={profile !== null}
+        />
         <div className="shell-main">
-          {emailAuth && profile?.username === null && (
-            <section className="account-settings-bar" aria-label="ตั้งค่าบัญชี">
-              <div className="account-settings-card">
-                {showPasswordSetup ? (
-                  <PasswordForm
-                    mode="setup"
-                    onBusyChange={setSetupPending}
-                    onBack={() => setShowPasswordSetup(false)}
-                    onSuccess={(user) => {
-                      onProfile(user);
-                      setShowPasswordSetup(false);
-                      setSetupCompleted(true);
-                    }}
-                  />
-                ) : (
-                  <>
-                    <span>เพิ่มชื่อผู้ใช้และรหัสผ่านเพื่อให้เข้าสู่ระบบได้หลายช่องทาง</span>
-                    <button type="button" className="secondary-button btn-sm" disabled={authPending} onClick={() => setShowPasswordSetup(true)}>
-                      ตั้งรหัสผ่าน
-                    </button>
-                  </>
-                )}
-              </div>
-            </section>
-          )}
-          {profile?.username && profile.google_linked === false && (
-            <section className="account-settings-bar" aria-label="ตั้งค่าบัญชี">
-              <div className="account-settings-card">
-                <GoogleLink onBusyChange={setSetupPending} onSuccess={onProfile} />
-              </div>
-            </section>
-          )}
-          {setupCompleted && (
-            <div className="account-settings-bar">
-              <p className="notice notice-success" role="status">เปิดใช้ชื่อผู้ใช้และรหัสผ่านเรียบร้อยแล้ว</p>
-            </div>
-          )}
           {authError != null && (
             <div className="account-settings-bar"><ApiNotice error={authError} /></div>
           )}
@@ -371,6 +343,15 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
                 }}
               />
             </div>
+          )}
+          {profile && (
+            <StudentProfile
+              profile={profile}
+              hidden={screen !== "profile"}
+              authPending={authPending}
+              onBusyChange={setSetupPending}
+              onProfile={onProfile}
+            />
           )}
           {screen === "progress" && (
             <StudentProgress

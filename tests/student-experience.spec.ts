@@ -56,6 +56,7 @@ test("keeps the lab problem and editor reachable on a narrow screen", async ({ p
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/");
   await page.getByRole("button", { name: "ดูรายวิชาและโจทย์", exact: true }).first().click();
+  await expect(page.getByRole("button", { name: "โปรไฟล์", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: new RegExp(course.title) }).click();
   await page.getByRole("button", { name: new RegExp(problem.title) }).click();
 
@@ -76,4 +77,44 @@ test("keeps the lab problem and editor reachable on a narrow screen", async ({ p
   await expect(submit).toBeDisabled();
   await problemTab.press("Enter");
   await expect(problemHeading).toBeVisible();
+});
+
+test("keeps password setup on the signed-in profile on mobile", async ({ page }) => {
+  await page.route("**/api/v1/me", (route) => route.fulfill({
+    json: { id: 7, display_name: "นักศึกษาทดสอบ", email: "student@example.test", username: null, google_linked: true },
+  }));
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/");
+
+  const profileTab = page.getByRole("button", { name: "โปรไฟล์", exact: true });
+  const setup = page.getByRole("button", { name: "ตั้งรหัสผ่าน", exact: true });
+  await expect(profileTab).toBeVisible();
+  await expect(setup).toBeHidden();
+  await expect(page.getByText("เพิ่มชื่อผู้ใช้และรหัสผ่านเพื่อให้เข้าสู่ระบบได้หลายช่องทาง")).toHaveCount(0);
+
+  await profileTab.press("Enter");
+  await expect(profileTab).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "โปรไฟล์ของคุณ" })).toBeVisible();
+  await expect(page.getByText("student@example.test", { exact: true })).toBeVisible();
+  await expect(page.getByText("ยังไม่ได้ตั้ง", { exact: true })).toBeVisible();
+  await expect(page.getByText("เชื่อมแล้ว", { exact: true })).toBeVisible();
+  await setup.click();
+  await expect(page.getByLabel("อีเมลสำหรับกู้คืนบัญชี")).toBeVisible();
+  await page.getByRole("button", { name: "รายวิชา", exact: true }).click();
+  await expect(page.getByLabel("อีเมลสำหรับกู้คืนบัญชี")).toBeHidden();
+});
+
+test("opens the profile from the desktop account button and offers Google linking there", async ({ page }) => {
+  await page.route("**/api/v1/me", (route) => route.fulfill({
+    json: { id: 8, display_name: null, email: null, username: "lab_student", google_linked: false },
+  }));
+  await page.goto("/");
+
+  const link = page.getByRole("button", { name: "เชื่อมบัญชี Google", exact: true });
+  await expect(link).toBeHidden();
+  await page.getByRole("button", { name: "เปิดโปรไฟล์ของ lab_student" }).click();
+  await expect(page.getByRole("heading", { name: "โปรไฟล์ของคุณ" })).toBeVisible();
+  await expect(page.getByText("ยังไม่ได้ระบุ", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "ตั้งรหัสผ่าน", exact: true })).toHaveCount(0);
+  await expect(link).toBeVisible();
 });
