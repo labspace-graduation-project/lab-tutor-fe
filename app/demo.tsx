@@ -57,7 +57,7 @@ export default function Demo({ onExit }: { onExit: () => void }) {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
-          <Brand showSubtitle />
+          <Brand />
           <span className="upcoming-chip">โหมดตัวอย่าง</span>
         </div>
         <div className="topbar-right">

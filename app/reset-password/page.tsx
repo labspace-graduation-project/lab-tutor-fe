@@ -18,7 +18,7 @@ export default function ResetPasswordPage({ searchParams }: { searchParams: Sear
   return (
     <div className="auth-page">
       <header className="auth-header">
-        <Brand showSubtitle />
+        <Brand />
       </header>
       <main className="auth-center">
         <section className="auth-card" aria-label="แบบฟอร์มตั้งรหัสผ่านใหม่">
