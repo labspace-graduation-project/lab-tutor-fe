@@ -10,7 +10,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
-- [ ] **In Progress** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · Integrate the Lab Tutor naming change from f50e9a8 into develop. Verify the shared brand label, browser titles, and Playwright checks.
+- [ ] **In Progress** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · The Lab Tutor naming change from f50e9a8 uses one shared brand label and updates the browser titles. The diff check passed and no uses of the old name remain in the frontend. Review, browser checks, and integration are tracked in [PR #43](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/43).
 
 - [ ] **In Progress** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Add a signed-in student profile using the existing FastAPI account fields. Move password setup and Google linking to the profile and preserve their current availability rules. Implemented in [PR #42](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/42). Production build, typecheck, scoped lint, diff checks, and 12 Playwright checks across Chromium, Firefox, and WebKit passed. [Browser CI](https://github.com/labspace-graduation-project/lab-tutor-fe/actions/runs/50577757586) passed. Fixture checks cover mobile keyboard navigation, guest visibility, missing account fields, and profile-only account controls. Review approved for integration into `develop`. Keep GRA-16 open for live Google and email account verification.
 
