@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Production build, typecheck, full lint, diff checks and nine new Playwright checks passed across Chromium, Firefox and WebKit. Fixtures covered all three prepared levels, explicit requests after a failed Submit, 503 retry, saved history, no editor context and C++ help quota at zero. Draft checks covered refresh, language and account isolation, cancellation and confirmed clearing. The documented staging service advertised chat and the Qwen pilot as disabled and omitted practice and code help. Live practice verification remains open.
+
 #### Lab feedback and browser checks
 
 Production build, typecheck and full lint passed. The first 36 checks passed locally and in CI. With C++ help included, 41 of 42 checks passed in parallel. One WebKit skill-check click timed out. All 14 WebKit checks passed when rerun in isolation.

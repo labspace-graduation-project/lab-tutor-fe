@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Attempt, Problem, TutorCapabilities } from "../app/api";
+import type { Attempt, Hint, HintSelection, Problem, TutorCapabilities } from "../app/api";
 
 const problem: Problem = {
   id: 3, course_id: 1, title: "ผลรวมช่วง", topic: "อาร์เรย์", difficulty: "easy",
@@ -188,6 +188,120 @@ test("only offers code help for advertised C++ with consent and a retry-safe quo
   expect(bodies[0]).toMatchObject({ language: "cpp", mode: "code", source_code: "// C++ draft" });
   expect(bodies[0].request_id).toBeTruthy();
   expect(bodies[1]).toEqual(bodies[0]);
+});
+
+for (const language of ["c", "cpp"] as const) {
+  test("reveals only requested prepared hints in " + language + " and restores history", async ({ page }) => {
+    await mockStudent(page, { code_help_languages: ["cpp"] });
+    const saved: Hint[] = [];
+    const requests: HintSelection[] = [];
+    await page.route("**/problems/3/chat", (route) => {
+      expect(route.request().method()).toBe("GET");
+      return route.fulfill({ json: { messages: [], quota_remaining: 0 } });
+    });
+    await page.route("**/problems/3/hints", (route) => {
+      if (route.request().method() === "GET") return route.fulfill({ json: saved });
+      const body: HintSelection = route.request().postDataJSON();
+      requests.push(body);
+      if (requests.length === 1) return route.fulfill({ status: 503, json: {} });
+      const hint: Hint = {
+        problem_id: problem.id, level: body.level, source: "authored", hint: "คำใบ้ทดสอบ " + body.level,
+      };
+      saved.push(hint);
+      return route.fulfill({ json: hint });
+    });
+    await page.route("**/submissions", (route) => route.fulfill({ json: {
+      id: "failed", problem_id: problem.id, language, kind: "submission", status: "wrong_answer",
+      visible_results: [], hidden_summary: { passed: 0, total: 2 },
+    } }));
+
+    await openLab(page);
+    await page.locator("#language").selectOption(language);
+    if (language === "cpp") {
+      await expect(page.getByText("ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว")).toBeVisible();
+    }
+    await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+    await expect(page.getByText("ผ่าน 0 / 2")).toBeVisible();
+    const hints = page.getByRole("complementary", { name: "คำใบ้ทีละขั้น" });
+    const first = hints.getByRole("button", { name: "ขอคำใบ้", exact: true });
+    await expect(first).toBeEnabled();
+    expect(requests).toHaveLength(0);
+    await first.click();
+    await expect(hints.getByText("เกิดข้อผิดพลาด")).toBeVisible();
+    await expect(hints.getByText(/คำใบ้ทดสอบ/)).toHaveCount(0);
+    await first.click();
+    await expect(hints.getByText("คำใบ้ทดสอบ 1")).toBeVisible();
+    expect(requests[1]).toEqual(requests[0]);
+    await expect(hints.getByText(/คำใบ้ทดสอบ/)).toHaveCount(1);
+
+    await page.reload();
+    await openLab(page);
+    await page.locator("#language").selectOption(language);
+    await expect(hints.getByText("คำใบ้ทดสอบ 1")).toBeVisible();
+    for (const level of [2, 3]) {
+      await hints.getByRole("button", { name: "ขอคำใบ้ระดับ " + level }).click();
+      await expect(hints.getByText(/คำใบ้ทดสอบ/)).toHaveCount(level);
+    }
+    await expect(hints.getByText("เปิดคำใบ้ครบทั้ง 3 ระดับแล้ว")).toBeVisible();
+    await expect(hints.getByRole("button")).toHaveCount(0);
+    expect(requests.map((body) => body.level)).toEqual([1, 1, 2, 3]);
+    for (const body of requests) {
+      expect(body).toEqual({ language, level: body.level, request_id: expect.any(String) });
+    }
+    expect(new Set(requests.map((body) => body.request_id)).size).toBe(3);
+  });
+}
+
+test("isolates saved drafts and only clears the confirmed language", async ({ page }) => {
+  await mockStudent(page);
+  let account = student.id;
+  await page.route("**/api/v1/me", (route) => route.fulfill({ json: { ...student, id: account } }));
+
+  async function enterEditor() {
+    await openLab(page);
+    await page.getByRole("button", { name: "โหมดข้อความ" }).click();
+  }
+
+  const editor = page.locator("#code-editor");
+  const language = page.locator("#language");
+  const clear = page.getByRole("button", { name: "ลบแบบร่าง" });
+  await enterEditor();
+  await editor.fill("// saved C");
+  await language.selectOption("cpp");
+  await expect(editor).toHaveValue("// C++ draft");
+  await editor.fill("// saved C++");
+  await page.reload();
+  await enterEditor();
+  await expect(editor).toHaveValue("// saved C");
+  await language.selectOption("cpp");
+  await expect(editor).toHaveValue("// saved C++");
+
+  account = student.id + 1;
+  await enterEditor();
+  await expect(editor).toHaveValue("// C draft");
+  await language.selectOption("cpp");
+  await expect(editor).toHaveValue("// C++ draft");
+  await editor.fill("// other student");
+
+  account = student.id;
+  await enterEditor();
+  await language.selectOption("cpp");
+  await expect(editor).toHaveValue("// saved C++");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await clear.click();
+  await expect(editor).toHaveValue("// saved C++");
+  page.once("dialog", (dialog) => dialog.accept());
+  await clear.click();
+  await expect(editor).toHaveValue("// C++ draft");
+  await expect(clear).toHaveCount(0);
+  await enterEditor();
+  await expect(editor).toHaveValue("// saved C");
+  await language.selectOption("cpp");
+  await expect(editor).toHaveValue("// C++ draft");
+  account = student.id + 1;
+  await enterEditor();
+  await language.selectOption("cpp");
+  await expect(editor).toHaveValue("// other student");
 });
 
 test("hides C++ help when the capability is absent", async ({ page }) => {
