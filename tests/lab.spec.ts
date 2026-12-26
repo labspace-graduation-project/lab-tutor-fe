@@ -275,9 +275,10 @@ test("says why practice is locked during a study round", async ({ page }) => {
   await page.getByRole("checkbox", { name: /Modal/ }).check();
   open = false; // the round starts in another tab
   await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
-  await expect(message).toHaveCount(1);
+  await expect(message).toBeVisible();
   await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
-  await expect(message).toHaveCount(2);
+  await expect(page.getByText("ส่งคำขอไม่สำเร็จ")).toBeVisible();
+  await expect(message).toBeVisible();
 });
 
 for (const language of ["c", "cpp"] as const) {
