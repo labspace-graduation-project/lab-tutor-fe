@@ -258,6 +258,28 @@ test("only offers code help for advertised C++ and keeps paid steps free after t
   await expect(ask).toHaveCount(0);
 });
 
+test("says why practice is locked during a study round", async ({ page }) => {
+  const locked = { status: 423, json: { detail: "Regular practice unavailable during a study session" } };
+  await mockStudent(page, { code_help_languages: ["cpp"] });
+  let open = true;
+  await page.route("**/problems/3/chat", (route) => open && route.request().method() === "GET"
+    ? route.fulfill({ json: { messages: [], quota_remaining: 5 } }) : route.fulfill(locked));
+  await page.route("**/submissions", (route) => open ? route.fulfill({ json: {
+    id: "failed", problem_id: problem.id, language: "cpp", kind: "submission", status: "wrong_answer",
+    visible_results: [{ example: 1, status: "wrong_answer", stdout: "0" }], hidden_summary: { passed: 0, total: 2 },
+  } }) : route.fulfill(locked));
+  const message = page.getByText(/กำลังอยู่ในรอบการศึกษาวิจัย/);
+  await openLab(page);
+  await page.locator("#language").selectOption("cpp");
+  await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+  await page.getByRole("checkbox", { name: /Modal/ }).check();
+  open = false; // the round starts in another tab
+  await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
+  await expect(message).toHaveCount(1);
+  await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+  await expect(message).toHaveCount(2);
+});
+
 for (const language of ["c", "cpp"] as const) {
   test("reveals only requested prepared hints in " + language + " and restores history", async ({ page }) => {
     await mockStudent(page, { code_help_languages: ["cpp"] });

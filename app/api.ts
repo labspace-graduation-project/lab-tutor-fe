@@ -210,6 +210,7 @@ export function errorMessage(error: unknown): string {
       case 404: return "ไม่พบข้อมูลที่ขอ";
       case 413:
       case 422: return "ข้อมูลที่ส่งไม่ถูกต้องหรือมีขนาดเกินกำหนด";
+      case 423: return "กำลังอยู่ในรอบการศึกษาวิจัย ใช้ส่วนนี้ได้อีกครั้งเมื่อจบรอบ";
       case 429: return error.retryAfter && /^\d+$/.test(error.retryAfter)
         ? `ทำรายการบ่อยเกินไป กรุณาลองใหม่ใน ${error.retryAfter} วินาที`
         : "ทำรายการบ่อยเกินไป กรุณารอสักครู่";
