@@ -6,7 +6,6 @@ import { ApiNotice, useApiData } from "./api-ui";
 import { LoaderIcon, LogInIcon, MessageSquareIcon, SendIcon } from "./icons";
 
 type Props = {
-  codeHelp?: boolean;
   problemId: number;
   profile: Profile | null;
   language: Language;
@@ -33,7 +32,7 @@ export function TutorChat(props: Props) {
       <div className="tutor-card-head">
         <h2 id="chat-title" className="tutor-title" style={{ color: "var(--ink)" }}>
           <MessageSquareIcon size={18} style={{ color: "var(--brand)" }} />
-          <span>{props.codeHelp ? "ถาม AI เกี่ยวกับโค้ด C++" : "ถามติวเตอร์ AI"}</span>
+          <span>ถามติวเตอร์ AI</span>
         </h2>
       </div>
       {!profile || signedOut || expired(history.error) ? (
@@ -46,7 +45,7 @@ export function TutorChat(props: Props) {
         <Conversation
           {...props}
           initial={history.data}
-          consentKey={`lab-tutor-${props.codeHelp ? "code" : "chat"}-consent:${profile.id}`}
+          consentKey={`lab-tutor-chat-consent:${profile.id}`}
           expire={() => setSignedOut(true)}
         />
       ) : <ApiNotice error={history.error} retry={history.retry} />}
@@ -54,7 +53,7 @@ export function TutorChat(props: Props) {
   );
 }
 
-function Conversation({ problemId, language, code, codeHelp, attemptId, quota, onQuota, initial, consentKey, expire }: Props & {
+function Conversation({ problemId, language, code, attemptId, quota, onQuota, initial, consentKey, expire }: Props & {
   initial: History; consentKey: string; expire: () => void;
 }) {
   const [consent, setConsent] = useState(() => {
@@ -78,7 +77,7 @@ function Conversation({ problemId, language, code, codeHelp, attemptId, quota, o
 
   const omitCode = Array.from(code).length > 6000;
   const message = draft.trim();
-  const canSend = consent && remaining > 0 && !!message && !pending && (!codeHelp || (!omitCode && !!code.trim()));
+  const canSend = consent && remaining > 0 && !!message && !pending;
   const answered = new Set(messages.filter((item) => item.role === "tutor").map((item) => item.request_id));
   const unanswered = messages.filter((item) =>
     item.role === "student" && item.request_id && !answered.has(item.request_id));
@@ -93,7 +92,6 @@ function Conversation({ problemId, language, code, codeHelp, attemptId, quota, o
       // Reuse the saved key when reopening an unanswered message on another device.
       const saved = unanswered.find((item) => item.content === message);
       const body = {
-        ...(codeHelp ? { mode: "code" as const } : {}),
         message, language, request_id: retry.current?.message === message
           ? retry.current.request_id : saved?.request_id ?? crypto.randomUUID(),
         ...(!omitCode && code.trim() ? { source_code: code, attempt_id: attemptId } : {}),
@@ -170,8 +168,7 @@ function Conversation({ problemId, language, code, codeHelp, attemptId, quota, o
       ) : (
         <>
           <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>
-            {codeHelp ? "ส่งโค้ดปัจจุบันและผลตรวจที่เปิดเผยจากการส่งโค้ดเดียวกันให้ AI ช่วยชี้จุดที่ควรตรวจ" :
-              "เมื่อส่งคำถาม ติวเตอร์จะเห็นโค้ดปัจจุบันด้วยหากมีไม่เกิน 6,000 ตัวอักษร"}
+            เมื่อส่งคำถาม ติวเตอร์จะเห็นโค้ดปัจจุบันด้วยหากมีไม่เกิน 6,000 ตัวอักษร
           </p>
           <label className="consent-box">
             <input
@@ -187,11 +184,10 @@ function Conversation({ problemId, language, code, codeHelp, attemptId, quota, o
                 } catch { /* Consent lasts for this view when storage is unavailable. */ }
               }}
             />
-            <span>{codeHelp ? "ฉันอายุ 18 ปีขึ้นไป ยินยอมให้ส่งคำถามและโค้ดไปประมวลผลที่ Modal และจะไม่ใส่ข้อมูลส่วนตัว" :
-              "ฉันอายุ 18 ปีขึ้นไป และเข้าใจว่า Google อาจนำข้อความและโค้ดไปใช้และให้คนตรวจสอบได้ จึงจะไม่พิมพ์ข้อมูลส่วนตัว"}</span>
+            <span>ฉันอายุ 18 ปีขึ้นไป และเข้าใจว่า Google อาจนำข้อความและโค้ดไปใช้และให้คนตรวจสอบได้ จึงจะไม่พิมพ์ข้อมูลส่วนตัว</span>
           </label>
           {omitCode && (
-            <p className="notice notice-info" role="status">{codeHelp ? "กรุณาลดความยาวโค้ดให้ไม่เกิน 6,000 ตัวอักษร" : "โค้ดยาวเกิน 6,000 ตัวอักษร จึงส่งเฉพาะข้อความ"}</p>
+            <p className="notice notice-info" role="status">โค้ดยาวเกิน 6,000 ตัวอักษร จึงส่งเฉพาะข้อความ</p>
           )}
           <div className="auth-field">
             <label htmlFor="chat-message" style={{ fontSize: "var(--text-xs)", fontWeight: 600, color: "var(--ink-secondary)" }}>
