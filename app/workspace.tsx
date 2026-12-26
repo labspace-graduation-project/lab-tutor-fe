@@ -13,6 +13,7 @@ import {
   LogInIcon, PlayIcon, RefreshIcon, SendIcon, ShieldIcon, TerminalIcon, TrashIcon,
 } from "./icons";
 import { LabPractice, PracticeNotice } from "./practice";
+import { WorkspaceTabs } from "./navigation";
 import { TutorChat } from "./tutor-chat";
 import {
   AttemptStepper, CardSkeleton, DifficultyBadge, ExpandableLog, StatusBadge, statusGuidance, statusTone,
@@ -183,39 +184,11 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
   return (
     <>
-      <div className="workspace-mobile-tabs" role="tablist" aria-label="สลับมุมมอง"
-        onKeyDown={(event) => {
-          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-          event.preventDefault();
-          const editor = event.key === "End" || (event.key !== "Home" && mobileTab === "problem");
-          setMobileTab(editor ? "editor" : "problem");
-          event.currentTarget.querySelectorAll("button")[editor ? 1 : 0].focus();
-        }}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === "problem"}
-          tabIndex={mobileTab === "problem" ? 0 : -1}
-          className={mobileTab === "problem" ? "is-active" : undefined}
-          onClick={() => setMobileTab("problem")}
-        >
-          โจทย์และคำใบ้
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === "editor"}
-          tabIndex={mobileTab === "editor" ? 0 : -1}
-          className={mobileTab === "editor" ? "is-active" : undefined}
-          onClick={() => setMobileTab("editor")}
-        >
-          โค้ดและผลตรวจ
-        </button>
-      </div>
+      <WorkspaceTabs mobileTab={mobileTab} setMobileTab={setMobileTab} />
 
       <main className={`workspace-layout mobile-tab-${mobileTab}`}>
         {/* Left Pane: Problem Description & AI Tutor */}
-        <section className="problem-pane" aria-labelledby="problem-title">
+        <section id="problem-pane" className="problem-pane" aria-labelledby="problem-title">
           <div className="problem-header">
             <div className="problem-tags">
               <span className="tag-chip">{problem.topic}</span>
@@ -298,7 +271,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
         </section>
 
         {/* Right Pane: Editor, Actions & Results */}
-        <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
+        <section id="editor-pane" className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
           <div className="editor-toolbar">
             <div className="editor-toolbar-group">
               <CodeIcon size={16} style={{ color: "var(--brand)" }} />

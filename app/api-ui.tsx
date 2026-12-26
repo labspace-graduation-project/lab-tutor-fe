@@ -30,7 +30,7 @@ function noticeTone(error: unknown): { tone: "error" | "warning" | "info"; title
   return { tone: "error", title: "เกิดข้อผิดพลาด" };
 }
 
-export function ApiNotice({ error, retry }: { error: unknown; retry?: () => void }) {
+export function ApiNotice({ error, retry, retryLabel = "ลองใหม่" }: { error: unknown; retry?: () => void; retryLabel?: string }) {
   const { tone, title } = noticeTone(error);
   const Icon = !error ? LoaderIcon : tone === "warning" ? AlertTriangleIcon : XCircleIcon;
   return (
@@ -45,7 +45,7 @@ export function ApiNotice({ error, retry }: { error: unknown; retry?: () => void
       {error != null && retry && (
         <button type="button" className="secondary-button btn-sm" onClick={retry}>
           <RefreshIcon size={14} />
-          <span>ลองใหม่</span>
+          <span>{retryLabel}</span>
         </button>
       )}
     </div>

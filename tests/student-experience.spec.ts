@@ -118,3 +118,73 @@ test("opens the profile from the desktop account button and offers Google linkin
   await expect(page.getByRole("button", { name: "ตั้งรหัสผ่าน", exact: true })).toHaveCount(0);
   await expect(link).toBeVisible();
 });
+
+test("demo tabs support keyboard navigation and announce run results", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "ลองเว็บตัวอย่าง" }).click();
+  await page.getByRole("button", { name: /หาค่าสูงสุดในอาร์เรย์/ }).click();
+  const question = page.getByRole("tab", { name: "โจทย์และคำใบ้" });
+  const editor = page.getByRole("tab", { name: "โค้ดและผลตรวจ" });
+  await question.press("End");
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveAttribute("aria-selected", "true");
+  await expect(editor).toHaveCSS("outline-style", "solid");
+  await expect(page.locator("#editor-pane")).toBeVisible();
+  await editor.press("Home");
+  await expect(question).toBeFocused();
+  await question.press("ArrowRight");
+  await page.getByRole("button", { name: "รันตัวอย่าง" }).click();
+  await expect(page.locator('.results-stack[aria-live="polite"]')).toContainText("คาดหวัง");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("returns to the filtered problem page after opening a lab", async ({ page }) => {
+  await page.route("**/api/v1/courses/1/problems**", (route) => {
+    const offset = new URL(route.request().url()).searchParams.get("offset");
+    return route.fulfill({ json: offset === "0"
+      ? Array.from({ length: 25 }, (_, i) => ({ ...problem, id: i + 10, title: "Lab " + i }))
+      : [problem, { ...problem, id: 2, title: "Other", topic: "Other" }] });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "ดูรายวิชาและโจทย์", exact: true }).first().click();
+  await page.getByRole("button", { name: new RegExp(course.title) }).click();
+  await page.getByRole("button", { name: "ถัดไป" }).click();
+  await page.getByRole("button", { name: /Other/ }).waitFor();
+  await page.getByLabel("หัวข้อ", { exact: true }).selectOption(problem.topic);
+  const lab = page.getByRole("button", { name: new RegExp(problem.title) });
+  await lab.click();
+  await expect(page.locator("#problem-pane")).toBeVisible();
+  await page.getByRole("button", { name: "รายวิชา", exact: true }).click();
+  await expect(lab).toBeVisible();
+  await expect(page.getByLabel("หัวข้อ", { exact: true })).toHaveValue(problem.topic);
+  await expect(page.getByRole("button", { name: /Other/ })).toHaveCount(0);
+});
+
+test("retries dashboard panels independently and returns from empty history pages", async ({ page }) => {
+  await page.route("**/api/v1/me", (route) => route.fulfill({ json: {
+    id: 7, username: "student", display_name: "นักศึกษา", email: null, google_linked: true,
+  } }));
+  await page.route("**/api/v1/me/progress", (route) => route.fulfill({ json: {
+    total_problems: 1, submissions: 25, solved_problem_ids: [], hint_requests: 0, topics: [],
+  } }));
+  const attempts = Array.from({ length: 25 }, (_, id) => ({
+    id: id + 1, problem_id: 1, kind: "run", language: "c", status: "accepted", created_at: "2026-12-01T00:00:00Z",
+  }));
+  await page.route("**/api/v1/me/recommendations", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/me/submissions**", (route) =>
+    route.fulfill({ json: route.request().url().endsWith("offset=0") ? attempts : [] }));
+  for (const path of ["recommendations", "submissions**"]) {
+    await page.route("**/api/v1/me/" + path, (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
+  }
+  await page.goto("/");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("ความก้าวหน้า").click();
+  await button("โหลดโจทย์แนะนำอีกครั้ง").click();
+  await expect(page.getByText("ยังไม่มีโจทย์แนะนำในตอนนี้")).toBeVisible();
+  await button("โหลดประวัติอีกครั้ง").click();
+  await button("ถัดไป").click();
+  await expect(page.getByText("ไม่มีประวัติเพิ่มเติม")).toBeVisible();
+  await button("ก่อนหน้า").click();
+  await expect(page.locator(".history-row")).toHaveCount(25);
+});
