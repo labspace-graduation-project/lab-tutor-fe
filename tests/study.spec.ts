@@ -150,6 +150,83 @@ test("restores the draft and the latest result after a refresh", async ({ page }
   await expect(round.getByRole("button", { name: "รันตัวอย่าง" })).toBeEnabled();
 });
 
+test("shows the three AI steps in order for the submitted code", async ({ page }) => {
+  const steps = ["แนวคิดจำลอง", "จุดจำลอง", "ขั้นตอนจำลอง"];
+  const failed = attempt({ status: "wrong_answer", hints: [], visible_results: [{ example: 1, status: "wrong_answer", stdout: "4" }] });
+  const server = await mockStudy(page, { initial: openSession({ code_help: true }), result: failed });
+  server.on["/study/initial/submissions"] = (route) => route.fulfill({ status: 202, json: failed });
+  let calls = 0;
+  server.on["/study/attempts/a1/hints"] = (route) => {
+    calls += 1;
+    if (calls === 1) return route.fulfill({ status: 503, json: {} });
+    return route.fulfill({ json: { hints: steps.slice(0, route.request().postDataJSON().level) } });
+  };
+  await page.goto("/study");
+  const round = part(page, "รอบแรก");
+  await writeCode(page, "// sent");
+  await expect(round.getByRole("button", { name: /ดูขั้นที่/ })).toHaveCount(0);
+  await round.getByRole("button", { name: "ส่งตรวจ", exact: true }).click();
+  await round.getByRole("button", { name: "ดูขั้นที่ 1: แนวคิด" }).click();
+  await expect(round).toContainText("กรุณาลองใหม่");
+  await writeCode(page, "// edited later");
+  for (const [index, name] of ["แนวคิด", "จุดที่ควรดู", "ขั้นตอนถัดไป"].entries()) {
+    await round.getByRole("button", { name: `ดูขั้นที่ ${index + 1}: ${name}` }).click();
+    await expect(round).toContainText(steps[index]);
+  }
+  await expect(round.getByRole("button", { name: /ดูขั้นที่/ })).toHaveCount(0);
+  const asked = server.requests.filter(({ path }) => path.endsWith("/hints")).map(({ body }) => body);
+  expect(asked).toEqual([1, 1, 2, 3].map((level) => (level === 1 ? { level, source_code: "// sent" } : { level })));
+
+  server.initial = openSession({ code_help: true, latest: { submission: "a1" } });
+  server.result = { ...failed, hints: steps.slice(0, 2) };
+  await page.reload();
+  await expect(round).toContainText(steps[1]);
+  await expect(round.getByRole("button", { name: "ดูขั้นที่ 3: ขั้นตอนถัดไป" })).toBeVisible();
+  server.initial = openSession({ latest: { submission: "a1" } }); // help is off
+  await page.reload();
+  await expect(round).toContainText("คำตอบไม่ถูกต้อง");
+  await expect(round).not.toContainText("คำใบ้");
+});
+
+test("hints keep the submitted code after a failed Submit and a refresh", async ({ page }) => {
+  const failed = attempt({ status: "wrong_answer", hints: [], visible_results: [{ example: 1, status: "wrong_answer", stdout: "4" }] });
+  const server = await mockStudy(page, { initial: openSession({ code_help: true, latest: { submission: "a1" } }), result: failed });
+  let sent = 0;
+  server.on["/study/initial/submissions"] = (route) => {
+    sent += 1;
+    return sent === 1 ? route.fulfill({ status: 202, json: failed }) : route.fulfill({ status: 503, json: {} });
+  };
+  server.on["/study/attempts/a1/hints"] = (route) => route.fulfill({ json: { hints: ["แนวคิดจำลอง"] } });
+  await page.goto("/study");
+  const round = part(page, "รอบแรก");
+  const submit = round.getByRole("button", { name: "ส่งตรวจ", exact: true });
+  await writeCode(page, "// first");
+  await submit.click();
+  await expect(round.getByRole("button", { name: /ดูขั้นที่ 1/ })).toBeVisible();
+  await writeCode(page, "// second");
+  await submit.click();
+  await expect(round).toContainText("กรุณาลองใหม่");
+  await page.reload();
+  await expect(page.locator("#code-editor")).toHaveValue("// second");
+  await round.getByRole("button", { name: /ดูขั้นที่ 1/ }).click();
+  await expect(round).toContainText("แนวคิดจำลอง");
+  expect(server.requests.at(-1)?.body).toEqual({ level: 1, source_code: "// first" });
+});
+
+test("starting the follow-up removes labels from the first round", async ({ page }) => {
+  const server = await mockStudy(page, {
+    initial: { ...openSession({ latest: { submission: "a1" } }), state: "finish", closed_at: new Date().toISOString() },
+    follow_up: fixtures.ready.json,
+    result: attempt({ status: "wrong_answer", misconceptions: [{ code: "x", label: "ป้ายจำลอง" }] }),
+  });
+  server.on["/study/follow_up/start"] = (route) => route.fulfill({ json: openSession() });
+  await page.goto("/study");
+  await expect(page.getByText("ป้ายจำลอง")).toBeVisible();
+  await page.getByRole("button", { name: "เริ่มรอบติดตามผล" }).click();
+  await expect(page.getByText("PRIVATE-STATEMENT")).toBeVisible();
+  await expect(page.getByText("ป้ายจำลอง")).toHaveCount(0);
+});
+
 test("the server ends the round when time runs out", async ({ page }) => {
   const server = await mockStudy(page);
   server.initial = openSession({ deadline_at: new Date(Date.now() + 3000).toISOString() });

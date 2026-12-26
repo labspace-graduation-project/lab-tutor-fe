@@ -9,6 +9,7 @@ import {
 } from "../api";
 import { ApiNotice, useApiData } from "../api-ui";
 import { CodeEditor, useEditorMode } from "../code-editor";
+import { names as hintNames } from "../code-steps";
 import { Brand } from "../navigation";
 import { AttemptResult, ProblemDetails } from "../workspace";
 
@@ -24,6 +25,11 @@ const stateText: Record<StudySession["state"], string> = {
 };
 const sectionTitle = { fontSize: "var(--text-xl)", fontWeight: 700 };
 const draftKey = (user: number, phase: StudyPhase) => `lab-tutor:study-draft:v1:${user}:${phase}`;
+const sentKey = (user: number, phase: StudyPhase) => `${draftKey(user, phase)}:sent`;
+const forget = (user: number, phase: StudyPhase) => storage((store) => {
+  store.removeItem(draftKey(user, phase));
+  store.removeItem(sentKey(user, phase));
+});
 
 function storage(action: (store: Storage) => string | null | void) {
   try { return action(window.sessionStorage) ?? undefined; } catch { return undefined; }
@@ -90,7 +96,7 @@ function Participant({ userId }: { userId: number }) {
   const block = useCallback(() => setBlocked(true), []);
 
   useEffect(() => {
-    if (consents && !allowed) for (const { phase } of phases) storage((store) => store.removeItem(draftKey(userId, phase)));
+    if (consents && !allowed) for (const { phase } of phases) forget(userId, phase);
   }, [consents, allowed, userId]);
 
   if (!consents) return <div className="panel panel-padded"><ApiNotice error={loaded.error} retry={loaded.retry} /></div>;
@@ -169,6 +175,7 @@ function Sessions({ userId, onDenied }: { userId: number; onDenied: () => void }
   const all = { initial, follow_up: followUp };
   return phases.map(({ phase, title }) => (
     <Session key={phase} phase={phase} title={title} userId={userId} {...all[phase]} onDenied={onDenied}
+      hideLabels={!followUp.session || followUp.session.state === "open"}
       opensAt={phase === "follow_up" && initialClosed ? Date.parse(initialClosed) + 72 * 3600_000 : undefined} />
   ));
 }
@@ -192,9 +199,9 @@ function useSession(phase: StudyPhase, onDenied: () => void) {
   return { session, setSession, error, refresh };
 }
 
-function Session({ phase, title, userId, session, setSession, error, refresh, onDenied, opensAt }:
+function Session({ phase, title, userId, session, setSession, error, refresh, onDenied, opensAt, hideLabels }:
   ReturnType<typeof useSession> & {
-    phase: StudyPhase; title: string; userId: number; onDenied: () => void; opensAt?: number;
+    phase: StudyPhase; title: string; userId: number; onDenied: () => void; opensAt?: number; hideLabels: boolean;
   }) {
   const action = useAction();
   const actionError = action.error;
@@ -221,7 +228,7 @@ function Session({ phase, title, userId, session, setSession, error, refresh, on
       {actionError != null && !denied(actionError) && <ApiNotice error={actionError} retry={refresh} />}
       {session?.started_at && (
         <Work phase={phase} userId={userId} session={session} setSession={setSession} refresh={refresh}
-          onDenied={onDenied} action={action} />
+          onDenied={onDenied} action={action} hideLabels={hideLabels} />
       )}
     </section>
   );
@@ -253,13 +260,15 @@ function useStudyAttempt(phase: StudyPhase, kind: AttemptKind, latest: string | 
     attempt, sending, error: error ?? sendError,
     busy: sending || (attempt !== undefined && isPending(attempt)),
     resume: () => setError(undefined),
-    start: (code: string) => {
+    showHints: (id: string, hints: string[]) => setAttempt((now) => now?.id === id ? { ...now, hints } : now),
+    start: (code: string, onQueued?: () => void) => {
       // Reusing the key after a lost reply returns the same attempt instead of spending another submission.
       const request = lastRequest.current?.code === code ? lastRequest.current : { code, id: crypto.randomUUID() };
       lastRequest.current = request;
       setError(undefined);
       void run((signal) => api.queueStudy(phase, kind, code, request.id, signal), (next) => {
         lastRequest.current = null;
+        onQueued?.();
         setAttempt(next);
         onUpdate(next);
       });
@@ -267,14 +276,18 @@ function useStudyAttempt(phase: StudyPhase, kind: AttemptKind, latest: string | 
   };
 }
 
-function Work({ phase, userId, session, setSession, refresh, onDenied, action }: {
+function Work({ phase, userId, session, setSession, refresh, onDenied, action, hideLabels }: {
   phase: StudyPhase; userId: number; session: StudySession; setSession: ReturnType<typeof useSession>["setSession"];
   refresh: () => void; onDenied: () => void; action: ReturnType<typeof useAction>;
+  /** The follow-up measures work without help, so labels from either round disappear while it is open. */
+  hideLabels: boolean;
 }) {
   const open = session.state === "open";
   const key = draftKey(userId, phase);
   const task = useApiData(useCallback((signal: AbortSignal) => api.studyTask(phase, signal), [phase]), open);
   const [draft, setDraft] = useState(() => storage((store) => store.getItem(key)));
+  // Hints belong to the submitted code, so later edits must not replace it.
+  const [submitted, setSubmitted] = useState(() => storage((store) => store.getItem(sentKey(userId, phase))));
   const mode = useEditorMode();
   const taskError = task.error;
 
@@ -290,14 +303,14 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
   const submission = useStudyAttempt(phase, "submission", session.latest?.submission, onUpdate, onRefused);
 
   useEffect(() => { if (taskError != null) onRefused(taskError); }, [taskError, onRefused]);
-  useEffect(() => { if (!open) storage((store) => store.removeItem(key)); }, [open, key]);
+  useEffect(() => { if (!open) forget(userId, phase); }, [open, userId, phase]);
 
   const code = draft ?? task.data?.starter_code ?? "";
   const bytes = new TextEncoder().encode(code).length;
   const cannotSend = !open || !task.data || !code.trim() || bytes > 32 * 1024;
   const router = useRouter();
   const expired = () => router.push("/");
-  const labels = submission.attempt && !isPending(submission.attempt) ? submission.attempt.misconceptions : undefined;
+  const labels = !hideLabels && submission.attempt && !isPending(submission.attempt) ? submission.attempt.misconceptions : undefined;
 
   return (
     <>
@@ -317,7 +330,10 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
               onClick={() => run.start(code)}>รันตัวอย่าง</button>
             <button type="button" className="primary-button"
               disabled={cannotSend || submission.busy || session.submissions_left === 0}
-              onClick={() => submission.start(code)}>ส่งตรวจ</button>
+              onClick={() => submission.start(code, () => {
+                setSubmitted(code);
+                storage((store) => store.setItem(sentKey(userId, phase), code));
+              })}>ส่งตรวจ</button>
             <button type="button" className="ghost-button" disabled={action.pending}
               onClick={() => {
                 if (!window.confirm("จบรอบนี้แล้วจะส่งเพิ่มหรือกลับมาแก้ไม่ได้ ต้องการจบหรือไม่?")) return;
@@ -340,7 +356,42 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
           <ul>{labels.map((item) => <li key={item.code}>{item.label}</li>)}</ul>
         </div>
       )}
+      {open && session.code_help && submission.attempt && !submission.busy && (
+        <Hints key={submission.attempt.id} attempt={submission.attempt} source={submitted ?? code}
+          show={submission.showHints} onRefused={onRefused} />
+      )}
     </>
+  );
+}
+
+const failedExample = ["wrong_answer", "runtime_error", "time_limit"];
+
+/** Three AI steps for the last submission, one at a time. The server keeps the order and the shown steps. */
+function Hints({ attempt, source, show, onRefused }: {
+  attempt: StudyAttempt; source: string; show: (id: string, hints: string[]) => void; onRefused: (error: unknown) => void;
+}) {
+  const { pending, error, run } = useAction();
+  useEffect(() => { if (error != null) onRefused(error); }, [error, onRefused]);
+  const hints = attempt.hints ?? [];
+  const next = hints.length + 1;
+  const status = error instanceof ApiError ? error.status : 0;
+  if (attempt.status === "compile_error" || !attempt.visible_results.some((row) => failedExample.includes(row.status))) return null;
+  return (
+    <div className="detail-section">
+      <h3>คำใบ้ AI จากโค้ดที่ส่งตรวจล่าสุด</h3>
+      <p>AI อาจชี้ผิดบรรทัดได้ ใช้เป็นจุดเริ่มตรวจ แล้วเทียบกับโจทย์ด้วยตัวเอง</p>
+      <ol aria-live="polite" style={{ display: "grid", gap: 10, listStyle: "none" }}>
+        {hints.map((hint, index) => <li key={index}><strong>{index + 1}. {hintNames[index]}</strong><br />{hint}</li>)}
+      </ol>
+      {next <= hintNames.length && (
+        <div><button type="button" className="secondary-button btn-sm" disabled={pending}
+          onClick={() => void run((signal) => api.studyHint(attempt.id, next, next === 1 ? source : undefined, signal),
+            (result) => show(attempt.id, result.hints))}>
+          {pending ? "กำลังขอคำใบ้…" : `ดูขั้นที่ ${next}: ${hintNames[next - 1]}`}</button></div>
+      )}
+      {status === 422 ? <p role="status">AI ช่วยโค้ดนี้ไม่ได้ ลองส่งตรวจโค้ดล่าสุดอีกครั้ง หรือตรวจต่อด้วยตัวเอง</p>
+        : error != null && <ApiNotice error={error} />}
+    </div>
   );
 }
 

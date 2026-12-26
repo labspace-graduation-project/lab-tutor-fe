@@ -20,7 +20,7 @@ type Props = {
 type History = Awaited<ReturnType<typeof api.chat>>;
 type Step = { attempt: string; level: number; text: string };
 
-const names = ["แนวคิด", "จุดที่ควรดู", "ขั้นตอนถัดไป"];
+export const names = ["แนวคิด", "จุดที่ควรดู", "ขั้นตอนถัดไป"];
 const expired = (error: unknown) => error instanceof ApiError && error.status === 401;
 const stepsOf = (history: History): Step[] => history.messages.flatMap((item) =>
   item.role === "tutor" && item.attempt_id && item.hint_level
