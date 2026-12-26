@@ -50,6 +50,7 @@ function SkillCheck({ skill, onLab, onLesson, onSessionExpired }: {
   return (
     <section className="panel practice-panel" aria-labelledby="check-title">
       <PracticeHeading id="check-title">เช็กทักษะ · {skill.name}</PracticeHeading>
+      {item && <p>ระบบนับคำตอบแรกของแต่ละข้อ หากทำซ้ำ ผลจะยังเป็นของคำตอบแรก</p>}
       {!check.data ? <PracticeNotice error={check.error} retry={check.retry} onSessionExpired={onSessionExpired} /> : item ? (
         <CheckQuestion
           key={item.id}

@@ -94,6 +94,7 @@ for (const language of ["c", "cpp"]) {
     await expect(page.locator("#language")).toBeFocused();
     await check.click();
     const answer = page.getByLabel("คำตอบของคุณ");
+    await expect(page.getByText(/ระบบนับคำตอบแรกของแต่ละข้อ/)).toBeVisible();
     await answer.fill("2");
     await page.getByRole("button", { name: "ส่งคำตอบ" }).click();
     await page.getByRole("button", { name: /ลองส่งคำตอบ/ }).click();
