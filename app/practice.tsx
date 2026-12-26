@@ -6,18 +6,13 @@ import { api, ApiError, type CheckFeedback, type CheckItem, type PracticeFeedbac
 import { ApiNotice, useApiData } from "./api-ui";
 import { ArrowRightIcon, BookOpenIcon, CheckCircleIcon, CompassIcon, LoaderIcon, XCircleIcon } from "./icons";
 
-export function LabPractice({ courseId, problemId, onSessionExpired }: {
-  courseId: number;
-  problemId: number;
+export function LabPractice({ skill, activity, setActivity, onSessionExpired }: {
+  skill: PracticeSkill;
+  activity: "check" | "lesson" | undefined;
+  setActivity: (activity?: "check" | "lesson") => void;
   onSessionExpired: () => void;
 }) {
-  const skills = useApiData(useCallback((signal: AbortSignal) => api.practiceSkills(courseId, signal), [courseId]));
-  const skill = skills.data?.find((entry) => entry.lab_problem_id === problemId);
-  const [activity, setActivity] = useState<"check" | "lesson">();
   const close = () => setActivity(undefined);
-
-  if (skills.error) return <PracticeNotice error={skills.error} retry={skills.retry} onSessionExpired={onSessionExpired} />;
-  if (!skill) return null;
   if (activity === "check") {
     return <SkillCheck skill={skill} onLab={close} onLesson={() => setActivity("lesson")} onSessionExpired={onSessionExpired} />;
   }
@@ -155,7 +150,7 @@ function PracticeHeading({ id, level = 2, children }: { id: string; level?: 2 | 
   return <Tag ref={heading} id={id} tabIndex={-1} style={{ fontSize: level === 2 ? "var(--text-md)" : "var(--text-sm)", fontWeight: 700 }}>{children}</Tag>;
 }
 
-function PracticeNotice({ error, retry, onSessionExpired }: {
+export function PracticeNotice({ error, retry, onSessionExpired }: {
   error: unknown;
   retry?: () => void;
   onSessionExpired: () => void;

@@ -17,7 +17,9 @@ export type Problem = ProblemSummary & {
   starter_code: { language: Language; code: string }[];
   visible_examples: { input: string; expected_output: string }[];
 };
+export type Diagnostic = { skill_id: number; code: string; lesson_available: boolean; label: string };
 export type Attempt = {
+  diagnostics?: Diagnostic[];
   id: string;
   problem_id: number;
   kind: AttemptKind;

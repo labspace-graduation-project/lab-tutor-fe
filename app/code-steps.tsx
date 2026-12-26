@@ -193,10 +193,10 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
           <div style={{ display: "grid", gap: 20, marginTop: 12 }}>{earlier.map(set)}</div>
         </details>
       )}
-      {own ? null : reason || !submission ? (
-        <p className="notice notice-info" role="status">{reason}</p>
-      ) : remaining === 0 ? (
+      {own ? null : remaining === 0 ? (
         <p className="notice notice-warning" role="status">ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว</p>
+      ) : reason || !submission ? (
+        <p className="notice notice-info" role="status">{reason}</p>
       ) : (
         <>
           <label className="consent-box">

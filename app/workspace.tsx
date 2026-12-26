@@ -13,7 +13,8 @@ import {
   LogInIcon, PlayIcon, RefreshIcon, SendIcon, ShieldIcon, TerminalIcon, TrashIcon,
 } from "./icons";
 import { CodeSteps } from "./code-steps";
-import { LabPractice } from "./practice";
+import { LabPractice, PracticeNotice } from "./practice";
+import { WorkspaceTabs } from "./navigation";
 import { TutorChat } from "./tutor-chat";
 import {
   AttemptStepper, CardSkeleton, DifficultyBadge, ExpandableLog, StatusBadge, statusGuidance, statusTone,
@@ -137,6 +138,18 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   const failedSubmission = submission.attempt?.status === "wrong_answer" || submission.attempt?.status === "time_limit"
     || submission.attempt?.status === "compile_error" || submission.attempt?.status === "runtime_error";
   const capability = useApiData(api.tutorCapabilities);
+  const practiceEnabled = !!profile && capability.data?.practice === true;
+  const skills = useApiData(useCallback((signal: AbortSignal) =>
+    api.practiceSkills(problem.course_id, signal), [problem.course_id]), practiceEnabled);
+  const skill = skills.data?.find((entry) => entry.lab_problem_id === problem.id);
+  const [activity, setActivity] = useState<"check" | "lesson">();
+  const [lessonVisit, setLessonVisit] = useState(0);
+
+  function openLesson() {
+    setMobileTab("problem");
+    setActivity("lesson");
+    setLessonVisit((visit) => visit + 1);
+  }
   // Hints and chat spend one budget, which only goes down, so the lowest count either has seen is current.
   const [quota, setQuota] = useState<number>();
   const reportQuota = useCallback((left: number) => setQuota((seen) => Math.min(seen ?? left, left)), []);
@@ -172,30 +185,11 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
   return (
     <>
-      <div className="workspace-mobile-tabs" role="tablist" aria-label="สลับมุมมอง">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === "problem"}
-          className={mobileTab === "problem" ? "is-active" : undefined}
-          onClick={() => setMobileTab("problem")}
-        >
-          โจทย์และคำใบ้
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === "editor"}
-          className={mobileTab === "editor" ? "is-active" : undefined}
-          onClick={() => setMobileTab("editor")}
-        >
-          โค้ดและผลตรวจ
-        </button>
-      </div>
+      <WorkspaceTabs mobileTab={mobileTab} setMobileTab={setMobileTab} />
 
       <main className={`workspace-layout mobile-tab-${mobileTab}`}>
         {/* Left Pane: Problem Description & AI Tutor */}
-        <section className="problem-pane" aria-labelledby="problem-title">
+        <section id="problem-pane" className="problem-pane" aria-labelledby="problem-title">
           <div className="problem-header">
             <div className="problem-tags">
               <span className="tag-chip">{problem.topic}</span>
@@ -206,8 +200,12 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
           <p className="problem-statement">{problem.statement}</p>
 
-          {profile && capability.data?.practice && (
-            <LabPractice courseId={problem.course_id} problemId={problem.id} onSessionExpired={onSessionExpired} />
+          {practiceEnabled && skills.error != null && (
+            <PracticeNotice error={skills.error} retry={skills.retry} onSessionExpired={onSessionExpired} />
+          )}
+          {practiceEnabled && skill && (
+            <LabPractice key={lessonVisit} skill={skill} activity={activity} setActivity={setActivity}
+              onSessionExpired={onSessionExpired} />
           )}
 
           {problem.constraints && (
@@ -284,7 +282,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
         </section>
 
         {/* Right Pane: Editor, Actions & Results */}
-        <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
+        <section id="editor-pane" className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
           <div className="editor-toolbar">
             <div className="editor-toolbar-group">
               <CodeIcon size={16} style={{ color: "var(--brand)" }} />
@@ -383,7 +381,8 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
           <div className="results-stack">
             <AttemptResult title="ผลรันตัวอย่าง" operation={run} onSessionExpired={onSessionExpired} />
-            <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired} />
+            <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired}
+              practice={practiceEnabled ? { skillId: skill?.id, openLesson } : undefined} />
           </div>
         </section>
       </main>
@@ -391,7 +390,8 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   );
 }
 
-function AttemptResult({ title, operation, onSessionExpired }: {
+function AttemptResult({ title, operation, onSessionExpired, practice }: {
+  practice?: { skillId?: number; openLesson: () => void };
   title: string; operation: ReturnType<typeof useAttempt>; onSessionExpired: () => void;
 }) {
   const { attempt, sending, error, resume } = operation;
@@ -483,6 +483,25 @@ function AttemptResult({ title, operation, onSessionExpired }: {
             </li>
           ))}
         </ul>
+      )}
+
+      {practice && attempt?.kind === "submission" && !isPending(attempt) && !!attempt.diagnostics?.length && (
+        <div className="detail-section">
+          <h3>จุดที่ควรทบทวน</h3>
+          <ul>
+            {attempt.diagnostics.map((item) => (
+              <li key={item.skill_id + ":" + item.code}>
+                <span>{item.label}</span>{" "}
+                {item.lesson_available && item.skill_id === practice.skillId && (
+                  <button type="button" className="secondary-button btn-sm" onClick={practice.openLesson}
+                    aria-label={`ทบทวนบทเรียนเรื่อง ${item.label}`}>
+                    ทบทวนบทเรียน
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {attempt?.kind === "submission" && attempt.hidden_summary && (

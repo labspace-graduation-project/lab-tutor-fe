@@ -335,12 +335,6 @@ code, pre, kbd { font-family: var(--font-mono); }
   box-shadow: 0 2px 8px rgba(13, 122, 100, 0.28);
   flex: none;
 }
-.brand-sub {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--ink-muted);
-  margin-left: 2px;
-}
 
 /* ── Session Loading Screen ───────────────────────────────────── */
 .session-loading {
@@ -2209,7 +2203,6 @@ code, pre, kbd { font-family: var(--font-mono); }
 
   .topbar { padding: 0 14px; }
   .topbar-user { display: none; }
-  .brand-sub { display: none; }
 
   .shell-body { flex-direction: column; }
   .sidebar {
