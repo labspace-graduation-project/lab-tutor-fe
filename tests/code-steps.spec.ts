@@ -122,6 +122,24 @@ test("keeps paid steps after a new submission and after a reload", async ({ page
   expect(sent.map((body) => [body.attempt_id, body.hint_level])).toEqual([[first, 1], [first, 2]]);
 });
 
+test("keeps an earlier paid set after paying for a new one", async ({ page }) => {
+  const sent = await open(page);
+  for (const round of [1, 2]) {
+    await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+    if (round === 1) await page.getByRole("checkbox", { name: /ยินยอมให้ส่งโค้ดนี้/ }).check();
+    await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
+    await expect(page.getByRole("heading", { name: "1. แนวคิด" })).toBeFocused();
+  }
+  await expect(page.getByRole("button", { name: /ขอคำใบ้ \(/ })).toHaveCount(0);
+  await enter(page);
+  await page.getByText("คำใบ้จากโค้ดก่อนหน้า (1 ชุด)").click();
+  const earlier = page.getByRole("group").filter({ hasText: "คำใบ้จากโค้ดก่อนหน้า" });
+  await earlier.getByRole("button", { name: "ดูขั้นที่ 2: จุดที่ควรดู" }).click();
+  await expect(page.getByRole("heading", { name: "2. จุดที่ควรดู" })).toBeFocused();
+  await expect(page.getByText("คำใบ้จากโค้ดก่อนหน้า (1 ชุด)")).toBeVisible();
+  expect(sent.map((body) => [body.attempt_id.at(-1), body.hint_level])).toEqual([["1", 1], ["2", 1], ["1", 2]]);
+});
+
 test("does not promise a free failure when the outcome is unknown", async ({ page }) => {
   await open(page, {}, () => 500);
   await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();

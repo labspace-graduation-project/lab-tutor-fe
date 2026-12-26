@@ -89,10 +89,11 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
     if (arrived && (!active || active === document.body || panel.current?.contains(active))) newest.current?.focus();
   }, [arrived]);
 
-  // The last hinted submission stays readable, and its paid steps stay available, while the student edits or resubmits.
-  const attempt = steps.at(-1)?.attempt;
-  const shown = steps.filter((step) => step.attempt === attempt).sort((a, b) => a.level - b.level);
-  const next = attempt && shown.length < names.length ? shown.length + 1 : 0;
+  // Every paid set stays readable and can be finished: this code's set first, or else the latest one.
+  const attempts = [...new Set(steps.map((step) => step.attempt))].reverse();
+  const own = attempts.find((id) => id === submission?.id);
+  const attempt = own ?? attempts[0];
+  const earlier = attempts.filter((id) => id !== attempt);
   const remaining = Math.min(initial.quota_remaining, quota ?? initial.quota_remaining);
   const reason = blocked(submission, code, judging);
 
@@ -149,34 +150,50 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
     }
   }
 
+  function set(id: string) {
+    const shown = steps.filter((step) => step.attempt === id).sort((a, b) => a.level - b.level);
+    const next = shown.length + 1;
+    return (
+      <div key={id} style={{ display: "grid", gap: 12 }}>
+        <ol className="chat-log" style={{ listStyle: "none", margin: 0, maxHeight: "none" }}>
+          {shown.map((step) => (
+            <li key={step.level} className="chat-bubble is-tutor">
+              <h3 className="chat-bubble-role" tabIndex={-1} ref={step === steps.at(-1) ? newest : undefined}>
+                {step.level}. {names[step.level - 1]}
+              </h3>
+              {step.text}
+            </li>
+          ))}
+        </ol>
+        {next <= names.length && (
+          <div>
+            <button type="button" className="primary-button btn-sm" disabled={pending > 0} onClick={() => void reveal(id, next)}>
+              {pending > 1 ? <LoaderIcon size={14} /> : <LightbulbIcon size={14} />}
+              <span>ดูขั้นที่ {next}: {names[next - 1]}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div ref={panel} style={{ display: "grid", gap: 12 }}>
       <span className="tag-chip" style={{ width: "fit-content" }} role="status">คำตอบ AI คงเหลือ {remaining} ครั้ง</span>
-      {shown.length > 0 && (
+      {attempt && (
         <>
-          {submission?.id !== attempt && <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>คำใบ้จากโค้ดที่ส่งครั้งก่อน เลขบรรทัดอาจไม่ตรงกับโค้ดตอนนี้</p>}
-          <ol className="chat-log" style={{ listStyle: "none", margin: 0, maxHeight: "none" }}>
-            {shown.map((step, index) => (
-              <li key={step.level} className="chat-bubble is-tutor">
-                <h3 className="chat-bubble-role" tabIndex={-1} ref={index === shown.length - 1 ? newest : undefined}>
-                  {step.level}. {names[step.level - 1]}
-                </h3>
-                {step.text}
-              </li>
-            ))}
-          </ol>
+          {!own && <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>คำใบ้จากโค้ดที่ส่งครั้งก่อน เลขบรรทัดอาจไม่ตรงกับโค้ดตอนนี้</p>}
+          {set(attempt)}
           <p style={{ fontSize: "var(--text-xs)", color: "var(--ink-muted)" }}>AI อาจชี้ผิดบรรทัดได้ ใช้คำใบ้นี้เป็นจุดเริ่มตรวจ แล้วเทียบกับโจทย์ด้วยตัวเอง</p>
         </>
       )}
-      {attempt && next > 0 && (
-        <div>
-          <button type="button" className="primary-button btn-sm" disabled={pending > 0} onClick={() => void reveal(attempt, next)}>
-            {pending > 1 ? <LoaderIcon size={14} /> : <LightbulbIcon size={14} />}
-            <span>ดูขั้นที่ {next}: {names[next - 1]}</span>
-          </button>
-        </div>
+      {earlier.length > 0 && (
+        <details>
+          <summary style={{ cursor: "pointer", fontSize: "var(--text-sm)" }}>คำใบ้จากโค้ดก่อนหน้า ({earlier.length} ชุด)</summary>
+          <div style={{ display: "grid", gap: 20, marginTop: 12 }}>{earlier.map(set)}</div>
+        </details>
       )}
-      {submission && submission.id === attempt ? null : reason || !submission ? (
+      {own ? null : reason || !submission ? (
         <p className="notice notice-info" role="status">{reason}</p>
       ) : remaining === 0 ? (
         <p className="notice notice-warning" role="status">ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว</p>
@@ -208,7 +225,7 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
       )}
       <p role="status" style={{ fontSize: "var(--text-xs)", color: !pending && note?.error ? "var(--error)" : "var(--ink-muted)" }}>
         {pending ? (pending === 1 ? "AI กำลังอ่านโค้ด อาจใช้เวลาถึง 30 วินาที…" : "กำลังโหลด…")
-          : note && [attempt, submission?.id].includes(note.attempt) ? note.text : ""}
+          : note && [...attempts, submission?.id].includes(note.attempt) ? note.text : ""}
       </p>
     </div>
   );
