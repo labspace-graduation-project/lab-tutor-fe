@@ -175,6 +175,7 @@ test("the follow-up offers no help or labels", async ({ page }) => {
   await round.getByRole("button", { name: "เริ่มรอบติดตามผล" }).click();
   await expect(round.getByText("PRIVATE-STATEMENT")).toBeVisible();
   await expect(round).toContainText("คำตอบไม่ถูกต้อง");
+  await expect(round).not.toContainText("ลองตรวจ"); // result cards must not advise either
   await expect(round).not.toContainText("จุดที่ควรทบทวน");
   await expect(page.getByRole("button", { name: /คำใบ้|ผู้ช่วย/ })).toHaveCount(0);
   expect(server.requests.filter(({ path }) => /hints|chat|tutor/.test(path))).toEqual([]);

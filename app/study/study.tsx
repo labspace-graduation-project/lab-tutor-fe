@@ -10,7 +10,7 @@ import {
 import { ApiNotice, useApiData } from "../api-ui";
 import { CodeEditor, useEditorMode } from "../code-editor";
 import { Brand } from "../navigation";
-import { AttemptResult } from "../workspace";
+import { AttemptResult, ProblemDetails } from "../workspace";
 
 const consentLabel: Record<ConsentKind, string> = {
   terms: "ข้อตกลงการเข้าร่วม", privacy: "ประกาศความเป็นส่วนตัว", research: "ความยินยอมเข้าร่วมวิจัย",
@@ -22,6 +22,7 @@ const stateText: Record<StudySession["state"], string> = {
   locked: "ยังไม่เปิด", ready: "พร้อมเริ่ม", missed: "เลยช่วงเวลาที่เปิดให้ทำแล้ว", open: "กำลังทำอยู่",
   finish: "จบรอบแล้ว", expired: "หมดเวลาแล้ว", passed: "ผ่านแล้ว จบรอบนี้", interrupted: "รอบนี้หยุดเพราะระบบขัดข้อง",
 };
+const sectionTitle = { fontSize: "var(--text-xl)", fontWeight: 700 };
 const draftKey = (user: number, phase: StudyPhase) => `lab-tutor:study-draft:v1:${user}:${phase}`;
 
 function storage(action: (store: Storage) => string | null | void) {
@@ -124,7 +125,7 @@ function Consents({ consents, onChange }: { consents: StudyConsents; onChange: (
 
   return (
     <section className="panel panel-padded" aria-labelledby="consent-title" style={{ display: "grid", gap: 12 }}>
-      <h2 id="consent-title">ความยินยอม</h2>
+      <h2 id="consent-title" style={sectionTitle}>ความยินยอม</h2>
       {!kinds.length && <p role="status">ขณะนี้ยังไม่เปิดการศึกษา</p>}
       {withdrawn && <p role="status">คุณถอนความยินยอมแล้ว จึงเข้าร่วมการศึกษานี้ต่อไม่ได้</p>}
       <ul style={{ display: "grid", gap: 10 }}>
@@ -201,7 +202,7 @@ function Session({ phase, title, userId, session, setSession, error, refresh, on
   const headingId = `study-${phase}`;
   return (
     <section className="panel panel-padded" aria-labelledby={headingId} style={{ display: "grid", gap: 14 }}>
-      <h2 id={headingId}>{title}</h2>
+      <h2 id={headingId} style={sectionTitle}>{title}</h2>
       {error != null ? <ApiNotice error={error} retry={refresh} /> : !session ? <ApiNotice error={undefined} /> : (
         <p role="status">{stateText[session.state]}</p>
       )}
@@ -306,8 +307,10 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
       {open && task.data && (
         <>
           <Task task={task.data} />
-          <CodeEditor revision={0} language="cpp" code={code} mode={mode}
-            onChange={(value) => { setDraft(value); storage((store) => store.setItem(key, value)); }} />
+          <div style={{ border: "1px solid var(--line)", borderRadius: "var(--radius-md)", overflow: "hidden" }}>
+            <CodeEditor revision={0} language="cpp" code={code} mode={mode}
+              onChange={(value) => { setDraft(value); storage((store) => store.setItem(key, value)); }} />
+          </div>
           {bytes > 32 * 1024 && <p role="status">ขนาดโค้ดเกิน 32 KiB กรุณาลดขนาดก่อนส่งตรวจ</p>}
           <div className="button-group">
             <button type="button" className="secondary-button" disabled={cannotSend || run.busy}
@@ -325,10 +328,10 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
       )}
       <div className="results-stack">
         {(run.attempt || run.sending || run.error != null) && (
-          <AttemptResult title="ผลรันตัวอย่าง" operation={run} onSessionExpired={expired} />
+          <AttemptResult title="ผลรันตัวอย่าง" operation={run} onSessionExpired={expired} advice={false} />
         )}
         {(submission.attempt || submission.sending || submission.error != null) && (
-          <AttemptResult title="ผลส่งตรวจ" operation={submission} onSessionExpired={expired} />
+          <AttemptResult title="ผลส่งตรวจ" operation={submission} onSessionExpired={expired} advice={false} />
         )}
       </div>
       {!!labels?.length && (
@@ -343,18 +346,10 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
 
 function Task({ task }: { task: StudyTask }) {
   return (
-    <div style={{ display: "grid", gap: 10 }}>
-      <h3>{task.title}</h3>
-      <p style={{ whiteSpace: "pre-wrap" }}>{task.statement}</p>
-      <h4>ข้อจำกัด</h4>
-      <p style={{ whiteSpace: "pre-wrap" }}>{task.constraints}</p>
-      {task.visible_examples.map((example, index) => (
-        <div key={index} style={{ display: "grid", gap: 6 }}>
-          <h4>ตัวอย่าง {index + 1}</h4>
-          <pre tabIndex={0} aria-label={`ข้อมูลเข้าตัวอย่าง ${index + 1}`}><code>{example.input}</code></pre>
-          <pre tabIndex={0} aria-label={`ผลลัพธ์ตัวอย่าง ${index + 1}`}><code>{example.expected_output}</code></pre>
-        </div>
-      ))}
+    <div style={{ display: "grid", gap: 14 }}>
+      <h3 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>{task.title}</h3>
+      <p className="problem-statement">{task.statement}</p>
+      <ProblemDetails constraints={task.constraints} examples={task.visible_examples} heading="h4" />
     </div>
   );
 }

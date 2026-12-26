@@ -227,35 +227,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
               onSessionExpired={onSessionExpired} />
           )}
 
-          {problem.constraints && (
-            <div className="detail-section">
-              <h2>ข้อจำกัด</h2>
-              <div className="constraint-box">{problem.constraints}</div>
-            </div>
-          )}
-
-          <div className="detail-section">
-            <h2>ตัวอย่างที่เปิดเผย</h2>
-            {problem.visible_examples.length === 0 ? (
-              <p className="page-subtitle">ยังไม่มีตัวอย่างสำหรับโจทย์นี้</p>
-            ) : (
-              problem.visible_examples.map(({ input, expected_output }, index) => (
-                <article className="example-card" key={index}>
-                  <div className="example-card-head">ตัวอย่าง {index + 1}</div>
-                  <div className="example-grid">
-                    <div className="example-field">
-                      <span className="example-label">ข้อมูลนำเข้า</span>
-                      <pre className="example-pre">{input}</pre>
-                    </div>
-                    <div className="example-field">
-                      <span className="example-label">ผลลัพธ์ที่คาดหวัง</span>
-                      <pre className="example-pre">{expected_output}</pre>
-                    </div>
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
+          <ProblemDetails constraints={problem.constraints} examples={problem.visible_examples} />
 
           <Tutor
             key={problem.id}
@@ -410,7 +382,47 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   );
 }
 
-export function AttemptResult({ title, operation, onSessionExpired, practice }: {
+export function ProblemDetails({ constraints, examples, heading: Heading = "h2" }: {
+  constraints: string; examples: Problem["visible_examples"]; heading?: "h2" | "h4";
+}) {
+  return (
+    <>
+      {constraints && (
+        <div className="detail-section">
+          <Heading>ข้อจำกัด</Heading>
+          <div className="constraint-box">{constraints}</div>
+        </div>
+      )}
+
+      <div className="detail-section">
+        <Heading>ตัวอย่างที่เปิดเผย</Heading>
+        {examples.length === 0 ? (
+          <p className="page-subtitle">ยังไม่มีตัวอย่างสำหรับโจทย์นี้</p>
+        ) : (
+          examples.map(({ input, expected_output }, index) => (
+            <article className="example-card" key={index}>
+              <div className="example-card-head">ตัวอย่าง {index + 1}</div>
+              <div className="example-grid">
+                <div className="example-field">
+                  <span className="example-label">ข้อมูลนำเข้า</span>
+                  <pre className="example-pre">{input}</pre>
+                </div>
+                <div className="example-field">
+                  <span className="example-label">ผลลัพธ์ที่คาดหวัง</span>
+                  <pre className="example-pre">{expected_output}</pre>
+                </div>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+    </>
+  );
+}
+
+export function AttemptResult({ title, operation, onSessionExpired, practice, advice = true }: {
+  /** The study withholds advice on failed attempts because it counts as help. */
+  advice?: boolean;
   practice?: { skillId?: number; openLesson: () => void };
   title: string; onSessionExpired: () => void;
   operation: { attempt?: Omit<Attempt, "problem_id">; sending: boolean; error?: unknown; resume: () => void };
@@ -418,7 +430,8 @@ export function AttemptResult({ title, operation, onSessionExpired, practice }: 
   const { attempt, sending, error, resume } = operation;
   const expired = error instanceof ApiError && error.status === 401;
   const tone = attempt ? statusTone(attempt.status) : sending ? "running" : error != null ? "error" : "idle";
-  const guidance = attempt ? statusGuidance(attempt.status) : null;
+  const failed = attempt !== undefined && !isPending(attempt) && !["accepted", "judging_error"].includes(attempt.status);
+  const guidance = attempt && (advice || !failed) ? statusGuidance(attempt.status) : null;
   const showStepper = sending || attempt !== undefined;
 
   return (
