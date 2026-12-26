@@ -86,7 +86,7 @@ test("reveals three steps in order, charges the first and keeps focus on the new
 for (const [name, result, text] of [
   ["a passing submission", { status: "accepted", visible_results: [{ example: 1, status: "accepted", stdout: "5" }] }, "โค้ดนี้ผ่านแล้ว"],
   ["a compile error", { status: "compile_error", visible_results: [] }, "โค้ดยังคอมไพล์ไม่ผ่าน"],
-  ["a judge failure", { status: "judging_error", visible_results: [] }, "ระบบตรวจไม่สำเร็จ"],
+  ["a judge failure", { status: "judging_error", visible_results: [] }, "ระบบตรวจไม่สำเร็จ กรุณาส่งตรวจอีกครั้ง"],
   ["only hidden failures", { visible_results: [{ example: 1, status: "accepted", stdout: "5" }] }, "ตัวอย่างที่เปิดเผยผ่านทั้งหมด"],
 ] as [string, Partial<Attempt>, string][]) {
   test(`explains why there is no AI hint after ${name}`, async ({ page }) => {
@@ -103,7 +103,7 @@ test("points to prepared hints when the program is unsupported", async ({ page }
   await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
   await page.getByRole("checkbox", { name: /ยินยอมให้ส่งโค้ดนี้/ }).check();
   await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
-  await expect(page.getByText("AI ยังช่วยโค้ดแบบนี้ไม่ได้")).toBeVisible();
+  await expect(page.getByText("AI ช่วยโค้ดนี้ไม่ได้")).toBeVisible();
 });
 
 test("keeps paid steps after a new submission and after a reload", async ({ page }) => {
