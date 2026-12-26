@@ -143,6 +143,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
     attemptCode === code && attempt?.language === language && !isPending(attempt) ? [attempt] : [],
   );
   const feedbackAttempt = matchingAttempts.find((attempt) => attempt.visible_results.length > 0)?.id;
+  const codeHelp = language === "cpp" && capability.data?.code_help_languages?.includes("cpp") === true;
 
   function saveDraft(value: string) {
     const next: Draft = { code: value };
@@ -254,15 +255,17 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             onQuota={reportQuota}
           />
 
-          {capability.data?.chat === true && (
+          {(codeHelp || capability.data?.chat === true) && (
             <TutorChat
+              key={`${problem.id}-${profile?.id}-${codeHelp}`}
+              codeHelp={codeHelp}
               problemId={problem.id}
               profile={profile}
               onSignIn={onSignIn}
               onSessionExpired={onSessionExpired}
               language={language}
               code={code}
-              attemptId={matchingAttempts[0]?.id}
+              attemptId={codeHelp ? matchingAttempts.find((a) => a.kind === "submission")?.id : matchingAttempts[0]?.id}
               quota={quota}
               onQuota={reportQuota}
             />
