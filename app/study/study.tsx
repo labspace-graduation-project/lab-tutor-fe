@@ -9,6 +9,7 @@ import {
 } from "../api";
 import { ApiNotice, useApiData } from "../api-ui";
 import { CodeEditor, useEditorMode } from "../code-editor";
+import { names as hintNames } from "../code-steps";
 import { Brand } from "../navigation";
 import { AttemptResult, ProblemDetails } from "../workspace";
 
@@ -253,6 +254,7 @@ function useStudyAttempt(phase: StudyPhase, kind: AttemptKind, latest: string | 
     attempt, sending, error: error ?? sendError,
     busy: sending || (attempt !== undefined && isPending(attempt)),
     resume: () => setError(undefined),
+    showHints: (id: string, hints: string[]) => setAttempt((now) => now?.id === id ? { ...now, hints } : now),
     start: (code: string) => {
       // Reusing the key after a lost reply returns the same attempt instead of spending another submission.
       const request = lastRequest.current?.code === code ? lastRequest.current : { code, id: crypto.randomUUID() };
@@ -275,6 +277,8 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
   const key = draftKey(userId, phase);
   const task = useApiData(useCallback((signal: AbortSignal) => api.studyTask(phase, signal), [phase]), open);
   const [draft, setDraft] = useState(() => storage((store) => store.getItem(key)));
+  // Hints belong to the submitted code, so later edits must not replace it.
+  const [submitted, setSubmitted] = useState<string>();
   const mode = useEditorMode();
   const taskError = task.error;
 
@@ -317,7 +321,7 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
               onClick={() => run.start(code)}>รันตัวอย่าง</button>
             <button type="button" className="primary-button"
               disabled={cannotSend || submission.busy || session.submissions_left === 0}
-              onClick={() => submission.start(code)}>ส่งตรวจ</button>
+              onClick={() => { setSubmitted(code); submission.start(code); }}>ส่งตรวจ</button>
             <button type="button" className="ghost-button" disabled={action.pending}
               onClick={() => {
                 if (!window.confirm("จบรอบนี้แล้วจะส่งเพิ่มหรือกลับมาแก้ไม่ได้ ต้องการจบหรือไม่?")) return;
@@ -340,7 +344,42 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action }:
           <ul>{labels.map((item) => <li key={item.code}>{item.label}</li>)}</ul>
         </div>
       )}
+      {open && session.code_help && submission.attempt && !submission.busy && (
+        <Hints key={submission.attempt.id} attempt={submission.attempt} source={submitted ?? code}
+          show={submission.showHints} onRefused={onRefused} />
+      )}
     </>
+  );
+}
+
+const failedExample = ["wrong_answer", "runtime_error", "time_limit"];
+
+/** Three AI steps for the last submission, one at a time. The server keeps the order and the shown steps. */
+function Hints({ attempt, source, show, onRefused }: {
+  attempt: StudyAttempt; source: string; show: (id: string, hints: string[]) => void; onRefused: (error: unknown) => void;
+}) {
+  const { pending, error, run } = useAction();
+  useEffect(() => { if (error != null) onRefused(error); }, [error, onRefused]);
+  const hints = attempt.hints ?? [];
+  const next = hints.length + 1;
+  const status = error instanceof ApiError ? error.status : 0;
+  if (attempt.status === "compile_error" || !attempt.visible_results.some((row) => failedExample.includes(row.status))) return null;
+  return (
+    <div className="detail-section">
+      <h3>คำใบ้ AI จากโค้ดที่ส่งตรวจล่าสุด</h3>
+      <p>AI อาจชี้ผิดบรรทัดได้ ใช้เป็นจุดเริ่มตรวจ แล้วเทียบกับโจทย์ด้วยตัวเอง</p>
+      <ol aria-live="polite" style={{ display: "grid", gap: 10, listStyle: "none" }}>
+        {hints.map((hint, index) => <li key={index}><strong>{index + 1}. {hintNames[index]}</strong><br />{hint}</li>)}
+      </ol>
+      {next <= hintNames.length && (
+        <div><button type="button" className="secondary-button btn-sm" disabled={pending}
+          onClick={() => void run((signal) => api.studyHint(attempt.id, next, source, signal),
+            (result) => show(attempt.id, result.hints))}>
+          {pending ? "กำลังขอคำใบ้…" : `ดูขั้นที่ ${next}: ${hintNames[next - 1]}`}</button></div>
+      )}
+      {status === 422 ? <p role="status">AI ช่วยโค้ดนี้ไม่ได้ ลองส่งตรวจโค้ดล่าสุดอีกครั้ง หรือตรวจต่อด้วยตัวเอง</p>
+        : error != null && <ApiNotice error={error} />}
+    </div>
   );
 }
 

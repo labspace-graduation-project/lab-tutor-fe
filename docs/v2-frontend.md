@@ -23,7 +23,7 @@ For the follow-up, show the server-provided window and instructions permitting C
 
 The backend owns eligibility, five-submission accounting, close timestamps, follow-up timing and access controls. Confirm the dedicated study endpoints and payloads before wiring the UI. Do not route study tasks through the public catalog. The browser communicates only with FastAPI for app data and judging.
 
-The page is at `/study`. The main menu does not link to it. It uses the [backend study routes](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/private-study-backend.md#study-routes). A tab keeps only the participant's own draft, and removes it when the round closes or access is lost. The time left is a guide. Only the server closes a round. Result cards leave out the usual advice on failed attempts, because it counts as help. Study code help and the approved consent texts are not included yet.
+The page is at `/study`. The main menu does not link to it. It uses the [backend study routes](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/private-study-backend.md#study-routes). A tab keeps only the participant's own draft, and removes it when the round closes or access is lost. The time left is a guide. Only the server closes a round. Result cards leave out the usual advice on failed attempts, because it counts as help. The first round offers the three AI steps for a submission that failed a visible example, only while the server reports `code_help`. The approved consent texts are not included yet.
 
 ### Synthetic browser scenarios
 

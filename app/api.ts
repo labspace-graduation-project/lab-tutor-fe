@@ -39,14 +39,14 @@ export type StudyConsents = {
 export type StudySession = {
   state: "locked" | "ready" | "missed" | "open" | "finish" | "expired" | "passed" | "interrupted";
   started_at?: string; deadline_at?: string; closed_at?: string | null; submissions_left?: number;
-  latest?: Partial<Record<AttemptKind, string>>;
+  code_help?: boolean; latest?: Partial<Record<AttemptKind, string>>;
 };
 export type StudyTask = {
   title: string; statement: string; constraints: string; starter_code: string;
   visible_examples: { input: string; expected_output: string }[];
 };
 export type StudyAttempt = Omit<Attempt, "problem_id" | "diagnostics"> & {
-  phase: StudyPhase; submissions_left: number; misconceptions?: { code: string; label: string }[];
+  phase: StudyPhase; submissions_left: number; misconceptions?: { code: string; label: string }[]; hints?: string[];
 };
 export type Hint = {
   problem_id: number; level: number; hint: string; source: "authored" | "fallback" | "qwen"; quota_remaining?: number;
@@ -193,6 +193,8 @@ export const api = {
   studyTask: (phase: StudyPhase, signal: AbortSignal) => request<StudyTask>(`/study/${phase}/task`, signal),
   queueStudy: (phase: StudyPhase, kind: AttemptKind, source_code: string, request_id: string, signal: AbortSignal) =>
     request<StudyAttempt>(`/study/${phase}/${kind === "run" ? "runs" : "submissions"}`, signal, "POST", { source_code, request_id }),
+  studyHint: (id: string, level: number, source_code: string, signal: AbortSignal) =>
+    request<{ hints: string[] }>(`/study/attempts/${encodeURIComponent(id)}/hints`, signal, "POST", { level, source_code }),
   studyAttempt: (id: string, signal: AbortSignal) =>
     request<StudyAttempt>(`/study/attempts/${encodeURIComponent(id)}`, signal),
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
