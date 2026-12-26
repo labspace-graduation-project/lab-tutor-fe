@@ -10,6 +10,8 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+- [x] **Figma verified** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · Match the shipped v1.1.0 frontend in a separate [Figma design file](https://www.figma.com/design/4KIv07DqVfZVyC3w0FOzDG). Verified nine editable desktop and mobile frames against release commit `50f9fb7`, including the landing page, catalog, public and offline workspaces, offline progress, and password sign-in. The cover is tagged v1.1.0 and Figma version `2434848511493007311` is saved. Public and offline sample data were used.
+
 - [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Production build, typecheck, full lint, diff checks and nine new Playwright checks passed across Chromium, Firefox and WebKit. Fixtures covered all three prepared levels, explicit requests after a failed Submit, 503 retry, saved history, no editor context and C++ help quota at zero. Draft checks covered refresh, language and account isolation, cancellation and confirmed clearing. The documented staging service advertised chat and the Qwen pilot as disabled and omitted practice and code help. Live practice verification remains open.
 
 #### Lab feedback and browser checks
@@ -65,7 +67,7 @@ In Progress. The February agreement supersedes the earlier Today entry below. Re
 - [ ] [GRA-17](https://linear.app/graduate-project-ai-tutor/issue/GRA-17) **In Progress** · Catalog page and filters survive lab visits. Filters are labeled page-only and empty later pages offer Previous. Verified filtered page two on return.
 - [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · History and recommendations have Thai loading, retry and empty states. Verified independent retries and Previous from an empty history page.
 
-`fix/student-navigation-and-progress` · Reviewed diff, lint, typecheck, production build and 51 Playwright cases passed across Chromium, Firefox and WebKit with mocked APIs. Pending owner review and live FastAPI verification.
+`fix/student-navigation-and-progress` · Reviewed diff, lint, typecheck, production build and 51 Playwright cases passed across Chromium, Firefox and WebKit with mocked APIs. Merged [#46](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/46) at `a3575e1` and [#47](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/47) at `d4377b3` into `develop`. All 60 combined Playwright cases passed locally on the merged tree. Live FastAPI verification remains open.
 
 ## V2 plan
 
