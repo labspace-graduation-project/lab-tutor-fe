@@ -3,10 +3,11 @@ import type { Attempt } from "../app/api";
 
 const first = "0b8f6c1e-0000-4000-8000-000000000001";
 const texts = ["ลองอธิบายแนวคิดของลูป", "ลองดูบรรทัด 3", "จดค่าของตัวแปรแต่ละรอบ"];
-type Sent = { hint_level: number; request_id: string; attempt_id: string; message: string; mode: string };
+type Sent = { source_code?: string; hint_level: number; request_id: string; attempt_id: string; message: string; mode: string };
 
 async function open(page: Page, result: Partial<Attempt> = {}, fail: (body: Sent, count: number) => number | undefined = () => undefined) {
   const sent: Sent[] = [];
+  let submissions = 0;
   const done: Sent[] = [];
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
@@ -25,7 +26,7 @@ async function open(page: Page, result: Partial<Attempt> = {}, fail: (body: Sent
     }
     if (path === "/submissions" && post) {
       return route.fulfill({ status: 202, json: {
-        id: first, problem_id: 1, kind: "submission", language: "cpp", status: "wrong_answer",
+        id: `0b8f6c1e-0000-4000-8000-00000000000${++submissions}`, problem_id: 1, kind: "submission", language: "cpp", status: "wrong_answer",
         visible_results: [{ example: 1, status: "wrong_answer", stdout: "6" }], hidden_summary: { passed: 0, total: 2 }, ...result,
       } });
     }
@@ -45,12 +46,15 @@ async function open(page: Page, result: Partial<Attempt> = {}, fail: (body: Sent
     }
     return route.fulfill({ status: 404, json: { detail: "x" } });
   });
+  await enter(page);
+  return sent;
+}
+
+async function enter(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "ดูรายวิชาและโจทย์", exact: true }).first().click();
   await page.getByRole("button", { name: /หลักสูตรทดสอบ/ }).click();
   await page.getByRole("button", { name: /ผลรวม/ }).click();
   await page.getByLabel("ภาษา").first().selectOption("cpp");
-  return sent;
 }
 
 test("reveals three steps in order, charges the first and keeps focus on the new step", async ({ page }) => {
@@ -74,12 +78,15 @@ test("reveals three steps in order, charges the first and keeps focus on the new
   expect(sent.map((body) => body.hint_level)).toEqual([1, 1, 2, 3]);
   expect(sent[0].request_id).toBe(sent[1].request_id);
   expect(new Set(sent.map((body) => body.request_id)).size).toBe(3);
+  expect(sent.map((body) => "source_code" in body)).toEqual([true, true, false, false]);
+  await expect(page.getByText("คำตอบ AI คงเหลือ 9 ครั้ง")).toBeVisible();
   expect(sent.every((body) => body.mode === "code" && body.message === "ขอคำใบ้" && body.attempt_id === first)).toBe(true);
 });
 
 for (const [name, result, text] of [
   ["a passing submission", { status: "accepted", visible_results: [{ example: 1, status: "accepted", stdout: "5" }] }, "โค้ดนี้ผ่านแล้ว"],
   ["a compile error", { status: "compile_error", visible_results: [] }, "โค้ดยังคอมไพล์ไม่ผ่าน"],
+  ["a judge failure", { status: "judging_error", visible_results: [] }, "ระบบตรวจไม่สำเร็จ"],
   ["only hidden failures", { visible_results: [{ example: 1, status: "accepted", stdout: "5" }] }, "ตัวอย่างที่เปิดเผยผ่านทั้งหมด"],
 ] as [string, Partial<Attempt>, string][]) {
   test(`explains why there is no AI hint after ${name}`, async ({ page }) => {
@@ -97,4 +104,29 @@ test("points to prepared hints when the program is unsupported", async ({ page }
   await page.getByRole("checkbox", { name: /ยินยอมให้ส่งโค้ดนี้/ }).check();
   await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
   await expect(page.getByText("AI ยังช่วยโค้ดแบบนี้ไม่ได้")).toBeVisible();
+});
+
+test("keeps paid steps after a new submission and after a reload", async ({ page }) => {
+  const sent = await open(page);
+  await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+  await page.getByRole("checkbox", { name: /ยินยอมให้ส่งโค้ดนี้/ }).check();
+  await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
+  await expect(page.getByText(texts[0])).toBeVisible();
+  await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+  await expect(page.getByText("คำใบ้จากโค้ดที่ส่งครั้งก่อน")).toBeVisible();
+  await expect(page.getByText(texts[0])).toBeVisible();
+  await expect(page.getByRole("button", { name: /ขอคำใบ้ \(/ })).toBeEnabled();
+  await enter(page);
+  await page.getByRole("button", { name: "ดูขั้นที่ 2: จุดที่ควรดู" }).click();
+  await expect(page.getByText(texts[1])).toBeVisible();
+  expect(sent.map((body) => [body.attempt_id, body.hint_level])).toEqual([[first, 1], [first, 2]]);
+});
+
+test("does not promise a free failure when the outcome is unknown", async ({ page }) => {
+  await open(page, {}, () => 500);
+  await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+  await page.getByRole("checkbox", { name: /ยินยอมให้ส่งโค้ดนี้/ }).check();
+  await page.getByRole("button", { name: /ขอคำใบ้ \(/ }).click();
+  await expect(page.getByText("ยังไม่ทราบผลคำขอ")).toBeVisible();
+  await expect(page.getByText("ครั้งนี้ไม่หักจำนวนคำตอบ")).toHaveCount(0);
 });

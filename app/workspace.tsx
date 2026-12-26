@@ -264,6 +264,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
               onSessionExpired={onSessionExpired}
               code={code}
               submission={matchingAttempts.find((item) => item.kind === "submission")}
+              judging={submission.busy}
               quota={quota}
               onQuota={reportQuota}
             />
