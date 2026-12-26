@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { api, difficultyLabel, languageLabel, type Profile, type Progress, type Recommendation } from "./api";
+import { api, difficultyLabel, languageLabel, pageSize, type Profile, type Progress, type Recommendation } from "./api";
 import { ApiNotice, Pagination, useApiData } from "./api-ui";
 import {
   ArrowLeftIcon, ArrowRightIcon, BarChartIcon, BookOpenIcon, CheckCircleIcon, CheckIcon,
@@ -67,6 +67,15 @@ export function Catalog({ courseId, courseTitle, selectCourse, openProblem, solv
   );
 }
 
+function EndOfCatalog({ offset, paginate }: { offset: number; paginate: (offset: number) => void }) {
+  return (
+    <div className="panel panel-padded">
+      <p role="status">ไม่มีรายการเพิ่มเติม</p>
+      <Pagination offset={offset} count={0} change={paginate} />
+    </div>
+  );
+}
+
 function CourseList({ offset, paginate, select, onDemo }: {
   offset: number;
   paginate: (offset: number) => void;
@@ -89,6 +98,9 @@ function CourseList({ offset, paginate, select, onDemo }: {
         </div>
       </div>
     );
+  }
+  if (offset > 0 && data?.length === 0) {
+    return <EndOfCatalog offset={offset} paginate={paginate} />;
   }
   if (!data || data.length === 0) {
     return (
@@ -159,6 +171,9 @@ function ProblemListPage({ id, offset, paginate, openProblem, solved }: {
 
   if (!data && error == null) return <CardSkeleton count={4} />;
   if (error != null) return <div className="panel panel-padded"><ApiNotice error={error} retry={retry} /></div>;
+  if (offset > 0 && data?.length === 0) {
+    return <EndOfCatalog offset={offset} paginate={paginate} />;
+  }
   if (!data || data.length === 0) {
     return (
       <div className="panel">
@@ -184,6 +199,7 @@ function ProblemListPage({ id, offset, paginate, openProblem, solved }: {
           <h2 id="lab-list-title" style={{ fontSize: "var(--text-md)", fontWeight: 700 }}>
             โจทย์ฝึกปฏิบัติ ({shown.length})
           </h2>
+          <small>ตัวกรองใช้กับโจทย์ในหน้านี้เท่านั้น</small>
         </div>
         <div className="filter-field">
           <label htmlFor="filter-topic">หัวข้อ</label>
@@ -260,7 +276,7 @@ function ProblemListPage({ id, offset, paginate, openProblem, solved }: {
         </div>
       )}
 
-      {(offset > 0 || data.length === 25) && (
+      {(offset > 0 || data.length === pageSize) && (
         <div style={{ padding: "0 20px 16px" }}>
           <Pagination offset={offset} count={data.length} change={paginate} />
         </div>
@@ -380,13 +396,13 @@ export function StudentProgress({ profile, progress, recommendations, openProble
                   </div>
                   {!recommendations.data ? (
                     recommendations.error != null
-                      ? <ApiNotice error={recommendations.error} retry={recommendations.retry} />
-                      : <CardSkeleton count={2} />
+                      ? <ApiNotice error={recommendations.error} retry={recommendations.retry} retryLabel="โหลดโจทย์แนะนำอีกครั้ง" />
+                      : <div role="status"><span>กำลังโหลดโจทย์แนะนำ…</span><CardSkeleton count={2} /></div>
                   ) : recommendations.data.length === 0 ? (
                     <EmptyState
                       icon={<SparklesIcon size={22} />}
                       title="ยังไม่มีโจทย์แนะนำในตอนนี้"
-                      description="ลองฝึกโจทย์ในรายวิชาเพิ่มเติมเพื่อให้ระบบแนะนำขั้นถัดไป"
+                      description="เลือกโจทย์ที่สนใจจากเมนูรายวิชาเพื่อฝึกต่อได้เลย"
                     />
                   ) : (
                     <div className="problem-list" style={{ marginInline: -8 }}>
@@ -445,13 +461,14 @@ function AttemptHistoryPage({ offset, paginate }: { offset: number; paginate: (o
       </div>
       {!data ? (
         error != null
-          ? <div style={{ padding: 20 }}><ApiNotice error={error} retry={retry} /></div>
-          : <div style={{ padding: 20 }}><CardSkeleton count={2} /></div>
+          ? <div style={{ padding: 20 }}><ApiNotice error={error} retry={retry} retryLabel="โหลดประวัติอีกครั้ง" /></div>
+          : <div role="status" style={{ padding: 20 }}><span>กำลังโหลดประวัติการตรวจ…</span><CardSkeleton count={2} /></div>
       ) : data.length === 0 ? (
         <EmptyState
           icon={<ClockIcon size={22} />}
-          title="ยังไม่มีประวัติการตรวจในหน้านี้"
-          description="เมื่อคุณรันตัวอย่างหรือส่งโค้ดตรวจ รายการล่าสุดจะปรากฏที่นี่"
+          title={offset ? "ไม่มีประวัติเพิ่มเติม" : "ยังไม่มีประวัติการตรวจ"}
+          description={offset ? "กลับไปดูผลตรวจในหน้าก่อนหน้า" : "เมื่อคุณรันตัวอย่างหรือส่งโค้ดตรวจ รายการล่าสุดจะปรากฏที่นี่"}
+          action={<Pagination offset={offset} count={0} change={paginate} />}
         />
       ) : (
         <>
@@ -471,7 +488,7 @@ function AttemptHistoryPage({ offset, paginate }: { offset: number; paginate: (o
               </div>
             ))}
           </div>
-          {(offset > 0 || data.length === 25) && (
+          {(offset > 0 || data.length === pageSize) && (
             <div style={{ padding: "0 20px 16px" }}>
               <Pagination offset={offset} count={data.length} change={paginate} />
             </div>

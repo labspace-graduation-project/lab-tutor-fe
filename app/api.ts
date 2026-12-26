@@ -17,7 +17,9 @@ export type Problem = ProblemSummary & {
   starter_code: { language: Language; code: string }[];
   visible_examples: { input: string; expected_output: string }[];
 };
+export type Diagnostic = { skill_id: number; code: string; lesson_available: boolean; label: string };
 export type Attempt = {
+  diagnostics?: Diagnostic[];
   id: string;
   problem_id: number;
   kind: AttemptKind;
@@ -33,7 +35,7 @@ export type Hint = {
 export type HintSelection = {
   level: number; language: Language; source_code?: string; attempt_id?: string; request_id?: string;
 };
-export type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean; chat?: boolean; practice?: boolean };
+export type TutorCapabilities = { qwen_cpp_pilot: boolean; legacy?: boolean; chat?: boolean; practice?: boolean; code_help_languages?: Language[] };
 export type PracticeSkill = { id: number; name: string; lab_problem_id: number };
 export type CheckItem = { id: number; kind: "predict_output" | "trace"; prompt: string; code?: string | null };
 export type PracticeFeedback = { correct: boolean; explanation: string };
@@ -42,6 +44,7 @@ export type MicroLesson = {
   id: number; position: number; title: string; objective: string; body: string; exercise: { prompt: string };
 };
 export type ChatRequest = {
+  mode?: "code" | "discuss";
   message: string; language: Language; request_id: string; source_code?: string; attempt_id?: string;
 };
 type ChatHistory = {

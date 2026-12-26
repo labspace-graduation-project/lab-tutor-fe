@@ -12,6 +12,18 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 - [x] **Figma verified** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · Match the shipped v1.1.0 frontend in a separate [Figma design file](https://www.figma.com/design/4KIv07DqVfZVyC3w0FOzDG). Verified nine editable desktop and mobile frames against release commit `50f9fb7`, including the landing page, catalog, public and offline workspaces, offline progress, and password sign-in. The cover is tagged v1.1.0 and Figma version `2434848511493007311` is saved. Public and offline sample data were used.
 
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Production build, typecheck, full lint, diff checks and nine new Playwright checks passed across Chromium, Firefox and WebKit. Fixtures covered all three prepared levels, explicit requests after a failed Submit, 503 retry, saved history, no editor context and C++ help quota at zero. Draft checks covered refresh, language and account isolation, cancellation and confirmed clearing. The documented staging service advertised chat and the Qwen pilot as disabled and omitted practice and code help. Live practice verification remains open.
+
+#### Lab feedback and browser checks
+
+Production build, typecheck and full lint passed. The first 36 checks passed locally and in CI. With C++ help included, 41 of 42 checks passed in parallel. One WebKit skill-check click timed out. All 14 WebKit checks passed when rerun in isolation.
+
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Added mobile tab arrow/Home/End navigation and focus checks. Run, Submit, results, lesson focus and reflow passed at 320 px and 640 px with 200% root text at 640 px. Actual browser zoom and assistive technology checks remain open.
+- [ ] [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) **In Progress** · Desktop and phone-width session restoration, profile and logout passed with synthetic sessions. Staging redirects to Vercel authentication and the Vercel fetch of /api/v1/me returned 401. Live Google sign-in and real-device verification require an approved account.
+- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Included the approved capability-gated C++ help changes. Six Playwright checks passed across three engines covering consent, absence of the capability, 503 retry with the same request ID, and exhausted quota. Live model verification remains open.
+- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **In Progress** · Added regression checks for skip, retry with the same request ID, lesson completion and draft preservation in both languages. All three browser engines passed with fixtures. Live verification requires reviewed content.
+- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · Implemented gated labels for completed Submit results with matching lesson navigation. Verified Run suppression, disabled practice, absent diagnostics and mobile lesson focus using fixtures. Live backend integration and private study work remain open.
+
 - [ ] **In Progress** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · The Lab Tutor naming change from f50e9a8 uses one shared brand label and updates the browser titles. The diff check passed and no uses of the old name remain in the frontend. Review, browser checks, and integration are tracked in [PR #43](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/43).
 
 - [ ] **In Progress** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Add a signed-in student profile using the existing FastAPI account fields. Move password setup and Google linking to the profile and preserve their current availability rules. Implemented in [PR #42](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/42). Production build, typecheck, scoped lint, diff checks, and 12 Playwright checks across Chromium, Firefox, and WebKit passed. [Browser CI](https://github.com/labspace-graduation-project/lab-tutor-fe/actions/runs/50577757586) passed. Fixture checks cover mobile keyboard navigation, guest visibility, missing account fields, and profile-only account controls. Review approved for integration into `develop`. Keep GRA-16 open for live Google and email account verification.
@@ -48,6 +60,14 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 ### [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) — February lab integration
 
 In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
+
+### Student navigation and progress
+
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Demo and live labs now share keyboard tabs. Verified focus, panel switching, 320 px reflow and polite result markup. Actual zoom and screen-reader output remain unverified.
+- [ ] [GRA-17](https://linear.app/graduate-project-ai-tutor/issue/GRA-17) **In Progress** · Catalog page and filters survive lab visits. Filters are labeled page-only and empty later pages offer Previous. Verified filtered page two on return.
+- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · History and recommendations have Thai loading, retry and empty states. Verified independent retries and Previous from an empty history page.
+
+`fix/student-navigation-and-progress` · Reviewed diff, lint, typecheck, production build and 51 Playwright cases passed across Chromium, Firefox and WebKit with mocked APIs. Merged [#46](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/46) at `a3575e1` and [#47](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/47) at `d4377b3` into `develop`. All 60 combined Playwright cases passed locally on the merged tree. Live FastAPI verification remains open.
 
 ## V2 plan
 

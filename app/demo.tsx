@@ -5,7 +5,7 @@ import {
   ArrowRightIcon, BarChartIcon, BookOpenIcon, CheckCircleIcon, CodeIcon, LightbulbIcon,
   LogOutIcon, PlayIcon, SendIcon, ShieldIcon, SparklesIcon,
 } from "./icons";
-import { Brand, Navigation, type Screen } from "./navigation";
+import { Brand, Navigation, WorkspaceTabs, type Screen } from "./navigation";
 import { AttemptStepper, ExpandableLog, ProgressBar, StatusBadge } from "./ui";
 
 type Language = "C17" | "C++17";
@@ -77,28 +77,9 @@ export default function Demo({ onExit }: { onExit: () => void }) {
           )}
           {screen === "lab" && (
             <>
-              <div className="workspace-mobile-tabs" role="tablist" aria-label="สลับมุมมอง">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mobileTab === "problem"}
-                  className={mobileTab === "problem" ? "is-active" : undefined}
-                  onClick={() => setMobileTab("problem")}
-                >
-                  โจทย์และคำใบ้
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mobileTab === "editor"}
-                  className={mobileTab === "editor" ? "is-active" : undefined}
-                  onClick={() => setMobileTab("editor")}
-                >
-                  โค้ดและผลตรวจ
-                </button>
-              </div>
+              <WorkspaceTabs mobileTab={mobileTab} setMobileTab={setMobileTab} />
               <main className={`workspace-layout mobile-tab-${mobileTab}`}>
-                <section className="problem-pane" aria-labelledby="problem-title">
+                <section id="problem-pane" className="problem-pane" aria-labelledby="problem-title">
                   <div className="problem-header">
                     <div className="problem-tags">
                       <span className="tag-chip">LAB 01 · อาร์เรย์</span>
@@ -167,7 +148,7 @@ export default function Demo({ onExit }: { onExit: () => void }) {
                   </aside>
                 </section>
 
-                <section className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
+                <section id="editor-pane" className="editor-pane" aria-label="พื้นที่เขียนและทดสอบโค้ด">
                   <div className="editor-toolbar">
                     <div className="editor-toolbar-group">
                       <CodeIcon size={16} style={{ color: "var(--brand)" }} />
