@@ -154,3 +154,46 @@ for (const width of [390, 1280]) {
     await expect(profile).toHaveCount(0);
   });
 }
+
+test("only offers code help for advertised C++ with consent and a retry-safe quota", async ({ page }) => {
+  await mockStudent(page, { code_help_languages: ["cpp"] });
+  const bodies: { request_id: string; language: string; mode: string }[] = [];
+  await page.route("**/problems/3/chat", (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ json: { messages: [], quota_remaining: 1 } });
+    }
+    bodies.push(route.request().postDataJSON());
+    return bodies.length === 1
+      ? route.fulfill({ status: 503, json: {} })
+      : route.fulfill({ json: { reply: "ลองตรวจขอบเขต", quota_remaining: 0 } });
+  });
+  await openLab(page);
+  const help = page.getByRole("heading", { name: "ถาม AI เกี่ยวกับโค้ด C++" });
+  await expect(page.getByRole("button", { name: "เช็กทักษะ", exact: true })).toBeVisible();
+  await expect(help).toHaveCount(0);
+  await page.locator("#language").selectOption("cpp");
+  await expect(help).toBeVisible();
+  await page.getByLabel(/คำถามของคุณ/).fill("ช่วยชี้จุดที่ควรทบทวน");
+  const send = page.getByRole("button", { name: "ส่งคำถาม" });
+  await expect(send).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Modal/ }).check();
+  await send.click();
+  const retry = page.getByRole("button", { name: "ลองส่งอีกครั้ง" });
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("คำตอบ AI คงเหลือ 1 ครั้ง", { exact: true })).toBeVisible();
+  await retry.click();
+  await expect(page.getByText("ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว")).toBeVisible();
+  await expect(send).toBeDisabled();
+  expect(bodies).toHaveLength(2);
+  expect(bodies[0]).toMatchObject({ language: "cpp", mode: "code", source_code: "// C++ draft" });
+  expect(bodies[0].request_id).toBeTruthy();
+  expect(bodies[1]).toEqual(bodies[0]);
+});
+
+test("hides C++ help when the capability is absent", async ({ page }) => {
+  await mockStudent(page);
+  await openLab(page);
+  await page.locator("#language").selectOption("cpp");
+  await expect(page.getByRole("button", { name: "เช็กทักษะ", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ถาม AI เกี่ยวกับโค้ด C++" })).toHaveCount(0);
+});
