@@ -22,3 +22,18 @@ Reuse the editor and judge with the private tasks and server authorization descr
 For the follow-up, show the server-provided window and instructions permitting C++ reference documentation. Offer Run, Submit and standard judge feedback. Omit hints, tutor chat, help history and misconception feedback during the session. Respect the shared session limit and submission budget, and distinguish awaiting judging, complete, missed and interrupted states. When access is lost, clear private views and show no discarded provider feedback.
 
 The backend owns eligibility, five-submission accounting, close timestamps, follow-up timing and access controls. Confirm the dedicated study endpoints and payloads before wiring the UI. Do not route study tasks through the public catalog. The browser communicates only with FastAPI for app data and judging.
+
+### Synthetic browser scenarios
+
+Use [session fixtures](../tests/fixtures/study.json) for rehearsal against the sibling FastAPI `app/api/study.py` and `app/repositories/study.py`. Each entry supplies the HTTP status and JSON body for a browser route mock. These are planned checks for the dedicated workspace.
+
+| Scenario | Mock sequence | Browser expectation |
+| --- | --- | --- |
+| Follow-up help lock | GET `/study/follow_up` returns locked, then ready. POST to its `/start` returns open. | Allow starting only when ready. In the open C++ session, omit all tutor controls, history and diagnoses. Check that no help requests fire. |
+| Refresh and expiry | Repeat start with open, then return expired from GET at the deadline. | Keep the original deadline. Stop Run and Submit and distinguish expiry from a missed start. |
+| Missed window | GET returns missed at 96 hours after initial close for an unstarted follow-up. | Show the missed window and prevent start. |
+| Interruption | GET returns interrupted for the initial session, then locked for follow-up. | Stop attempts and keep follow-up unavailable. |
+| Consent loss | After open, GET returns denied. Resolve a previously delayed response afterwards. | Clear private content, suppress late feedback and retain access to consent management. |
+| Pending judging | Await the private judging contract before mocking this response. | Show waiting separately from completion. Refresh from server state and prevent duplicate charges against the submission budget. |
+
+The rehearsal session endpoint provides timing and access. Private judging, task delivery and budget payloads still need confirmation before these scenarios can run end to end.

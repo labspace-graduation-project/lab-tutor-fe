@@ -158,10 +158,15 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
         <ol className="chat-log" style={{ listStyle: "none", margin: 0, maxHeight: "none" }}>
           {shown.map((step) => (
             <li key={step.level} className="chat-bubble is-tutor">
-              <h3 className="chat-bubble-role" tabIndex={-1} ref={step === steps.at(-1) ? newest : undefined}>
+              <h3
+                className="chat-bubble-role"
+                tabIndex={-1}
+                aria-describedby={`hint-${id}-${step.level}`}
+                ref={step === steps.at(-1) ? newest : undefined}
+              >
                 {step.level}. {names[step.level - 1]}
               </h3>
-              {step.text}
+              <span id={`hint-${id}-${step.level}`}>{step.text}</span>
             </li>
           ))}
         </ol>

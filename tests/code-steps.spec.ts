@@ -68,10 +68,15 @@ test("reveals three steps in order, charges the first and keeps focus on the new
   await expect(page.getByText("ครั้งนี้ไม่หักจำนวนคำตอบ")).toBeVisible();
   await ask.click();
   await expect(page.getByRole("heading", { name: "1. แนวคิด" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "1. แนวคิด" })).toHaveAccessibleDescription(texts[0]);
   await expect(page.getByText(texts[1])).toHaveCount(0);
   await page.getByRole("button", { name: "ดูขั้นที่ 2: จุดที่ควรดู" }).press("Enter");
   await expect(page.getByRole("heading", { name: "2. จุดที่ควรดู" })).toBeFocused();
-  await page.getByRole("button", { name: "ดูขั้นที่ 3: ขั้นตอนถัดไป" }).click();
+  await expect(page.getByRole("heading", { name: "2. จุดที่ควรดู" })).toHaveAccessibleDescription(texts[1]);
+  await page.getByRole("button", { name: "ดูขั้นที่ 3: ขั้นตอนถัดไป" }).press("Enter");
+  const last = page.getByRole("heading", { name: "3. ขั้นตอนถัดไป" });
+  await expect(last).toBeFocused();
+  await expect(last).toHaveAccessibleDescription(texts[2]);
   await expect(page.getByText(texts[2])).toBeVisible();
   await expect(page.getByRole("button", { name: /ดูขั้นที่|ขอคำใบ้ \(/ })).toHaveCount(0);
   await expect(page.getByText("AI อาจชี้ผิดบรรทัดได้")).toBeVisible();
@@ -132,9 +137,10 @@ test("keeps an earlier paid set after paying for a new one", async ({ page }) =>
   }
   await expect(page.getByRole("button", { name: /ขอคำใบ้ \(/ })).toHaveCount(0);
   await enter(page);
-  await page.getByText("คำใบ้จากโค้ดก่อนหน้า (1 ชุด)").click();
+  await page.getByText("คำใบ้จากโค้ดก่อนหน้า (1 ชุด)").press("Enter");
   const earlier = page.getByRole("group").filter({ hasText: "คำใบ้จากโค้ดก่อนหน้า" });
-  await earlier.getByRole("button", { name: "ดูขั้นที่ 2: จุดที่ควรดู" }).click();
+  await earlier.getByRole("button", { name: "ดูขั้นที่ 2: จุดที่ควรดู" }).press("Enter");
+  await expect(earlier.getByRole("heading", { name: "2. จุดที่ควรดู" })).toHaveAccessibleDescription(texts[1]);
   await expect(page.getByRole("heading", { name: "2. จุดที่ควรดู" })).toBeFocused();
   await expect(page.getByText("คำใบ้จากโค้ดก่อนหน้า (1 ชุด)")).toBeVisible();
   expect(sent.map((body) => [body.attempt_id.at(-1), body.hint_level])).toEqual([["1", 1], ["2", 1], ["1", 2]]);
