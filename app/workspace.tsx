@@ -145,6 +145,25 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   const [activity, setActivity] = useState<"check" | "lesson">();
   const [lessonVisit, setLessonVisit] = useState(0);
 
+  const languageSelect = useRef<HTMLSelectElement>(null);
+  const returningToEditor = useRef(false);
+
+  function changeActivity(next?: "check" | "lesson") {
+    if (!next) {
+      returningToEditor.current = true;
+      setMobileTab("editor");
+    }
+    setActivity(next);
+  }
+
+  // The mobile editor must be visible before its first control can take focus.
+  useEffect(() => {
+    if (returningToEditor.current && !activity) {
+      returningToEditor.current = false;
+      languageSelect.current?.focus();
+    }
+  }, [activity]);
+
   function openLesson() {
     setMobileTab("problem");
     setActivity("lesson");
@@ -204,7 +223,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             <PracticeNotice error={skills.error} retry={skills.retry} onSessionExpired={onSessionExpired} />
           )}
           {practiceEnabled && skill && (
-            <LabPractice key={lessonVisit} skill={skill} activity={activity} setActivity={setActivity}
+            <LabPractice key={lessonVisit} skill={skill} activity={activity} setActivity={changeActivity}
               onSessionExpired={onSessionExpired} />
           )}
 
@@ -288,6 +307,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
               <CodeIcon size={16} style={{ color: "var(--brand)" }} />
               <label htmlFor="language">ภาษา</label>
               <select
+                ref={languageSelect}
                 id="language"
                 value={language}
                 onChange={(event) => {
