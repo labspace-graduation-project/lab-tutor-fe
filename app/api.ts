@@ -193,8 +193,8 @@ export const api = {
   studyTask: (phase: StudyPhase, signal: AbortSignal) => request<StudyTask>(`/study/${phase}/task`, signal),
   queueStudy: (phase: StudyPhase, kind: AttemptKind, source_code: string, request_id: string, signal: AbortSignal) =>
     request<StudyAttempt>(`/study/${phase}/${kind === "run" ? "runs" : "submissions"}`, signal, "POST", { source_code, request_id }),
-  studyHint: (id: string, level: number, source_code: string, signal: AbortSignal) =>
-    request<{ hints: string[] }>(`/study/attempts/${encodeURIComponent(id)}/hints`, signal, "POST", { level, source_code }),
+  studyHint: (id: string, level: number, source_code: string | undefined, signal: AbortSignal) =>
+    request<{ hints: string[] }>(`/study/attempts/${encodeURIComponent(id)}/hints`, signal, "POST", { level, source_code }, { timeout: 45000 }),
   studyAttempt: (id: string, signal: AbortSignal) =>
     request<StudyAttempt>(`/study/attempts/${encodeURIComponent(id)}`, signal),
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
