@@ -81,3 +81,5 @@ Use the existing TypeScript strict settings, ESLint configuration, and npm scrip
 - Saved drafts survive refresh, closing the tab, and sign-out. Expiration and additional shared-device controls remain open. See [the draft retention decision](docs/011-draft-retention.md).
 - Hosting, browser support, code privacy/retention policy, and production release criteria.
 - Minimum supported Node version, app routes, any UI library beyond Tailwind, and formatter/test tooling. Local FastAPI base URL is confirmed as `http://localhost:8000`.
+
+@RTK.md
