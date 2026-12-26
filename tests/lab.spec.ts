@@ -110,6 +110,46 @@ for (const language of ["c", "cpp"]) {
   });
 }
 
+test("refreshes progress, history and the Thai recommendation after judging", async ({ page }) => {
+  await mockStudent(page);
+  let accepted = false;
+  const attempt = {
+    id: "judged", problem_id: 3, kind: "submission", language: "c", status: "accepted",
+    visible_results: [], hidden_summary: { passed: 2, total: 2 },
+  };
+  await page.route("**/me/progress", (route) => route.fulfill({ json: {
+    total_problems: 2, submissions: accepted ? 1 : 0, solved_problem_ids: accepted ? [3] : [],
+    hint_requests: 0, topics: [],
+  } }));
+  await page.route("**/me/submissions**", (route) => route.fulfill({
+    json: accepted ? [{ ...attempt, created_at: "2026-12-26T00:00:00Z" }] : [],
+  }));
+  await page.route("**/me/recommendations", (route) => route.fulfill({ json: [{
+    course_id: 1, topic: problem.topic, difficulty: problem.difficulty,
+    problem_id: accepted ? 4 : 3, title: accepted ? "ผลรวมสะสม" : problem.title,
+    reason: accepted ? "ฝึกต่อจากผลรวมช่วง" : "เริ่มฝึกอาร์เรย์",
+  }] }));
+  await page.route("**/submissions", (route) => route.fulfill({
+    status: 202, json: { ...attempt, status: "queued", hidden_summary: null },
+  }));
+  await page.route("**/submissions/judged", (route) => {
+    accepted = true;
+    return route.fulfill({ json: attempt });
+  });
+  await page.goto("/");
+  const progress = page.getByRole("button", { name: "ความก้าวหน้า", exact: true });
+  await progress.click();
+  await expect(page.locator(".kpi-value").first()).toHaveText("0 / 2");
+  await page.getByRole("button", { name: /เริ่มฝึกอาร์เรย์/ }).click();
+  await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+  await expect(page.getByText("ผ่าน 2 / 2")).toBeVisible({ timeout: 10000 });
+  await progress.click();
+  await expect(page.locator(".kpi-value").first()).toHaveText("1 / 2");
+  await expect(page.locator(".history-row")).toContainText("ส่งตรวจทั้งหมด · โจทย์ #3");
+  await expect(page.getByRole("button", { name: /ผลรวมสะสม.*ฝึกต่อจากผลรวมช่วง/ })).toBeVisible();
+  await expect(page.getByText("เริ่มฝึกอาร์เรย์")).toHaveCount(0);
+});
+
 for (const practice of [true, false]) {
   test("keeps ordinary judging usable with practice " + (practice ? "on" : "off"), async ({ page }) => {
     await mockStudent(page, { practice });

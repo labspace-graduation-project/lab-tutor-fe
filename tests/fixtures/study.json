@@ -1,0 +1,27 @@
+{
+  "locked": { "status": 200, "json": { "state": "locked" } },
+  "ready": { "status": 200, "json": { "state": "ready" } },
+  "missed": { "status": 200, "json": { "state": "missed" } },
+  "denied": { "status": 403, "json": { "detail": "Study access denied" } },
+  "open": {
+    "status": 200,
+    "json": {
+      "state": "open", "language": "cpp",
+      "started_at": "2027-02-04T09:00:00Z", "deadline_at": "2027-02-04T09:30:00Z", "closed_at": null
+    }
+  },
+  "expired": {
+    "status": 200,
+    "json": {
+      "state": "expired", "language": "cpp",
+      "started_at": "2027-02-04T09:00:00Z", "deadline_at": "2027-02-04T09:30:00Z", "closed_at": "2027-02-04T09:30:00Z"
+    }
+  },
+  "interrupted": {
+    "status": 200,
+    "json": {
+      "state": "interrupted", "language": "cpp",
+      "started_at": "2027-02-01T09:00:00Z", "deadline_at": "2027-02-01T09:30:00Z", "closed_at": "2027-02-01T09:10:00Z"
+    }
+  }
+}

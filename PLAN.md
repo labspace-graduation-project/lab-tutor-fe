@@ -10,6 +10,16 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+#### Frontend rehearsal · test/frontend-rehearsal
+
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Native 200% Chromium zoom passed in C and C++ with fixtures, including keyboard text editing, Run, Submit, lesson return and draft retention. Live QA remains open.
+- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · Playwright verified a queued Submit through acceptance, updated solved count, history and a changed Thai recommendation. Live judging remains open.
+- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Linked each focused heading to its hint text. All three descriptions and keyboard access to earlier sets passed across engines. NVDA Speech Viewer returned empty text during two headed scenarios, so spoken output and live model checks remain open.
+- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · Prepared seven synthetic responses and six browser scenarios against FastAPI study routes. JSON parsed. Private judging, task delivery and budget contracts remain pending.
+- [ ] [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) **In Progress** · Updated checkout, setup-node and upload-artifact to v7. Verify report upload on GitHub.
+
+Reviewed the diff and ran the production build, TypeScript and 96 Playwright checks across three engines. All passed. Unscoped ESLint reports 15 errors in local .agents skill scripts.
+
 - [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **In Progress** · Range Sum keyboard return on `fix/practice-editor-return`. Exiting the optional check or lesson reveals the editor and focuses the language selector. Reproduced focus loss in Chromium before the fix. Verified C and C++ draft and language retention at 320 px and desktop. Diff review, lint, typecheck, production build and all 66 mocked Playwright cases passed across Chromium, Firefox and WebKit. Reviewed with [PR #48](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/48) against develop after #49. Live FastAPI verification with GRA-36 and published content remains pending.
 
 - [ ] In Progress · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Gated C++ help by capability with matching Submit ID, separate consent and prepared hints. Typecheck and ESLint on the affected files passed. Browser verification with a selected live model and release approval remain open.
