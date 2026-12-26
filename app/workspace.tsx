@@ -12,6 +12,7 @@ import {
   AlertTriangleIcon, CheckCircleIcon, CodeIcon, LightbulbIcon, LoaderIcon,
   LogInIcon, PlayIcon, RefreshIcon, SendIcon, ShieldIcon, TerminalIcon, TrashIcon,
 } from "./icons";
+import { CodeSteps } from "./code-steps";
 import { LabPractice } from "./practice";
 import { TutorChat } from "./tutor-chat";
 import {
@@ -255,17 +256,26 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             onQuota={reportQuota}
           />
 
-          {(codeHelp || capability.data?.chat === true) && (
+          {codeHelp ? (
+            <CodeSteps
+              problemId={problem.id}
+              profile={profile}
+              onSignIn={onSignIn}
+              onSessionExpired={onSessionExpired}
+              code={code}
+              submission={matchingAttempts.find((item) => item.kind === "submission")}
+              quota={quota}
+              onQuota={reportQuota}
+            />
+          ) : capability.data?.chat === true && (
             <TutorChat
-              key={`${problem.id}-${profile?.id}-${codeHelp}`}
-              codeHelp={codeHelp}
               problemId={problem.id}
               profile={profile}
               onSignIn={onSignIn}
               onSessionExpired={onSessionExpired}
               language={language}
               code={code}
-              attemptId={codeHelp ? matchingAttempts.find((a) => a.kind === "submission")?.id : matchingAttempts[0]?.id}
+              attemptId={matchingAttempts[0]?.id}
               quota={quota}
               onQuota={reportQuota}
             />

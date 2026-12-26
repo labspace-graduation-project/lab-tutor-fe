@@ -44,9 +44,10 @@ export type MicroLesson = {
 export type ChatRequest = {
   mode?: "code" | "discuss";
   message: string; language: Language; request_id: string; source_code?: string; attempt_id?: string;
+  hint_level?: number;
 };
 type ChatHistory = {
-  messages: { role: "student" | "tutor"; content: string; created_at: string; request_id?: string | null }[];
+  messages: { role: "student" | "tutor"; content: string; created_at: string; request_id?: string | null; attempt_id?: string; hint_level?: number }[];
   quota_remaining: number;
 };
 export type Progress = {
