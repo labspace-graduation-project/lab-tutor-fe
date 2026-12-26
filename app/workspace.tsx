@@ -12,7 +12,7 @@ import {
   AlertTriangleIcon, CheckCircleIcon, CodeIcon, LightbulbIcon, LoaderIcon,
   LogInIcon, PlayIcon, RefreshIcon, SendIcon, ShieldIcon, TerminalIcon, TrashIcon,
 } from "./icons";
-import { LabPractice } from "./practice";
+import { LabPractice, PracticeNotice } from "./practice";
 import { TutorChat } from "./tutor-chat";
 import {
   AttemptStepper, CardSkeleton, DifficultyBadge, ExpandableLog, StatusBadge, statusGuidance, statusTone,
@@ -136,6 +136,18 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   const failedSubmission = submission.attempt?.status === "wrong_answer" || submission.attempt?.status === "time_limit"
     || submission.attempt?.status === "compile_error" || submission.attempt?.status === "runtime_error";
   const capability = useApiData(api.tutorCapabilities);
+  const practiceEnabled = !!profile && capability.data?.practice === true;
+  const skills = useApiData(useCallback((signal: AbortSignal) =>
+    api.practiceSkills(problem.course_id, signal), [problem.course_id]), practiceEnabled);
+  const skill = skills.data?.find((entry) => entry.lab_problem_id === problem.id);
+  const [activity, setActivity] = useState<"check" | "lesson">();
+  const [lessonVisit, setLessonVisit] = useState(0);
+
+  function openLesson() {
+    setMobileTab("problem");
+    setActivity("lesson");
+    setLessonVisit((visit) => visit + 1);
+  }
   // Hints and chat spend one budget, which only goes down, so the lowest count either has seen is current.
   const [quota, setQuota] = useState<number>();
   const reportQuota = useCallback((left: number) => setQuota((seen) => Math.min(seen ?? left, left)), []);
@@ -143,6 +155,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
     attemptCode === code && attempt?.language === language && !isPending(attempt) ? [attempt] : [],
   );
   const feedbackAttempt = matchingAttempts.find((attempt) => attempt.visible_results.length > 0)?.id;
+  const codeHelp = language === "cpp" && capability.data?.code_help_languages?.includes("cpp") === true;
 
   function saveDraft(value: string) {
     const next: Draft = { code: value };
@@ -170,11 +183,19 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
   return (
     <>
-      <div className="workspace-mobile-tabs" role="tablist" aria-label="สลับมุมมอง">
+      <div className="workspace-mobile-tabs" role="tablist" aria-label="สลับมุมมอง"
+        onKeyDown={(event) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const editor = event.key === "End" || (event.key !== "Home" && mobileTab === "problem");
+          setMobileTab(editor ? "editor" : "problem");
+          event.currentTarget.querySelectorAll("button")[editor ? 1 : 0].focus();
+        }}>
         <button
           type="button"
           role="tab"
           aria-selected={mobileTab === "problem"}
+          tabIndex={mobileTab === "problem" ? 0 : -1}
           className={mobileTab === "problem" ? "is-active" : undefined}
           onClick={() => setMobileTab("problem")}
         >
@@ -184,6 +205,7 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
           type="button"
           role="tab"
           aria-selected={mobileTab === "editor"}
+          tabIndex={mobileTab === "editor" ? 0 : -1}
           className={mobileTab === "editor" ? "is-active" : undefined}
           onClick={() => setMobileTab("editor")}
         >
@@ -204,8 +226,12 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
           <p className="problem-statement">{problem.statement}</p>
 
-          {profile && capability.data?.practice && (
-            <LabPractice courseId={problem.course_id} problemId={problem.id} onSessionExpired={onSessionExpired} />
+          {practiceEnabled && skills.error != null && (
+            <PracticeNotice error={skills.error} retry={skills.retry} onSessionExpired={onSessionExpired} />
+          )}
+          {practiceEnabled && skill && (
+            <LabPractice key={lessonVisit} skill={skill} activity={activity} setActivity={setActivity}
+              onSessionExpired={onSessionExpired} />
           )}
 
           {problem.constraints && (
@@ -254,15 +280,17 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
             onQuota={reportQuota}
           />
 
-          {capability.data?.chat === true && (
+          {(codeHelp || capability.data?.chat === true) && (
             <TutorChat
+              key={`${problem.id}-${profile?.id}-${codeHelp}`}
+              codeHelp={codeHelp}
               problemId={problem.id}
               profile={profile}
               onSignIn={onSignIn}
               onSessionExpired={onSessionExpired}
               language={language}
               code={code}
-              attemptId={matchingAttempts[0]?.id}
+              attemptId={codeHelp ? matchingAttempts.find((a) => a.kind === "submission")?.id : matchingAttempts[0]?.id}
               quota={quota}
               onQuota={reportQuota}
             />
@@ -369,7 +397,8 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
 
           <div className="results-stack">
             <AttemptResult title="ผลรันตัวอย่าง" operation={run} onSessionExpired={onSessionExpired} />
-            <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired} />
+            <AttemptResult title="ผลส่งตรวจทั้งหมด" operation={submission} onSessionExpired={onSessionExpired}
+              practice={practiceEnabled ? { skillId: skill?.id, openLesson } : undefined} />
           </div>
         </section>
       </main>
@@ -377,7 +406,8 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   );
 }
 
-function AttemptResult({ title, operation, onSessionExpired }: {
+function AttemptResult({ title, operation, onSessionExpired, practice }: {
+  practice?: { skillId?: number; openLesson: () => void };
   title: string; operation: ReturnType<typeof useAttempt>; onSessionExpired: () => void;
 }) {
   const { attempt, sending, error, resume } = operation;
@@ -469,6 +499,25 @@ function AttemptResult({ title, operation, onSessionExpired }: {
             </li>
           ))}
         </ul>
+      )}
+
+      {practice && attempt?.kind === "submission" && !isPending(attempt) && !!attempt.diagnostics?.length && (
+        <div className="detail-section">
+          <h3>จุดที่ควรทบทวน</h3>
+          <ul>
+            {attempt.diagnostics.map((item) => (
+              <li key={item.skill_id + ":" + item.code}>
+                <span>{item.label}</span>{" "}
+                {item.lesson_available && item.skill_id === practice.skillId && (
+                  <button type="button" className="secondary-button btn-sm" onClick={practice.openLesson}
+                    aria-label={`ทบทวนบทเรียนเรื่อง ${item.label}`}>
+                    ทบทวนบทเรียน
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {attempt?.kind === "submission" && attempt.hidden_summary && (

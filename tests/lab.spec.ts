@@ -1,0 +1,199 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Attempt, Problem, TutorCapabilities } from "../app/api";
+
+const problem: Problem = {
+  id: 3, course_id: 1, title: "ผลรวมช่วง", topic: "อาร์เรย์", difficulty: "easy",
+  statement: "ฝึกหาผลรวมในช่วงที่กำหนด", constraints: "โจทย์จำลอง",
+  starter_code: [{ language: "c", code: "// C draft" }, { language: "cpp", code: "// C++ draft" }],
+  visible_examples: [],
+};
+const skill = { id: 7, name: "ผลรวมช่วง", lab_problem_id: problem.id };
+const student = { id: 7, username: "student", display_name: "นักศึกษาทดสอบ", email: null };
+const diagnostic = { skill_id: skill.id, label: "นับไม่ถึงตำแหน่ง r", code: "right_end_excluded", lesson_available: true };
+
+async function mockStudent(page: Page, capabilities: Partial<TutorCapabilities> = {}) {
+  let signedIn = true;
+  const responses = new Map<string, unknown>([
+    ["/me/progress", { total_problems: 1, submissions: 0, solved_problem_ids: [], hint_requests: 0, topics: [] }],
+    ["/courses", [{ id: 1, title: "DSA", description: "ทดสอบ" }]],
+    ["/courses/1/problems", [problem]],
+    ["/problems/3", problem],
+    ["/problems/3/hints", []],
+    ["/tutor/capabilities", { qwen_cpp_pilot: false, practice: true, chat: false, ...capabilities }],
+    ["/courses/1/skills", [skill]],
+    ["/skills/7/check", { items: [{ id: 5, kind: "trace", prompt: "ลองคำนวณ" }] }],
+    ["/skills/7/lesson", { lessons: [{
+      id: 8, position: 1, title: "ขอบเขต", objective: "อ่านช่วง", body: "ตัวอย่าง", exercise: { prompt: "ลองตอบ" },
+    }] }],
+    ["/skills/7/lesson/complete", { correct: true, explanation: "ทบทวนเสร็จแล้ว" }],
+  ]);
+  await page.route("**/api/v1/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.slice("/api/v1".length);
+    if (path === "/me") {
+      return signedIn ? route.fulfill({ json: student }) : route.fulfill({ status: 401, json: {} });
+    }
+    if (path === "/auth/logout" && route.request().method() === "POST") {
+      signedIn = false;
+      return route.fulfill({ status: 204 });
+    }
+    if (!responses.has(path)) throw new Error("Unexpected request: " + path);
+    await route.fulfill({ json: responses.get(path) });
+  });
+}
+
+async function openLab(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: /DSA/ }).click();
+  await page.getByRole("button", { name: /ผลรวมช่วง/ }).click();
+  await expect(page.getByRole("heading", { name: problem.title, exact: true })).toBeVisible();
+}
+
+for (const language of ["c", "cpp"]) {
+  test("preserves the " + language + " editor through skip, retry and lesson completion", async ({ page }) => {
+    await mockStudent(page);
+    const requests: string[] = [];
+    await page.route("**/skills/7/check/answers", (route) => {
+      requests.push(route.request().postDataJSON().request_id);
+      return requests.length === 1
+        ? route.fulfill({ status: 503, json: {} })
+        : route.fulfill({ json: { correct: false, explanation: "ลองทบทวน", recommend: "lesson" } });
+    });
+    await openLab(page);
+    await page.locator("#language").selectOption(language);
+    await page.getByRole("button", { name: "โหมดข้อความ" }).click();
+    const editor = page.locator("#code-editor");
+    await editor.fill("// retained");
+    const check = page.getByRole("button", { name: "เช็กทักษะ", exact: true });
+    await check.click();
+    await page.getByRole("button", { name: /ข้ามเช็ก/ }).click();
+    await check.click();
+    const answer = page.getByLabel("คำตอบของคุณ");
+    await answer.fill("2");
+    await page.getByRole("button", { name: "ส่งคำตอบ" }).click();
+    await page.getByRole("button", { name: /ลองส่งคำตอบ/ }).click();
+    await page.getByRole("button", { name: "อ่านบทเรียนสั้น" }).click();
+    expect(requests[0]).toBeTruthy();
+    expect(requests).toEqual([requests[0], requests[0]]);
+    await answer.fill("3");
+    await page.getByRole("button", { name: "ส่งคำตอบ" }).click();
+    await expect(page.getByText("ทบทวนเสร็จแล้ว")).toBeVisible();
+    await page.getByRole("button", { name: "ไปทำแล็บ" }).click();
+    await expect(editor).toHaveValue("// retained");
+    await expect(page.locator("#language")).toHaveValue(language);
+  });
+}
+
+for (const practice of [true, false]) {
+  test("keeps ordinary judging usable with practice " + (practice ? "on" : "off"), async ({ page }) => {
+    await mockStudent(page, { practice });
+    await page.route("**/submissions", (route) => route.fulfill({ json: {
+      id: "ordinary", problem_id: 3, language: "c", kind: "submission", status: "wrong_answer",
+      visible_results: [], hidden_summary: { passed: 1, total: 2 },
+      ...(practice ? {} : { diagnostics: [diagnostic] }),
+    } }));
+    await openLab(page);
+    await expect(page.getByRole("button", { name: "เช็กทักษะ", exact: true })).toHaveCount(practice ? 1 : 0);
+    await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).click();
+    await expect(page.getByText("ผ่าน 1 / 2")).toBeVisible();
+    await expect(page.getByText("จุดที่ควรทบทวน")).toHaveCount(0);
+  });
+}
+
+for (const width of [320, 640]) {
+  test("keeps Run and Submit distinct with keyboard navigation at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await mockStudent(page);
+    const result: Attempt = {
+      id: "attempt", problem_id: 3, language: "c", kind: "submission",
+      status: "wrong_answer", visible_results: [], hidden_summary: { passed: 1, total: 2 },
+      diagnostics: [diagnostic, { ...diagnostic, code: "other", label: "ตรวจสอบช่วง", lesson_available: false }],
+    };
+    await page.route("**/runs", (route) => route.fulfill({ json: { ...result, kind: "run", hidden_summary: null } }));
+    await page.route("**/submissions", (route) => route.fulfill({ json: { ...result, status: "queued" } }));
+    await page.route("**/submissions/attempt", (route) => route.fulfill({ json: result }));
+    await openLab(page);
+    const problemTab = page.getByRole("tab", { name: "โจทย์และคำใบ้" });
+    const editorTab = page.getByRole("tab", { name: "โค้ดและผลตรวจ" });
+    if (width === 640) {
+      await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    }
+    await problemTab.press("ArrowRight");
+    await expect(editorTab).toBeFocused();
+    await expect(editorTab).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#language")).toBeFocused();
+    await page.getByRole("button", { name: "รันตัวอย่าง" }).press("Enter");
+    const label = page.getByText(diagnostic.label, { exact: true });
+    await expect(page.getByRole("heading", { name: "ผลรันตัวอย่าง" })).toBeVisible();
+    await expect(label).toHaveCount(0);
+    await page.getByRole("button", { name: "ส่งตรวจทั้งหมด" }).press("Enter");
+    await expect(label).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(diagnostic.code)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /ทบทวนบทเรียนเรื่อง/ })).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.getByRole("button", { name: /ทบทวนบทเรียนเรื่อง/ }).press("Enter");
+    await expect(problemTab).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: /ขอบเขต/ })).toBeFocused();
+  });
+}
+
+for (const width of [390, 1280]) {
+  test("restores the student after refresh and clears the session on logout at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await mockStudent(page);
+    await page.goto("/");
+    const profile = page.getByRole("button", { name: "โปรไฟล์", exact: true });
+    await expect(profile).toBeVisible();
+    await page.reload();
+    await profile.click();
+    await expect(page.getByText(student.username, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "ออกจากระบบ" }).click();
+    await expect(page.getByRole("heading", { name: /เรียนเขียนโค้ด/ })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: /เรียนเขียนโค้ด/ })).toBeVisible();
+    await expect(profile).toHaveCount(0);
+  });
+}
+
+test("only offers code help for advertised C++ with consent and a retry-safe quota", async ({ page }) => {
+  await mockStudent(page, { code_help_languages: ["cpp"] });
+  const bodies: { request_id: string; language: string; mode: string }[] = [];
+  await page.route("**/problems/3/chat", (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ json: { messages: [], quota_remaining: 1 } });
+    }
+    bodies.push(route.request().postDataJSON());
+    return bodies.length === 1
+      ? route.fulfill({ status: 503, json: {} })
+      : route.fulfill({ json: { reply: "ลองตรวจขอบเขต", quota_remaining: 0 } });
+  });
+  await openLab(page);
+  const help = page.getByRole("heading", { name: "ถาม AI เกี่ยวกับโค้ด C++" });
+  await expect(page.getByRole("button", { name: "เช็กทักษะ", exact: true })).toBeVisible();
+  await expect(help).toHaveCount(0);
+  await page.locator("#language").selectOption("cpp");
+  await expect(help).toBeVisible();
+  await page.getByLabel(/คำถามของคุณ/).fill("ช่วยชี้จุดที่ควรทบทวน");
+  const send = page.getByRole("button", { name: "ส่งคำถาม" });
+  await expect(send).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Modal/ }).check();
+  await send.click();
+  const retry = page.getByRole("button", { name: "ลองส่งอีกครั้ง" });
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("คำตอบ AI คงเหลือ 1 ครั้ง", { exact: true })).toBeVisible();
+  await retry.click();
+  await expect(page.getByText("ใช้คำตอบ AI สำหรับโจทย์นี้ครบแล้ว")).toBeVisible();
+  await expect(send).toBeDisabled();
+  expect(bodies).toHaveLength(2);
+  expect(bodies[0]).toMatchObject({ language: "cpp", mode: "code", source_code: "// C++ draft" });
+  expect(bodies[0].request_id).toBeTruthy();
+  expect(bodies[1]).toEqual(bodies[0]);
+});
+
+test("hides C++ help when the capability is absent", async ({ page }) => {
+  await mockStudent(page);
+  await openLab(page);
+  await page.locator("#language").selectOption("cpp");
+  await expect(page.getByRole("button", { name: "เช็กทักษะ", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ถาม AI เกี่ยวกับโค้ด C++" })).toHaveCount(0);
+});
