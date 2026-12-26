@@ -316,7 +316,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
             </div>
           )}
 
-          {screen === "course" && (
+          <div hidden={screen !== "course"}>
             <Catalog
               courseId={courseId}
               courseTitle={courseTitle}
@@ -328,7 +328,7 @@ function StudentApp({ profile, authError, authPending, onSignIn, onHome, onLogou
               solved={solvedIds}
               onDemo={onDemo}
             />
-          )}
+          </div>
           {problemId !== null && (
             <div hidden={screen !== "lab"}>
               <ProblemWorkspace

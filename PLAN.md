@@ -59,6 +59,14 @@ Production build, typecheck and full lint passed. The first 36 checks passed loc
 
 In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
 
+### Student navigation and progress
+
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Demo and live labs now share keyboard tabs. Verified focus, panel switching, 320 px reflow and polite result markup. Actual zoom and screen-reader output remain unverified.
+- [ ] [GRA-17](https://linear.app/graduate-project-ai-tutor/issue/GRA-17) **In Progress** · Catalog page and filters survive lab visits. Filters are labeled page-only and empty later pages offer Previous. Verified filtered page two on return.
+- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · History and recommendations have Thai loading, retry and empty states. Verified independent retries and Previous from an empty history page.
+
+`fix/student-navigation-and-progress` · Reviewed diff, lint, typecheck, production build and 51 Playwright cases passed across Chromium, Firefox and WebKit with mocked APIs. Pending owner review and live FastAPI verification.
+
 ## V2 plan
 
 [GRA-32](https://linear.app/graduate-project-ai-tutor/issue/GRA-32) | **In Progress** | Branch `docs/february-v2-agreement`. This change synchronizes the confirmed scope and protocol. Implementation and advisor approvals remain open. Frontend PR #35 merged at 5e099a1 after documentation review and verification of the companion backend merge. It records the lab activities merged in PR #36, 320 px fixture verification, and pending live FastAPI validation.
