@@ -49,6 +49,31 @@ async function openLab(page: Page) {
 }
 
 for (const language of ["c", "cpp"]) {
+  test("returns keyboard focus to the " + language + " editor after mobile practice", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await mockStudent(page);
+    await openLab(page);
+    const problemTab = page.getByRole("tab", { name: "โจทย์และคำใบ้" });
+    const editorTab = page.getByRole("tab", { name: "โค้ดและผลตรวจ" });
+    await problemTab.press("ArrowRight");
+    const selector = page.locator("#language");
+    await selector.selectOption(language);
+    await page.getByRole("button", { name: "โหมดข้อความ" }).click();
+    const editor = page.locator("#code-editor");
+    await editor.fill("// retained");
+
+    for (const [start, exit] of [["เช็กทักษะ", "ข้ามเช็กทักษะ ไปทำแล็บ"], ["บทเรียนสั้น", "ไปทำแล็บ"]]) {
+      await editorTab.press("ArrowLeft");
+      await page.getByRole("button", { name: start, exact: true }).press("Enter");
+      await page.getByLabel("คำตอบของคุณ").waitFor();
+      await page.getByRole("button", { name: exit, exact: true }).press("Enter");
+      await expect(selector).toBeFocused();
+      await expect(editorTab).toHaveAttribute("aria-selected", "true");
+      await expect(selector).toHaveValue(language);
+      await expect(editor).toHaveValue("// retained");
+    }
+  });
+
   test("preserves the " + language + " editor through skip, retry and lesson completion", async ({ page }) => {
     await mockStudent(page);
     const requests: string[] = [];
@@ -66,6 +91,7 @@ for (const language of ["c", "cpp"]) {
     const check = page.getByRole("button", { name: "เช็กทักษะ", exact: true });
     await check.click();
     await page.getByRole("button", { name: /ข้ามเช็ก/ }).click();
+    await expect(page.locator("#language")).toBeFocused();
     await check.click();
     const answer = page.getByLabel("คำตอบของคุณ");
     await answer.fill("2");
@@ -78,6 +104,7 @@ for (const language of ["c", "cpp"]) {
     await page.getByRole("button", { name: "ส่งคำตอบ" }).click();
     await expect(page.getByText("ทบทวนเสร็จแล้ว")).toBeVisible();
     await page.getByRole("button", { name: "ไปทำแล็บ" }).click();
+    await expect(page.locator("#language")).toBeFocused();
     await expect(editor).toHaveValue("// retained");
     await expect(page.locator("#language")).toHaveValue(language);
   });
