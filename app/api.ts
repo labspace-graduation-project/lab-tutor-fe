@@ -29,6 +29,25 @@ export type Attempt = {
   hidden_summary: { passed: number; total: number } | null;
   compile_output?: string | null;
 };
+export type StudyPhase = "initial" | "follow_up";
+export type ConsentKind = "terms" | "privacy" | "research";
+export type StudyConsents = {
+  versions: Partial<Record<ConsentKind, string>>;
+  pilot_allowed: boolean;
+  history: { id: number; type: string; version: string; accepted_at: string; withdrawn_at: string | null }[];
+};
+export type StudySession = {
+  state: "locked" | "ready" | "missed" | "open" | "finish" | "expired" | "passed" | "interrupted";
+  started_at?: string; deadline_at?: string; closed_at?: string | null; submissions_left?: number;
+  latest?: Partial<Record<AttemptKind, string>>;
+};
+export type StudyTask = {
+  title: string; statement: string; constraints: string; starter_code: string;
+  visible_examples: { input: string; expected_output: string }[];
+};
+export type StudyAttempt = Omit<Attempt, "problem_id" | "diagnostics"> & {
+  phase: StudyPhase; submissions_left: number; misconceptions?: { code: string; label: string }[];
+};
 export type Hint = {
   problem_id: number; level: number; hint: string; source: "authored" | "fallback" | "qwen"; quota_remaining?: number;
 };
@@ -163,6 +182,19 @@ export const api = {
       throw error;
     }
   },
+  studyConsents: (signal: AbortSignal) => request<StudyConsents>("/me/consents", signal),
+  acceptConsent: (type: ConsentKind, version: string, request_id: string, signal: AbortSignal) =>
+    request<StudyConsents>("/me/consents", signal, "POST", { type, version, request_id }),
+  withdrawConsent: (id: number, request_id: string, signal: AbortSignal) =>
+    request<StudyConsents>(`/me/consents/${id}/withdraw`, signal, "POST", { request_id }),
+  studySession: (phase: StudyPhase, signal: AbortSignal) => request<StudySession>(`/study/${phase}`, signal),
+  changeStudySession: (phase: StudyPhase, action: "start" | "finish", signal: AbortSignal) =>
+    request<StudySession>(`/study/${phase}/${action}`, signal, "POST"),
+  studyTask: (phase: StudyPhase, signal: AbortSignal) => request<StudyTask>(`/study/${phase}/task`, signal),
+  queueStudy: (phase: StudyPhase, kind: AttemptKind, source_code: string, request_id: string, signal: AbortSignal) =>
+    request<StudyAttempt>(`/study/${phase}/${kind === "run" ? "runs" : "submissions"}`, signal, "POST", { source_code, request_id }),
+  studyAttempt: (id: string, signal: AbortSignal) =>
+    request<StudyAttempt>(`/study/attempts/${encodeURIComponent(id)}`, signal),
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
   history: (offset: number, signal: AbortSignal) => request<AttemptSummary[]>(`/me/submissions${page(offset)}`, signal),
   recommendations: (signal: AbortSignal) => request<Recommendation[]>("/me/recommendations", signal),
@@ -193,6 +225,6 @@ export const statusLabel: Record<AttemptStatus, string> = {
   runtime_error: "เกิดข้อผิดพลาดขณะรัน", judging_error: "ระบบตรวจไม่สำเร็จ",
 };
 
-export function isPending(attempt: Attempt) {
+export function isPending(attempt: Pick<Attempt, "status">) {
   return attempt.status === "queued" || attempt.status === "running";
 }

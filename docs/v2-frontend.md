@@ -1,6 +1,6 @@
 # Lab Tutor V2 frontend design
 
-Status: **Planned.** The existing V1 editor, visible-example Run, full Submit and Progress provide the base. The optional skill check and ordered micro-lessons are available on the lab page in develop through PR #36. Edge verification at 320 px used fixture API responses. Live FastAPI verification with reviewed content remains pending. The standalone Today's Practice screen is deferred, and the dedicated study flow requires backend integration.
+Status: **Planned.** The existing V1 editor, visible-example Run, full Submit and Progress provide the base. The optional skill check and ordered micro-lessons are available on the lab page in develop through PR #36. Edge verification at 320 px used fixture API responses. Live FastAPI verification with reviewed content remains pending. The standalone Today's Practice screen is deferred, and the [dedicated study page](#dedicated-c-study-ui) has only been tested with simulated API replies.
 
 - [February agreement](023-february-v2-agreement.md)
 - [Backend requirements](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/v2-requirements.md#february-release)
@@ -23,9 +23,11 @@ For the follow-up, show the server-provided window and instructions permitting C
 
 The backend owns eligibility, five-submission accounting, close timestamps, follow-up timing and access controls. Confirm the dedicated study endpoints and payloads before wiring the UI. Do not route study tasks through the public catalog. The browser communicates only with FastAPI for app data and judging.
 
+The page is at `/study`. The main menu does not link to it. It uses the [backend study routes](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/private-study-backend.md#study-routes). A tab keeps only the participant's own draft, and removes it when the round closes or access is lost. The time left is a guide. Only the server closes a round. Study code help and the approved consent texts are not included yet.
+
 ### Synthetic browser scenarios
 
-Use [session fixtures](../tests/fixtures/study.json) for rehearsal against the sibling FastAPI `app/api/study.py` and `app/repositories/study.py`. Each entry supplies the HTTP status and JSON body for a browser route mock. These are planned checks for the dedicated workspace.
+`tests/study.spec.ts` covers these with [session fixtures](../tests/fixtures/study.json) and simulated API replies. Each entry supplies the HTTP status and JSON body for a browser route mock.
 
 | Scenario | Mock sequence | Browser expectation |
 | --- | --- | --- |
@@ -34,6 +36,6 @@ Use [session fixtures](../tests/fixtures/study.json) for rehearsal against the s
 | Missed window | GET returns missed at 96 hours after initial close for an unstarted follow-up. | Show the missed window and prevent start. |
 | Interruption | GET returns interrupted for the initial session, then locked for follow-up. | Stop attempts and keep follow-up unavailable. |
 | Consent loss | After open, GET returns denied. Resolve a previously delayed response afterwards. | Clear private content, suppress late feedback and retain access to consent management. |
-| Pending judging | Await the private judging contract before mocking this response. | Show waiting separately from completion. Refresh from server state and prevent duplicate charges against the submission budget. |
+| Pending judging | POST a submission, then lose or delay the reply. | Show waiting separately from completion. Refresh from server state and prevent duplicate charges against the submission budget. |
 
-The rehearsal session endpoint provides timing and access. Private judging, task delivery and budget payloads still need confirmation before these scenarios can run end to end.
+An end-to-end run against FastAPI with a synthetic task remains open.

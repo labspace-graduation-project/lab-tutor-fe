@@ -410,9 +410,10 @@ function Lab({ problem, profile, onSignIn, onSessionExpired, onActivity }: Works
   );
 }
 
-function AttemptResult({ title, operation, onSessionExpired, practice }: {
+export function AttemptResult({ title, operation, onSessionExpired, practice }: {
   practice?: { skillId?: number; openLesson: () => void };
-  title: string; operation: ReturnType<typeof useAttempt>; onSessionExpired: () => void;
+  title: string; onSessionExpired: () => void;
+  operation: { attempt?: Omit<Attempt, "problem_id">; sending: boolean; error?: unknown; resume: () => void };
 }) {
   const { attempt, sending, error, resume } = operation;
   const expired = error instanceof ApiError && error.status === 401;

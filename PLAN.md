@@ -77,6 +77,10 @@ Production build, typecheck and full lint passed. The first 36 checks passed loc
 
 In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
 
+### [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) — Study workspace
+
+2026-12-26 · In Progress · Branch `feature/study-workspace`. Added the [`/study` page](docs/v2-frontend.md#dedicated-c-study-ui) with consent, both rounds, Run, Submit, Finish and results. Browser tests use simulated replies. It depends on the backend branch `feature/study-judging-routes`. Open: end-to-end run, study code help, approved consent texts and session limit. Linear was not connected, so the issue is not updated.
+
 ### Student navigation and progress
 
 - [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Demo and live labs now share keyboard tabs. Verified focus, panel switching, 320 px reflow and polite result markup. Actual zoom and screen-reader output remain unverified.
