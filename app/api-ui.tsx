@@ -24,6 +24,7 @@ function noticeTone(error: unknown): { tone: "error" | "warning" | "info"; title
   if (error instanceof ApiError) {
     if (error.status === 401) return { tone: "warning", title: "เซสชันหมดอายุ" };
     if (error.status === 403) return { tone: "warning", title: "ไม่มีสิทธิ์ทำรายการ" };
+    if (error.status === 423) return { tone: "warning", title: "ยังใช้ส่วนนี้ไม่ได้" };
     if (error.status === 429) return { tone: "warning", title: "คำขอถี่เกินไป" };
     if (error.status === 404) return { tone: "info", title: "ไม่พบข้อมูล" };
   }

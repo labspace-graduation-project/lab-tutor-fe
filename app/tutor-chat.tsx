@@ -119,6 +119,8 @@ function Conversation({ problemId, language, code, attemptId, quota, onQuota, in
           return null;
         });
         if (updated && !controller.signal.aborted) onQuota(updated.quota_remaining);
+      } else if (error instanceof ApiError && error.status === 423) {
+        setFailure(errorMessage(error));
       } else if (error instanceof ApiError && error.status === 409) {
         retry.current = null;
         setFailure("คำขอนี้เคยใช้กับข้อความอื่น กรุณาตรวจสอบข้อความแล้วลองอีกครั้ง");

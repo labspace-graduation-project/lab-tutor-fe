@@ -126,6 +126,8 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
         say("AI ช่วยโค้ดนี้ไม่ได้ โค้ดอาจยาวหรือมีฟังก์ชันเพิ่ม หรือผลตรวจเก่าเกินไป ลองส่งตรวจใหม่หรือใช้คำใบ้ของโจทย์ในหน้านี้");
       } else if (status === 503) {
         say("AI ยังตอบไม่ได้ กรุณาลองใหม่อีกครั้ง ครั้งนี้ไม่หักจำนวนคำตอบ");
+      } else if (status === 423) {
+        say(errorMessage(error));
       } else if (status === 409 || status === 429) {
         // Another tab may have revealed this step or used the last reply.
         const updated = await api.chat(problemId, controller.signal).catch((cause: unknown) => {
