@@ -10,11 +10,15 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
-- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Keyboard navigation, visible focus and reflow in the lab at 320 px and 200% zoom, including Run, Submit and results.
-- [ ] [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) **In Progress** · Check staging Google sign-in, session refresh, profile and logout on desktop and phone. Requires Vercel access and an approved account.
-- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Exercise capability, consent, quota and retry with fixture responses for the existing local C++ help changes. Live provider approval remains pending.
-- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **In Progress** · Add repeatable fixture coverage for skipping, retry and lesson completion in C and C++. Live verification requires reviewed content.
-- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · Show only detected labels for completed regular submissions when practice is enabled and offer matching lessons. Verify with synthetic responses following the FastAPI contract. Live validation depends on GRA-37. Study workspace remains separate.
+#### Lab feedback and browser checks
+
+Production build, typecheck, full lint and 36 Playwright checks passed on the feature branch in Chromium, Firefox and WebKit.
+
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Added mobile tab arrow/Home/End navigation and focus checks. Run, Submit, results, lesson focus and reflow passed at 320 px and 640 px with 200% root text at 640 px. Actual browser zoom and assistive technology checks remain open.
+- [ ] [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) **In Progress** · Desktop and phone-width session restoration, profile and logout passed with synthetic sessions. Staging redirects to Vercel authentication and the Vercel fetch of /api/v1/me returned 401. Live Google sign-in and real-device verification require an approved account.
+- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Six local-only Playwright checks passed on test/local-code-help using synthetic capabilities, consent, 503 retry with the same request ID and exhausted quota. Existing uncommitted app changes and their tests await publication approval. Live model verification remains open.
+- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **In Progress** · Added regression checks for skip, retry with the same request ID, lesson completion and draft preservation in both languages. All three browser engines passed with fixtures. Live verification requires reviewed content.
+- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · Implemented gated labels for completed Submit results with matching lesson navigation. Verified Run suppression, disabled practice, absent diagnostics and mobile lesson focus using fixtures. Live backend integration and private study work remain open.
 
 - [ ] **In Progress** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · The Lab Tutor naming change from f50e9a8 uses one shared brand label and updates the browser titles. The diff check passed and no uses of the old name remain in the frontend. Review, browser checks, and integration are tracked in [PR #43](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/43).
 
