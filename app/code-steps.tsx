@@ -231,7 +231,7 @@ function Steps({ problemId, code, submission, judging, quota, onQuota, initial, 
         </>
       )}
       <p role="status" style={{ fontSize: "var(--text-xs)", color: !pending && note?.error ? "var(--error)" : "var(--ink-muted)" }}>
-        {pending ? (pending === 1 ? "AI กำลังอ่านโค้ด อาจใช้เวลาถึง 30 วินาที…" : "กำลังโหลด…")
+        {pending ? (pending === 1 ? "AI กำลังอ่านโค้ด อาจใช้เวลาถึง 1 นาที…" : "กำลังโหลด…")
           : note && [...attempts, submission?.id].includes(note.attempt) ? note.text : ""}
       </p>
     </div>

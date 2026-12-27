@@ -400,7 +400,7 @@ function Hints({ attempt, source, show, onRefused }: {
         <div><button type="button" className="secondary-button btn-sm" disabled={pending}
           onClick={() => void run((signal) => api.studyHint(attempt.id, next, next === 1 ? source : undefined, signal),
             (result) => show(attempt.id, result.hints))}>
-          {pending ? "กำลังขอคำใบ้…" : `ดูขั้นที่ ${next}: ${hintNames[next - 1]}`}</button></div>
+          {pending ? (next === 1 ? "AI กำลังอ่านโค้ด อาจใช้เวลาถึง 1 นาที…" : "กำลังโหลด…") : `ดูขั้นที่ ${next}: ${hintNames[next - 1]}`}</button></div>
       )}
       {status === 422 ? <p role="status">AI ช่วยโค้ดนี้ไม่ได้ ลองส่งตรวจโค้ดล่าสุดอีกครั้ง หรือตรวจต่อด้วยตัวเอง</p>
         : error != null && <ApiNotice error={error} />}

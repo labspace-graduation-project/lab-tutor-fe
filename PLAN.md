@@ -10,6 +10,10 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+#### Longer hint wait · feature/local-tutor
+
+- [ ] **In Progress** · 2026-12-27. The page waits up to 75 seconds for a first AI hint and says it can take a minute, because the study laptop needs up to 42 seconds for one. Type and lint checks passed; browser tests run in CI. Linear not synchronized: its tools were unavailable.
+
 #### Consent texts · feature/study-notices
 
 - [ ] **In Progress** · 2026-12-27. `/study` shows the full text of each notice above its button, offers no button without a text, and warns that withdrawal deletes the study results. Needs the backend change on `feature/study-notices`. Demo texts only. Advisor-approved texts remain open. Linear not updated.

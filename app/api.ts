@@ -161,7 +161,7 @@ export const api = {
   chat: (id: number, signal: AbortSignal) =>
     request<ChatHistory>(`/problems/${id}/chat`, signal, "GET", undefined, { timeout: 45000 }),
   sendChat: (id: number, body: ChatRequest, signal: AbortSignal) =>
-    request<{ reply: string; quota_remaining: number }>(`/problems/${id}/chat`, signal, "POST", body, { timeout: 45000 }),
+    request<{ reply: string; quota_remaining: number }>(`/problems/${id}/chat`, signal, "POST", body, { timeout: 75000 }),
   tutorCapabilities: async (signal: AbortSignal): Promise<TutorCapabilities> => {
     try {
       return await request<TutorCapabilities>("/tutor/capabilities", signal);
@@ -195,7 +195,7 @@ export const api = {
   queueStudy: (phase: StudyPhase, kind: AttemptKind, source_code: string, request_id: string, signal: AbortSignal) =>
     request<StudyAttempt>(`/study/${phase}/${kind === "run" ? "runs" : "submissions"}`, signal, "POST", { source_code, request_id }),
   studyHint: (id: string, level: number, source_code: string | undefined, signal: AbortSignal) =>
-    request<{ hints: string[] }>(`/study/attempts/${encodeURIComponent(id)}/hints`, signal, "POST", { level, source_code }, { timeout: 45000 }),
+    request<{ hints: string[] }>(`/study/attempts/${encodeURIComponent(id)}/hints`, signal, "POST", { level, source_code }, { timeout: 75000 }),
   studyAttempt: (id: string, signal: AbortSignal) =>
     request<StudyAttempt>(`/study/attempts/${encodeURIComponent(id)}`, signal),
   progress: (signal: AbortSignal) => request<Progress>("/me/progress", signal),
