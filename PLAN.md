@@ -10,6 +10,10 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+#### Study code after a closed browser · fix/study-draft-recovery
+
+- [ ] **In Progress** · 2026-12-28. Unsent study code is kept in the browser instead of the tab, so a crash or a closed window no longer loses it. It is removed when the round ends, on withdrawal, and when another participant opens `/study` on the same computer. Private windows still lose it. Linear not synchronized: its tools were unavailable.
+
 #### Longer hint wait · feature/local-tutor
 
 - [ ] **In Progress** · 2026-12-27. The page waits up to 75 seconds for a first AI hint and says it can take a minute, because the study laptop needs up to 42 seconds for one. Type and lint checks passed; browser tests run in CI. Linear not synchronized: its tools were unavailable.

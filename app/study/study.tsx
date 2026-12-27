@@ -25,15 +25,24 @@ const stateText: Record<StudySession["state"], string> = {
   finish: "จบรอบแล้ว", expired: "หมดเวลาแล้ว", passed: "ผ่านแล้ว จบรอบนี้", interrupted: "รอบนี้หยุดเพราะระบบขัดข้อง",
 };
 const sectionTitle = { fontSize: "var(--text-xl)", fontWeight: 700 };
-const draftKey = (user: number, phase: StudyPhase) => `lab-tutor:study-draft:v1:${user}:${phase}`;
+const draftPrefix = "lab-tutor:study-draft:v1:";
+const draftKey = (user: number, phase: StudyPhase) => `${draftPrefix}${user}:${phase}`;
 const sentKey = (user: number, phase: StudyPhase) => `${draftKey(user, phase)}:sent`;
 const forget = (user: number, phase: StudyPhase) => storage((store) => {
   store.removeItem(draftKey(user, phase));
   store.removeItem(sentKey(user, phase));
 });
 
+/** Participants share one computer, so nobody's code may wait there for the next person. */
+const forgetOthers = (user: number) => storage((store) => {
+  for (const key of Object.keys(store)) {
+    if (key.startsWith(draftPrefix) && !key.startsWith(`${draftPrefix}${user}:`)) store.removeItem(key);
+  }
+});
+
+/** Local storage, so unsent code survives a closed or crashed browser. */
 function storage(action: (store: Storage) => string | null | void) {
-  try { return action(window.sessionStorage) ?? undefined; } catch { return undefined; }
+  try { return action(window.localStorage) ?? undefined; } catch { return undefined; }
 }
 
 const dateTime = (value: number) => new Date(value).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" });
@@ -96,6 +105,7 @@ function Participant({ userId }: { userId: number }) {
   const allowed = consents?.pilot_allowed === true && !blocked;
   const block = useCallback(() => setBlocked(true), []);
 
+  useEffect(() => { forgetOthers(userId); }, [userId]);
   useEffect(() => {
     if (consents && !allowed) for (const { phase } of phases) forget(userId, phase);
   }, [consents, allowed, userId]);
