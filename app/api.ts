@@ -33,6 +33,7 @@ export type StudyPhase = "initial" | "follow_up";
 export type ConsentKind = "terms" | "privacy" | "research";
 export type StudyConsents = {
   versions: Partial<Record<ConsentKind, string>>;
+  notices?: Partial<Record<ConsentKind, string>>;
   pilot_allowed: boolean;
   history: { id: number; type: string; version: string; accepted_at: string; withdrawn_at: string | null }[];
 };

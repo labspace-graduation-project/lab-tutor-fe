@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Markdown from "react-markdown";
 import {
   api, ApiError, isPending,
   type AttemptKind, type ConsentKind, type StudyAttempt, type StudyConsents, type StudyPhase, type StudySession, type StudyTask,
@@ -137,13 +138,25 @@ function Consents({ consents, onChange }: { consents: StudyConsents; onChange: (
       <ul style={{ display: "grid", gap: 10 }}>
         {(Object.keys(consentLabel) as ConsentKind[]).map((kind) => {
           const version = consents.versions[kind];
+          const notice = consents.notices?.[kind];
           const active = consents.history.filter((row) => row.type === kind && !row.withdrawn_at);
           const current = active.some((row) => row.version === version);
           if (!version && !active.length) return null;
           return (
             <li key={kind} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               <span>{consentLabel[kind]}{version && ` · ฉบับ ${version}`} · {current ? "ยินยอมแล้ว" : "ยังไม่ยินยอม"}</span>
-              {version && !current && !withdrawn && (
+              {version && notice && (
+                <details open={!current && !withdrawn} style={{ flexBasis: "100%" }}>
+                  <summary>อ่าน{consentLabel[kind]}ฉบับเต็ม</summary>
+                  <div className="practice-markdown">
+                    <Markdown skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{notice}</Markdown>
+                  </div>
+                </details>
+              )}
+              {version && !notice && !current && !withdrawn && (
+                <span role="status">ยังโหลดข้อความฉบับนี้ไม่ได้ จึงยังยินยอมไม่ได้</span>
+              )}
+              {version && notice && !current && !withdrawn && (
                 <button type="button" className="primary-button btn-sm" disabled={pending}
                   aria-label={`ยินยอม ${consentLabel[kind]}`}
                   onClick={() => void run((signal) =>
@@ -153,7 +166,7 @@ function Consents({ consents, onChange }: { consents: StudyConsents; onChange: (
                 <button key={row.id} type="button" className="danger-ghost-button btn-sm" disabled={pending}
                   aria-label={`ถอนความยินยอม ${consentLabel[kind]} ฉบับ ${row.version}`}
                   onClick={() => {
-                    if (!window.confirm("ถอนความยินยอมแล้วจะกลับมาเข้าร่วมอีกไม่ได้ ต้องการถอนหรือไม่?")) return;
+                    if (!window.confirm("ถอนความยินยอมแล้ว ผลการศึกษาของคุณในระบบจะถูกลบถาวร และจะกลับมาเข้าร่วมอีกไม่ได้ ต้องการถอนหรือไม่?")) return;
                     void run((signal) => api.withdrawConsent(row.id, requestId(`withdraw:${row.id}`), signal), onChange);
                   }}>ถอนความยินยอม</button>
               ))}
