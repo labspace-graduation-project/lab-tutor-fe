@@ -203,9 +203,16 @@ test("shows the three AI steps in order for the submitted code", async ({ page }
   await expect(round).toContainText("กรุณาลองใหม่");
   await writeCode(page, "// edited later");
   for (const [index, name] of ["แนวคิด", "จุดที่ควรดู", "ขั้นตอนถัดไป"].entries()) {
-    await round.getByRole("button", { name: `ดูขั้นที่ ${index + 1}: ${name}` }).click();
+    const button = round.getByRole("button", { name: `ดูขั้นที่ ${index + 1}: ${name}` });
+    if (index === 0) await button.click();
+    else {
+      await expect(button).toBeFocused(); // keyboard users stay on the button
+      await page.keyboard.press("Enter");
+    }
     await expect(round).toContainText(steps[index]);
   }
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expect(round.getByRole("button", { name: /ดูขั้นที่/ })).toHaveCount(0);
   const asked = server.requests.filter(({ path }) => path.endsWith("/hints")).map(({ body }) => body);
   expect(asked).toEqual([1, 1, 2, 3].map((level) => (level === 1 ? { level, source_code: "// sent" } : { level })));

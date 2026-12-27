@@ -10,6 +10,10 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+#### Study page with keyboard and small screens · fix/study-keyboard-small-screen
+
+- [ ] **In Progress** · 2026-12-28. Scanned the consent, ready and open pages with axe at 1280 and 320 pixels and used the whole first round with the keyboard. Fixed sideways scrolling at 320 pixels and focus lost after each AI step. One scanner report on the copy button is a false alarm: its name contains the visible Thai word. No screen reader was used. Linear not synchronized: its tools were unavailable.
+
 #### Study code after a closed browser · fix/study-draft-recovery
 
 - [ ] **In Progress** · 2026-12-28. Unsent study code is kept in the browser instead of the tab, so a crash or a closed window no longer loses it. It is removed when the round ends, on withdrawal, and when another participant opens `/study` on the same computer. Private windows still lose it. Linear not synchronized: its tools were unavailable.
