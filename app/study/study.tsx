@@ -78,7 +78,7 @@ export function Study() {
   return (
     <div className="app-shell">
       <header className="topbar"><div className="topbar-left"><Brand /></div></header>
-      <main className="content" style={{ display: "grid", gap: 20 }}>
+      <main className="content" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20 }}>
         <div className="page-header"><h1>การศึกษาวิจัย C++</h1></div>
         {profile.data ? <Participant key={profile.data.id} userId={profile.data.id} />
           : profile.error instanceof ApiError && profile.error.status === 401 ? <SignIn />
@@ -231,7 +231,8 @@ function Session({ phase, title, userId, session, setSession, error, refresh, on
   useEffect(() => { if (denied(actionError)) onDenied(); }, [actionError, onDenied]);
   const headingId = `study-${phase}`;
   return (
-    <section className="panel panel-padded" aria-labelledby={headingId} style={{ display: "grid", gap: 14 }}>
+    <section className="panel panel-padded" aria-labelledby={headingId}
+      style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
       <h2 id={headingId} style={sectionTitle}>{title}</h2>
       {error != null ? <ApiNotice error={error} retry={refresh} /> : !session ? <ApiNotice error={undefined} /> : (
         <p role="status">{stateText[session.state]}</p>
@@ -406,8 +407,9 @@ function Hints({ attempt, source, show, onRefused }: {
       <ol aria-live="polite" style={{ display: "grid", gap: 10, listStyle: "none" }}>
         {hints.map((hint, index) => <li key={index}><strong>{index + 1}. {hintNames[index]}</strong><br />{hint}</li>)}
       </ol>
+      {/* Not `disabled`: that drops keyboard focus, and the next step is this same button. `run` ignores a second press. */}
       {next <= hintNames.length && (
-        <div><button type="button" className="secondary-button btn-sm" disabled={pending}
+        <div><button type="button" className="secondary-button btn-sm" aria-disabled={pending}
           onClick={() => void run((signal) => api.studyHint(attempt.id, next, next === 1 ? source : undefined, signal),
             (result) => show(attempt.id, result.hints))}>
           {pending ? (next === 1 ? "AI กำลังอ่านโค้ด อาจใช้เวลาถึง 1 นาที…" : "กำลังโหลด…") : `ดูขั้นที่ ${next}: ${hintNames[next - 1]}`}</button></div>
