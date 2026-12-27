@@ -158,6 +158,31 @@ test("restores the draft and the latest result after a refresh", async ({ page }
   await expect(round.getByRole("button", { name: "รันตัวอย่าง" })).toBeEnabled();
 });
 
+test("a new browser tab gets unsent code back, and the next participant finds none", async ({ page, context }) => {
+  await mockStudy(page);
+  await page.goto("/study");
+  await writeCode(page, "// unsent work");
+  await page.close();
+
+  const again = await context.newPage();
+  const server = await mockStudy(again);
+  await again.goto("/study");
+  await expect(again.locator("#code-editor")).toHaveValue("// unsent work");
+
+  server.on["/me"] = (route) => route.fulfill({ json: { ...student, id: 77 } }); // 77 also starts with 7
+  await again.reload();
+  await expect(again.locator("#code-editor")).toHaveValue("// starter");
+  const stored = () => again.evaluate(() => JSON.stringify(window.localStorage));
+  await expect.poll(stored).not.toContain("unsent work");
+
+  await writeCode(again, "// second person");
+  expect(await stored()).toContain("second person");
+  server.initial = fixtures.expired.json;
+  await again.reload();
+  await expect(part(again, "รอบแรก")).toContainText("หมดเวลาแล้ว");
+  await expect.poll(stored).not.toContain("second person");
+});
+
 test("shows the three AI steps in order for the submitted code", async ({ page }) => {
   const steps = ["แนวคิดจำลอง", "จุดจำลอง", "ขั้นตอนจำลอง"];
   const failed = attempt({ status: "wrong_answer", hints: [], visible_results: [{ example: 1, status: "wrong_answer", stdout: "4" }] });
@@ -301,7 +326,7 @@ test("consent loss clears private work and drops a late result", async ({ page }
   await expect(page.getByText("PRIVATE-STATEMENT")).toHaveCount(0);
   await expect(page.locator("#code-editor")).toHaveCount(0);
   await expect(page.getByText("ผ่าน 2 / 2")).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.stringify(window.sessionStorage))).not.toContain("secret draft");
+  expect(await page.evaluate(() => JSON.stringify(window.localStorage))).not.toContain("secret draft");
   await expect(page.getByRole("button", { name: /^ถอนความยินยอม ข้อตกลงการเข้าร่วม/ })).toBeVisible();
 });
 
