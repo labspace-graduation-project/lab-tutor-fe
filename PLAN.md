@@ -10,6 +10,10 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Tracked changes
 
+#### Consent texts · feature/study-notices
+
+- [ ] **In Progress** · 2026-12-27. `/study` shows the full text of each notice above its button, offers no button without a text, and warns that withdrawal deletes the study results. Needs the backend change on `feature/study-notices`. Demo texts only. Advisor-approved texts remain open. Linear not updated.
+
 #### Frontend rehearsal · test/frontend-rehearsal
 
 - [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Native 200% Chromium zoom passed in C and C++ with fixtures, including keyboard text editing, Run, Submit, lesson return and draft retention. Live QA remains open.

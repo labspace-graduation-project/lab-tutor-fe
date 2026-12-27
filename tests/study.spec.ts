@@ -8,6 +8,7 @@ const task = {
   starter_code: "// starter", visible_examples: [{ input: "1 2", expected_output: "3" }],
 };
 const versions = { terms: "1", privacy: "1", research: "1" };
+const notices = { terms: "TERMS-TEXT", privacy: "### PRIVACY-HEADING\n\n- PRIVACY-TEXT", research: "RESEARCH-TEXT" };
 const kinds = Object.keys(versions) as ConsentKind[];
 const granted = kinds.map((type, index) => (
   { id: index + 1, type, version: "1", accepted_at: "2027-02-04T08:00:00Z", withdrawn_at: null }
@@ -36,7 +37,7 @@ type Server = {
 /** A small stand-in for FastAPI. Any request it does not know fails the test, which also catches help requests. */
 async function mockStudy(page: Page, state: Partial<Server> = {}): Promise<Server> {
   const server: Server = {
-    consents: { versions, pilot_allowed: true, history: granted },
+    consents: { versions, notices, pilot_allowed: true, history: granted },
     initial: openSession(), follow_up: fixtures.locked.json, requests: [], on: {}, ...state,
   };
   const unexpected: string[] = [];
@@ -71,14 +72,14 @@ test.use({ hasTouch: true }); // touch devices start with the plain text editor
 
 test("asks for each consent and starts only the first round", async ({ page }) => {
   const server = await mockStudy(page, {
-    consents: { versions, pilot_allowed: false, history: [] }, initial: fixtures.ready.json,
+    consents: { versions, notices, pilot_allowed: false, history: [] }, initial: fixtures.ready.json,
   });
   server.on["/me/consents"] = async (route) => {
     const body = route.request().postDataJSON();
     if (body) {
       const row = granted.find((item) => item.type === body.type)!;
       const history = [...server.consents.history, row];
-      server.consents = { versions, history, pilot_allowed: history.length === 3 };
+      server.consents = { versions, notices, history, pilot_allowed: history.length === 3 };
     }
     await route.fulfill({ json: server.consents });
   };
@@ -86,8 +87,15 @@ test("asks for each consent and starts only the first round", async ({ page }) =
   await expect(page.getByRole("heading", { name: "ความยินยอม" })).toBeVisible();
   await expect(part(page, "รอบแรก")).toHaveCount(0);
   expect(server.requests.some(({ path }) => path.startsWith("/study"))).toBe(false);
-  for (const label of ["ข้อตกลงการเข้าร่วม", "ประกาศความเป็นส่วนตัว", "ความยินยอมเข้าร่วมวิจัย"]) {
+  await expect(page.getByRole("heading", { name: "PRIVACY-HEADING" })).toBeVisible();
+  for (const [label, notice] of [
+    ["ข้อตกลงการเข้าร่วม", "TERMS-TEXT"], ["ประกาศความเป็นส่วนตัว", "PRIVACY-TEXT"], ["ความยินยอมเข้าร่วมวิจัย", "RESEARCH-TEXT"],
+  ]) {
+    await expect(page.getByText(notice)).toBeVisible(); // the full text comes before the choice
     await page.getByRole("button", { name: `ยินยอม ${label}`, exact: true }).click();
+    await expect(page.getByText(notice)).toBeHidden();
+    await page.getByText(`อ่าน${label}ฉบับเต็ม`).click(); // still available after accepting
+    await expect(page.getByText(notice)).toBeVisible();
   }
   await expect(part(page, "รอบติดตามผล")).toContainText("ยังไม่เปิด");
   await expect(page.getByRole("button", { name: "เริ่มรอบติดตามผล" })).toHaveCount(0);
@@ -284,8 +292,10 @@ test("consent loss clears private work and drops a late result", async ({ page }
     versions, pilot_allowed: false,
     history: granted.map((row) => (row.id === 3 ? { ...row, withdrawn_at: "2027-02-04T09:00:00Z" } : row)),
   } });
-  page.once("dialog", (dialog) => dialog.accept());
+  let warning = "";
+  page.once("dialog", (dialog) => { warning = dialog.message(); return dialog.accept(); });
   await page.getByRole("button", { name: /^ถอนความยินยอม ความยินยอมเข้าร่วมวิจัย/ }).click();
+  expect(warning).toContain("ลบถาวร");
   await expect(page.getByText("คุณถอนความยินยอมแล้ว")).toBeVisible();
   release();
   await expect(page.getByText("PRIVATE-STATEMENT")).toHaveCount(0);
@@ -293,6 +303,13 @@ test("consent loss clears private work and drops a late result", async ({ page }
   await expect(page.getByText("ผ่าน 2 / 2")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.stringify(window.sessionStorage))).not.toContain("secret draft");
   await expect(page.getByRole("button", { name: /^ถอนความยินยอม ข้อตกลงการเข้าร่วม/ })).toBeVisible();
+});
+
+test("nobody can accept a notice that is not shown", async ({ page }) => {
+  await mockStudy(page, { consents: { versions, notices: { terms: "TERMS-TEXT" }, pilot_allowed: false, history: [] } });
+  await page.goto("/study");
+  await expect(page.getByRole("button", { name: /^ยินยอม / })).toHaveCount(1);
+  await expect(page.getByText("ยังโหลดข้อความฉบับนี้ไม่ได้", { exact: false })).toHaveCount(2);
 });
 
 test("a new notice closes the round until it is accepted", async ({ page }) => {
@@ -304,7 +321,9 @@ test("a new notice closes the round until it is accepted", async ({ page }) => {
   await part(page, "รอบแรก").getByRole("button", { name: "รันตัวอย่าง" }).click();
   await expect(page.getByText("ไม่มีสิทธิ์เข้าถึงการศึกษาในขณะนี้", { exact: false })).toBeVisible();
   await expect(page.getByText("PRIVATE-STATEMENT")).toHaveCount(0);
-  server.consents = { versions: { ...versions, privacy: "2" }, pilot_allowed: false, history: granted };
+  server.consents = { versions: { ...versions, privacy: "2" }, notices: { ...notices, privacy: "NEW-PRIVACY-TEXT" }, pilot_allowed: false, history: granted };
   await page.getByRole("button", { name: "ตรวจสอบอีกครั้ง" }).click();
+  await expect(page.getByText("NEW-PRIVACY-TEXT")).toBeVisible();
+  await expect(page.getByText("TERMS-TEXT")).toBeHidden();
   await expect(page.getByRole("button", { name: "ยินยอม ประกาศความเป็นส่วนตัว", exact: true })).toBeVisible();
 });
