@@ -8,57 +8,75 @@ Follow the [mandatory workflow in AGENTS.md](AGENTS.md#mandatory-task-tracking) 
 
 Completion requires a diff review, relevant checks, verified acceptance criteria, and updates to both this plan and the issue. Record implementation details, verification results, blockers, technical decisions, changes to the plan, unresolved issues, and next steps. If Linear is unavailable, record the exact pending updates here, report the failure, and reconcile both records when access returns. See the [Definition of Done](AGENTS.md#definition-of-done).
 
+### Where the project is
+
+2026-12-28. Everything built so far is merged into `develop`. "Merged" below means the code is in `develop` with passing checks. Its box stays empty until the Linear issue is updated too: Linear has had no connection since 2026-12-26. Text such as "live verification remains open" in an older entry describes that day; this list is the current one.
+
+**Works against the real API and our own Judge0, with made-up content on the team laptop:** the Range Sum lab in C and C++ (check, lesson, Run, Submit, diagnosis, hints, Progress, recommendations, reload), and both study rounds with the three AI steps.
+
+**Still open**
+
+- **Advisor:** consent texts, the two study tasks and the go decision ([GRA-48](https://linear.app/graduate-project-ai-tutor/issue/GRA-48), [GRA-14](https://linear.app/graduate-project-ai-tutor/issue/GRA-14)).
+- **Content:** the reviewed private Range Sum pack ([GRA-34](https://linear.app/graduate-project-ai-tutor/issue/GRA-34)). Only a made-up pack was used in the browser.
+- **Staging:** the V2 lab with a real account, Google sign-in and a phone ([GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13), [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16), [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24)).
+- **Accessibility:** a screen reader ([GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13)).
+- **Owner:** reconnect Linear.
+
 ### Tracked changes
+
+#### Keyboard focus on the study page · fix/study-focus
+
+- [ ] **Merged** · 2026-12-28 · [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43). Focus stays in place after consent, Start, Submit and the end of a round, with the plain and the full editor in three browsers. After a consent it goes to the next text, not its button, so a double Enter never accepts an unread text. A second press never sends twice. [PR #60](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/60). No screen reader was used. Linear not synchronized: its tools were unavailable.
 
 #### Study page with keyboard and small screens · fix/study-keyboard-small-screen
 
-- [ ] **In Progress** · 2026-12-28. Scanned the consent, ready and open pages with axe at 1280 and 320 pixels and used the whole first round with the keyboard. Fixed sideways scrolling at 320 pixels and focus lost after each AI step. One scanner report on the copy button is a false alarm: its name contains the visible Thai word. No screen reader was used. Linear not synchronized: its tools were unavailable.
+- [ ] **Merged** · 2026-12-28. Scanned the consent, ready and open pages with axe at 1280 and 320 pixels and used the whole first round with the keyboard. Fixed sideways scrolling at 320 pixels and focus lost after each AI step. One scanner report on the copy button is a false alarm: its name contains the visible Thai word. No screen reader was used. Linear not synchronized: its tools were unavailable.
 
 #### Study code after a closed browser · fix/study-draft-recovery
 
-- [ ] **In Progress** · 2026-12-28. Unsent study code is kept in the browser instead of the tab, so a crash or a closed window no longer loses it. It is removed when the round ends, on withdrawal, and when another participant opens `/study` on the same computer. Private windows still lose it. Linear not synchronized: its tools were unavailable.
+- [ ] **Merged** · 2026-12-28. Unsent study code is kept in the browser instead of the tab, so a crash or a closed window no longer loses it. It is removed when the round ends, on withdrawal, and when another participant opens `/study` on the same computer. Private windows still lose it. Linear not synchronized: its tools were unavailable.
 
 #### Longer hint wait · feature/local-tutor
 
-- [ ] **In Progress** · 2026-12-27. The page waits up to 75 seconds for a first AI hint and says it can take a minute, because the study laptop needs up to 42 seconds for one. Type and lint checks passed; browser tests run in CI. Linear not synchronized: its tools were unavailable.
+- [ ] **Merged** · 2026-12-27. The page waits up to 75 seconds for a first AI hint and says it can take a minute, because the study laptop needs up to 42 seconds for one. Type and lint checks passed; browser tests run in CI. Linear not synchronized: its tools were unavailable.
 
 #### Consent texts · feature/study-notices
 
-- [ ] **In Progress** · 2026-12-27. `/study` shows the full text of each notice above its button, offers no button without a text, and warns that withdrawal deletes the study results. Needs the backend change on `feature/study-notices`. Demo texts only. Advisor-approved texts remain open. Linear not updated.
+- [ ] **Merged** · 2026-12-27. `/study` shows the full text of each notice above its button, offers no button without a text, and warns that withdrawal deletes the study results. Needs the backend change on `feature/study-notices`. Demo texts only. Advisor-approved texts remain open. Linear not updated.
 
 #### Frontend rehearsal · test/frontend-rehearsal
 
-- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Native 200% Chromium zoom passed in C and C++ with fixtures, including keyboard text editing, Run, Submit, lesson return and draft retention. Live QA remains open.
-- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · Playwright verified a queued Submit through acceptance, updated solved count, history and a changed Thai recommendation. Live judging remains open.
-- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Linked each focused heading to its hint text. All three descriptions and keyboard access to earlier sets passed across engines. NVDA Speech Viewer returned empty text during two headed scenarios, so spoken output and live model checks remain open.
-- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · Prepared seven synthetic responses and six browser scenarios against FastAPI study routes. JSON parsed. Private judging, task delivery and budget contracts remain pending.
-- [ ] [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) **In Progress** · Updated checkout, setup-node and upload-artifact to v7. Verify report upload on GitHub.
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **Merged** · Native 200% Chromium zoom passed in C and C++ with fixtures, including keyboard text editing, Run, Submit, lesson return and draft retention. Live QA remains open.
+- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **Merged** · Playwright verified a queued Submit through acceptance, updated solved count, history and a changed Thai recommendation. Live judging remains open.
+- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **Merged** · Linked each focused heading to its hint text. All three descriptions and keyboard access to earlier sets passed across engines. NVDA Speech Viewer returned empty text during two headed scenarios, so spoken output and live model checks remain open.
+- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **Merged** · Prepared seven synthetic responses and six browser scenarios against FastAPI study routes. JSON parsed. Judging, task delivery and budgets followed in PR #52 and backend PR #65.
+- [ ] [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) **Merged** · Updated checkout, setup-node and upload-artifact to v7. Verify report upload on GitHub.
 
 Reviewed the diff and ran the production build, TypeScript and 96 Playwright checks across three engines. All passed. Unscoped ESLint reports 15 errors in local .agents skill scripts.
 
-- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **In Progress** · Range Sum keyboard return on `fix/practice-editor-return`. Exiting the optional check or lesson reveals the editor and focuses the language selector. Reproduced focus loss in Chromium before the fix. Verified C and C++ draft and language retention at 320 px and desktop. Diff review, lint, typecheck, production build and all 66 mocked Playwright cases passed across Chromium, Firefox and WebKit. Reviewed with [PR #48](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/48) against develop after #49. Live FastAPI verification with GRA-36 and published content remains pending.
+- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **Merged** · Range Sum keyboard return on `fix/practice-editor-return`. Exiting the optional check or lesson reveals the editor and focuses the language selector. Reproduced focus loss in Chromium before the fix. Verified C and C++ draft and language retention at 320 px and desktop. Diff review, lint, typecheck, production build and all 66 mocked Playwright cases passed across Chromium, Firefox and WebKit. Reviewed with [PR #48](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/48) against develop after #49. Live FastAPI verification with GRA-36 and published content remains pending.
 
-- [ ] In Progress · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Gated C++ help by capability with matching Submit ID, separate consent and prepared hints. Typecheck and ESLint on the affected files passed. Browser verification with a selected live model and release approval remain open.
+- [ ] **Merged** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Gated C++ help by capability with matching Submit ID, separate consent and prepared hints. Typecheck and ESLint on the affected files passed. Browser verification with a selected live model and release approval remain open.
   - 2026-12-26, branch `feature/code-help-steps`: `app/code-steps.tsx` shows the three backend steps one at a time for a failed C++ submission, keeps them readable while the student edits, and explains why help is unavailable. The chat panel is plain discussion again. Every paid set stays available, with earlier sets in a collapsed list. Production build and 39 Playwright checks passed in Chromium, Firefox and WebKit with a simulated API. Open: a real screen reader and a real model. Synced to GRA-30 after [PR #49](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/49) merged.
   - Merged `develop` on 2026-12-26. The three-step panel replaces the chat-style C++ help from PR #45, and its two tests were updated. Production build and all 87 Playwright checks passed in three browsers with a simulated API.
 
 - [x] **Figma verified** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · Match the shipped v1.1.0 frontend in a separate [Figma design file](https://www.figma.com/design/4KIv07DqVfZVyC3w0FOzDG). Verified nine editable desktop and mobile frames against release commit `50f9fb7`, including the landing page, catalog, public and offline workspaces, offline progress, and password sign-in. The cover is tagged v1.1.0 and Figma version `2434848511493007311` is saved. Public and offline sample data were used.
 
-- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Production build, typecheck, full lint, diff checks and nine new Playwright checks passed across Chromium, Firefox and WebKit. Fixtures covered all three prepared levels, explicit requests after a failed Submit, 503 retry, saved history, no editor context and C++ help quota at zero. Draft checks covered refresh, language and account isolation, cancellation and confirmed clearing. The documented staging service advertised chat and the Qwen pilot as disabled and omitted practice and code help. Live practice verification remains open.
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **Merged** · Production build, typecheck, full lint, diff checks and nine new Playwright checks passed across Chromium, Firefox and WebKit. Fixtures covered all three prepared levels, explicit requests after a failed Submit, 503 retry, saved history, no editor context and C++ help quota at zero. Draft checks covered refresh, language and account isolation, cancellation and confirmed clearing. The documented staging service advertised chat and the Qwen pilot as disabled and omitted practice and code help. Live practice verification remains open.
 
 #### Lab feedback and browser checks
 
 Production build, typecheck and full lint passed. The first 36 checks passed locally and in CI. With C++ help included, 41 of 42 checks passed in parallel. One WebKit skill-check click timed out. All 14 WebKit checks passed when rerun in isolation.
 
-- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Added mobile tab arrow/Home/End navigation and focus checks. Run, Submit, results, lesson focus and reflow passed at 320 px and 640 px with 200% root text at 640 px. Actual browser zoom and assistive technology checks remain open.
-- [ ] [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) **In Progress** · Desktop and phone-width session restoration, profile and logout passed with synthetic sessions. Staging redirects to Vercel authentication and the Vercel fetch of /api/v1/me returned 401. Live Google sign-in and real-device verification require an approved account.
-- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Included the approved capability-gated C++ help changes. Six Playwright checks passed across three engines covering consent, absence of the capability, 503 retry with the same request ID, and exhausted quota. Live model verification remains open.
-- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **In Progress** · Added regression checks for skip, retry with the same request ID, lesson completion and draft preservation in both languages. All three browser engines passed with fixtures. Live verification requires reviewed content.
-- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · Implemented gated labels for completed Submit results with matching lesson navigation. Verified Run suppression, disabled practice, absent diagnostics and mobile lesson focus using fixtures. Live backend integration and private study work remain open.
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **Merged** · Added mobile tab arrow/Home/End navigation and focus checks. Run, Submit, results, lesson focus and reflow passed at 320 px and 640 px with 200% root text at 640 px. Actual browser zoom and assistive technology checks remain open.
+- [ ] [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) **Merged** · Desktop and phone-width session restoration, profile and logout passed with synthetic sessions. Staging redirects to Vercel authentication and the Vercel fetch of /api/v1/me returned 401. Live Google sign-in and real-device verification require an approved account.
+- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **Merged** · Included the approved capability-gated C++ help changes. Six Playwright checks passed across three engines covering consent, absence of the capability, 503 retry with the same request ID, and exhausted quota. Live model verification remains open.
+- [ ] [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) **Merged** · Added regression checks for skip, retry with the same request ID, lesson completion and draft preservation in both languages. All three browser engines passed with fixtures. Live verification requires reviewed content.
+- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **Merged** · Implemented gated labels for completed Submit results with matching lesson navigation. Verified Run suppression, disabled practice, absent diagnostics and mobile lesson focus using fixtures. Live backend integration and private study work remain open.
 
-- [ ] **In Progress** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · The Lab Tutor naming change from f50e9a8 uses one shared brand label and updates the browser titles. The diff check passed and no uses of the old name remain in the frontend. Review, browser checks, and integration are tracked in [PR #43](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/43).
+- [ ] **Merged** · [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) · The Lab Tutor naming change from f50e9a8 uses one shared brand label and updates the browser titles. The diff check passed and no uses of the old name remain in the frontend. Review, browser checks, and integration are tracked in [PR #43](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/43).
 
-- [ ] **In Progress** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Add a signed-in student profile using the existing FastAPI account fields. Move password setup and Google linking to the profile and preserve their current availability rules. Implemented in [PR #42](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/42). Production build, typecheck, scoped lint, diff checks, and 12 Playwright checks across Chromium, Firefox, and WebKit passed. [Browser CI](https://github.com/labspace-graduation-project/lab-tutor-fe/actions/runs/50577757586) passed. Fixture checks cover mobile keyboard navigation, guest visibility, missing account fields, and profile-only account controls. Review approved for integration into `develop`. Keep GRA-16 open for live Google and email account verification.
+- [ ] **Merged** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Add a signed-in student profile using the existing FastAPI account fields. Move password setup and Google linking to the profile and preserve their current availability rules. Implemented in [PR #42](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/42). Production build, typecheck, scoped lint, diff checks, and 12 Playwright checks across Chromium, Firefox, and WebKit passed. [Browser CI](https://github.com/labspace-graduation-project/lab-tutor-fe/actions/runs/50577757586) passed. Fixture checks cover mobile keyboard navigation, guest visibility, missing account fields, and profile-only account controls. Review approved for integration into `develop`. Keep GRA-16 open for live Google and email account verification.
 
 - [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Prepare frontend v1.1.0 as a demo release. Verify the version and browser checks, promote the redesign through a release PR to `main`, and prepare GitHub release notes. Package and lockfile versions match. Production build, typecheck, scoped lint, and diff checks passed. Live catalog, OAuth, judging, and student release readiness remain open under the existing deployment criteria.
 
@@ -77,31 +95,31 @@ Production build, typecheck and full lint passed. The first 36 checks passed loc
 
 - [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · 2026-12-13 demo rehearsal. Staging runs backend 0e6636a and frontend 7dafd6f with `NEXT_PUBLIC_EMAIL_AUTH=off`; Arrays was reseeded once and `STAGING_SEED_ARRAYS` is false again. With a listed team account: compiler error, Run, Submit (4 of 4 hidden), saved hint, progress and recommendations worked on lab 1. Chat stays off. Not checked: a fresh Google sign-in after the redeploy, labs 2-5 on the judge, a phone or second device. This supersedes the earlier "set the variable on staging" next step.
 
-- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Release-check fixes: a clear message when judging is refused, `NEXT_PUBLIC_EMAIL_AUTH=off` hides email features, and baseline security headers. Larger hidden cases are in the backend under [GRA-4](https://linear.app/graduate-project-ai-tutor/issue/GRA-4). Lint, typecheck, build and mock-API browser checks passed. Done: merged, the variable is set and staging was redeployed on 2026-12-13.
+- [ ] **Merged** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Release-check fixes: a clear message when judging is refused, `NEXT_PUBLIC_EMAIL_AUTH=off` hides email features, and baseline security headers. Larger hidden cases are in the backend under [GRA-4](https://linear.app/graduate-project-ai-tutor/issue/GRA-4). Lint, typecheck, build and mock-API browser checks passed. Done: merged, the variable is set and staging was redeployed on 2026-12-13.
 
 - [x] **Verified locally** · [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16) · Show a session status while restoring sign-in on refresh. Chromium passed delayed signed-in and signed-out responses and recovery after an API error. Lint, typecheck and build passed.
 
 - [ ] **In Progress** · [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24) · Deployed the same-origin API route. Vercel returned the five live Render labs. Local Chromium passed session refresh with a fixture. Verify a real student session after refresh. See [staging notes](docs/016-v1-frontend.md).
-- [ ] **In Progress** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Implemented Thai problem chat against backend decision 028. History, consent, quota and retry passed with browser fixtures. Verify against FastAPI when available, including saved history on a second device.
-- [ ] **In Progress** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Lint, types, build and local Chromium checks passed. Verify live accounts, judging, progress and accessibility on staging before release. See [V1 verification](docs/016-v1-frontend.md).
+- [ ] **Merged** · [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) · Implemented Thai problem chat against backend decision 028. History, consent, quota and retry passed with browser fixtures. Verify against FastAPI when available, including saved history on a second device.
+- [ ] **Merged** · [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) · Lint, types, build and local Chromium checks passed. Verify live accounts, judging, progress and accessibility on staging before release. See [V1 verification](docs/016-v1-frontend.md).
 
-- [ ] **In Progress** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
+- [ ] **Merged** · [GRA-27](https://linear.app/graduate-project-ai-tutor/issue/GRA-27/require-synchronized-planmd-and-linear-task-tracking) · Added mandatory task intake, synchronization, outage recovery, and completion rules to `AGENTS.md`, with links from this plan and the README. See the [workflow decision](docs/015-linear-task-tracking.md).
   - Verification passed for the diff review, local documentation links, `git diff --check`, lint, type checking, and the production build.
   - Next step is project-owner review and merge into `develop` so future sessions pick up the instructions.
 
 ### [GRA-40](https://linear.app/graduate-project-ai-tutor/issue/GRA-40) — February lab integration
 
-In Progress. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
+Merged. The February agreement supersedes the earlier Today entry below. Reused the optional check and lesson components from PR #31 directly on signed-in published labs with the practice capability. The editor stays mounted in both languages. Typecheck, lint and production build passed. Edge at 320 px passed with synthetic API responses for keyboard entry, check retry with the same request ID, lesson completion, skip and capability gating. Live verification with reviewed private content remains pending.
 
 ### [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) — Study workspace
 
-2026-12-26 · In Progress · Branch `feature/study-workspace`. Added the [`/study` page](docs/v2-frontend.md#dedicated-c-study-ui) with consent, both rounds, Run, Submit, Finish and results. Browser tests use simulated replies. It depends on the backend branch `feature/study-judging-routes`. Open: end-to-end run, study code help, approved consent texts and session limit. Linear was not connected, so the issue is not updated.
+2026-12-26 · Merged · Branch `feature/study-workspace`. Added the [`/study` page](docs/v2-frontend.md#dedicated-c-study-ui) with consent, both rounds, Run, Submit, Finish and results. Browser tests use simulated replies. It depends on the backend branch `feature/study-judging-routes`. The end-to-end run and study code help were done later. Open: approved consent texts and session limit. Linear was not connected, so the issue is not updated.
 
 ### Student navigation and progress
 
-- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · Demo and live labs now share keyboard tabs. Verified focus, panel switching, 320 px reflow and polite result markup. Actual zoom and screen-reader output remain unverified.
-- [ ] [GRA-17](https://linear.app/graduate-project-ai-tutor/issue/GRA-17) **In Progress** · Catalog page and filters survive lab visits. Filters are labeled page-only and empty later pages offer Previous. Verified filtered page two on return.
-- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · History and recommendations have Thai loading, retry and empty states. Verified independent retries and Previous from an empty history page.
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **Merged** · Demo and live labs now share keyboard tabs. Verified focus, panel switching, 320 px reflow and polite result markup. Actual zoom and screen-reader output remain unverified.
+- [ ] [GRA-17](https://linear.app/graduate-project-ai-tutor/issue/GRA-17) **Merged** · Catalog page and filters survive lab visits. Filters are labeled page-only and empty later pages offer Previous. Verified filtered page two on return.
+- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **Merged** · History and recommendations have Thai loading, retry and empty states. Verified independent retries and Previous from an empty history page.
 
 `fix/student-navigation-and-progress` · Reviewed diff, lint, typecheck, production build and 51 Playwright cases passed across Chromium, Firefox and WebKit with mocked APIs. Merged [#46](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/46) at `a3575e1` and [#47](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/47) at `d4377b3` into `develop`. All 60 combined Playwright cases passed locally on the merged tree. Live FastAPI verification remains open.
 
@@ -129,7 +147,7 @@ See [Decision 023](docs/023-february-v2-agreement.md). Release the Thai Range Su
 
 Verification for this documentation change: 149 repository links and anchors passed across both repositories. Frontend lint, typecheck and production build passed. Backend pytest reported 44 passed and 101 skipped, including database and live Judge0 checks. This verifies the documentation change and the available baseline checks. Dedicated study API, migrations, live study behavior and advisor approvals remain outside this change.
 
-Open approvals and design work include the scored protocol and numerical thresholds, provider and retention decisions, the advisor-approved pilot protocol and task pair, and a rehearsed session limit. The dedicated study API and storage design remain pending. February dates other than the submission deadline are planning targets. Owner assignments remain provisional.
+Open approvals and design work include the scored protocol and numerical thresholds, provider and retention decisions, the advisor-approved pilot protocol and task pair, and a rehearsed session limit. The dedicated study API and storage are merged. February dates other than the submission deadline are planning targets. Owner assignments remain provisional.
 
 ## Project goal and confirmed direction
 
@@ -232,7 +250,7 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [x] Display compile-error status, visible output, and hidden pass/total counts.
 - [x] Display the compiler message for compile errors when FastAPI returns it. [GRA-7](https://linear.app/graduate-project-ai-tutor/issue/GRA-7/detect-and-locate-errors-in-student-code)
 - [x] Browser-test Run and Submit for all five Arrays labs in C and C++ with sample judging responses. Verify the problem ID, language, edited source, polling, accepted results, compile errors, and hidden counts. Live FastAPI rejects signed-out judging requests with HTTP 401.
-- [ ] **Blocked:** Verify real queued, running, accepted, failed, and expired attempts and inspect the actual result payloads. The local backend still needs the Judge0 URL, C/C++ language IDs, and a running worker.
+- [x] Verify real accepted, wrong, compile-error and time-limit attempts and a judge failure, and inspect the actual result payloads. Done on 2026-12-28 on the team laptop with our own Judge0. Queued, running and expired attempts were checked earlier in the backend ([lifecycle](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/015-judge0-browser-lifecycle-verified.md)).
 - **Milestone:** one course problem can run public examples and submit the full suite end-to-end without exposing hidden data.
 - **Depends on:** stable run/submit endpoints, response schema, supported language, and backend test setup.
 
@@ -246,17 +264,17 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 - [x] Check with browser test responses that a failed submission offers help, hints stay hidden until requested, and each request reveals one of three levels.
 - [x] Verify all three authored and fallback levels, hint-count updates, and recommendation navigation in a real signed-in Edge session against isolated local FastAPI and PostgreSQL. The browser check used the Qwen pilot frontend branch with C selected.
 - [ ] **Release:** Localize fallback hints and recommendation reasons into Thai. Review the proposed wording and the reverse-array level 3 hint with the team. See the [tutor release review](docs/009-tutor-release-verification.md).
-- [ ] Recheck the signed-in flow after the pilot frontend merges into `develop`. Verify recommendation changes after a real judged submission.
+- [x] Recheck the signed-in flow and verify recommendations after a real judged submission. Done on 2026-12-28 on the team laptop.
 - **Milestone:** an authenticated student can request progressive help and see progress plus a useful next step.
 - **Depends on:** backend auth, hint, progress, and recommendation contracts and policies.
 
 ## Phase 5 — Integration, accessibility, and release readiness (Weeks 10–12)
 
 - [x] Verify the public course, problem list, and problem detail against live FastAPI, and walk through the offline lab demo. Both passed in Edge desktop and mobile viewport emulation.
-- [ ] **Blocked:** Walk through the full signed-in student journey on the agreed desktop and mobile browsers. This needs a Google test session and live judging.
+- [ ] **Blocked:** Walk through the full signed-in student journey on the agreed desktop and mobile browsers. It passed on the team laptop with a password account on 2026-12-28. Still needed: staging, a Google test session and a phone.
 - [ ] Complete screen-reader, contrast, and text-resizing checks on the supported browsers.
 - [x] Review the frontend configuration, UI, and backend response definitions for private data. The browser uses the public API URL and Google client ID, visible outputs, and hidden pass/total counts. The judging worker keeps hidden cases server-side.
-- [ ] **Blocked:** Inspect real judging responses and release logs for hidden test data or private judge data after live judging is configured.
+- [ ] **Blocked:** Inspect release logs on staging for hidden test data or private judge data. API responses with real judging held none on 2026-12-28.
 - [x] Verify catalog retry and attempt recovery with browser test responses. The workspace resumed polling the same queued attempt after an error and rendered the final verdict only after receiving it.
 - [x] Run the configured checks. On 2026-12-09, lint, TypeScript checking, and the production build passed. The production server returned HTTP 200 for the home page.
 - [x] Document setup, backend configuration, known limitations, and demo steps.
@@ -268,16 +286,18 @@ Broader subject experiences and subject-specific evaluation, lessons and non-cod
 
 ### MVP checklist
 
+Run, Submit, safe results, prepared hints and Progress were checked together on 2026-12-28 on the team laptop, not on staging.
+
 - [ ] Thai-first responsive student experience.
 - [ ] Google sign-in through FastAPI.
 - [ ] Course/problem browsing by topic and difficulty, with completion status.
 - [x] Problem description, constraints, examples, and starter code verified against the published development lab.
 - [x] Monaco editor and C/C++ editing. Judge0 compiler standards remain a separate check.
 - [x] Same-browser draft recovery and per-language draft deletion.
-- [ ] Separate visible-example Run and full-suite Submit flows.
-- [ ] Compile errors and safe test results; hidden test data stays private.
-- [ ] Optional help after failure and on-demand progressive tutor hints.
-- [ ] Progress for attempts, solved problems, hints, and topics.
+- [x] Separate visible-example Run and full-suite Submit flows.
+- [x] Compile errors and safe test results; hidden test data stays private.
+- [x] Optional help after failure and on-demand progressive tutor hints.
+- [x] Progress for attempts, solved problems, hints, and topics.
 - [x] Recommendation view backed by FastAPI; release wording and live behavior after judged attempts still need verification.
 - [ ] Accessible loading, empty, error, and pending states; stable end-to-end demo.
 
@@ -298,7 +318,7 @@ Fine-tuning data curation, model hosting, and Judge0 infrastructure are backend/
 - [ ] **Team:** review the five labs, tests, and hints before release.
 - [ ] **Team:** verify Google sign-in using the matching public web client ID and confirm production origins.
 - [x] **Team:** choose the first course/problem and supported programming language(s): Data Structures and Algorithms; find the maximum value in an array; C17 and C++17.
-- [ ] **Team:** (compiler messages are decided: show them cleaned) confirm which C and C++ standards the configured Judge0 languages use.
+- [x] **Team:** compiler messages are shown cleaned, and Judge0 compiles C17 and C++17 ([evidence](https://github.com/labspace-graduation-project/lab-tutor-be/blob/develop/docs/judge0-trial.md)).
 - [ ] **Team:** decide whether saved drafts expire or have additional shared-device controls. Cross-device sync remains stretch work.
 - [ ] **AI/backend owner:** select Gemini/fine-tuned model(s), define hint safety/evaluation policy, and document external fine-tuning data sources and usage rights.
 - [ ] **Team:** review the backend’s recommendation rules and student-facing reasons for the initial course.
