@@ -108,6 +108,88 @@ test("asks for each consent and starts only the first round", async ({ page }) =
   await expect(page.getByText("PRIVATE-STATEMENT")).toBeVisible();
 });
 
+for (const hasTouch of [true, false]) {
+  test.describe(hasTouch ? "keyboard with the plain editor" : "keyboard with the full editor", () => {
+    test.use({ hasTouch });
+
+    test("focus is never lost from consent to the end of the round", async ({ page }) => {
+      const server = await mockStudy(page, {
+        consents: { versions, notices, pilot_allowed: false, history: [] }, initial: fixtures.ready.json,
+      });
+      const slow = () => new Promise((resolve) => setTimeout(resolve, 200));
+      server.on["/me/consents"] = async (route) => {
+        const body = route.request().postDataJSON();
+        if (body) {
+          await slow();
+          const history = [...server.consents.history, granted.find((item) => item.type === body.type)!];
+          server.consents = { versions, notices, history, pilot_allowed: history.length === 3 };
+        }
+        await route.fulfill({ json: server.consents });
+      };
+      server.on["/study/initial/start"] = async (route) => {
+        await slow();
+        server.initial = openSession();
+        await route.fulfill({ json: server.initial as object });
+      };
+      server.on["/study/initial/submissions"] = async (route) => {
+        await slow();
+        await route.fulfill({ status: 202, json: attempt() });
+      };
+      server.result = attempt(); // still in the queue
+      const press = async (name: string) => { // twice, as an impatient person does
+        const button = page.getByRole("button", { name, exact: true });
+        await button.focus();
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Enter");
+        return button;
+      };
+      const posts = (path: string) => server.requests.filter((item) => item.path === path && item.method === "POST").length;
+
+      await page.goto("/study");
+      await press("ยินยอม ข้อตกลงการเข้าร่วม");
+      await expect(page.getByRole("listitem").filter({ hasText: "PRIVACY-TEXT" }).last()).toBeVisible();
+      await expect(page.locator("li:focus")).toContainText("PRIVACY-HEADING");
+      await page.keyboard.press("Enter"); // must not accept a text that was only just shown
+      await press("ยินยอม ประกาศความเป็นส่วนตัว");
+      await expect(page.locator("li:focus")).toContainText("RESEARCH-TEXT");
+      expect(posts("/me/consents")).toBe(2);
+      await press("ยินยอม ความยินยอมเข้าร่วมวิจัย");
+      const heading = page.getByRole("heading", { name: "รอบแรก", exact: true });
+      await expect(heading).toBeFocused();
+
+      await press("เริ่มรอบแรก");
+      await expect(page.getByText("PRIVATE-STATEMENT")).toBeVisible();
+      await expect(heading).toBeFocused();
+      expect(posts("/study/initial/start")).toBe(1);
+
+      const submit = await press("ส่งตรวจ");
+      await expect.poll(() => server.requests.some(({ path }) => path === "/study/attempts/a1")).toBe(true);
+      await page.keyboard.press("Enter"); // the judge still works on the first one
+      await expect(submit).toBeFocused();
+      server.result = attempt({ status: "wrong_answer", hidden_summary: { passed: 1, total: 2 } });
+      await expect(part(page, "รอบแรก")).toContainText("ผ่าน 1 / 2");
+      await expect(submit).toBeFocused();
+      expect(posts("/study/initial/submissions")).toBe(1);
+
+      server.result = attempt({ status: "accepted", hidden_summary: { passed: 2, total: 2 } });
+      server.initial = { ...openSession(), state: "passed", closed_at: new Date().toISOString(), submissions_left: 3 };
+      await page.keyboard.press("Enter");
+      await expect(submit).toHaveCount(0);
+      await expect(heading).toBeFocused();
+    });
+  });
+}
+
+test("no press sends when no submission is left", async ({ page }) => {
+  const server = await mockStudy(page, { initial: openSession({ submissions_left: 0 }) });
+  await page.goto("/study");
+  const submit = part(page, "รอบแรก").getByRole("button", { name: "ส่งตรวจ", exact: true });
+  await submit.focus();
+  await page.keyboard.press("Enter");
+  await expect(submit).toBeFocused();
+  expect(server.requests.some(({ method }) => method === "POST")).toBe(false);
+});
+
 test("runs, retries a lost submission with the same key and closes on a pass", async ({ page }) => {
   const server = await mockStudy(page);
   server.on["/study/initial/runs"] = (route) => {
@@ -204,7 +286,7 @@ test("shows the three AI steps in order for the submitted code", async ({ page }
   await writeCode(page, "// edited later");
   for (const [index, name] of ["แนวคิด", "จุดที่ควรดู", "ขั้นตอนถัดไป"].entries()) {
     const button = round.getByRole("button", { name: `ดูขั้นที่ ${index + 1}: ${name}` });
-    if (index === 0) await button.click();
+    if (index === 0) { await button.focus(); await page.keyboard.press("Enter"); } // Safari does not focus a button on click
     else {
       await expect(button).toBeFocused(); // keyboard users stay on the button
       await page.keyboard.press("Enter");
