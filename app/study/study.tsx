@@ -137,12 +137,22 @@ function Consents({ consents, onChange }: { consents: StudyConsents; onChange: (
     keys.current.set(name, id);
     return id;
   };
+  // The pressed button is gone after an answer. Focus goes to the next text, not to its button, so nobody accepts it unread.
+  const section = useRef<HTMLElement>(null);
+  const answered = useRef(false);
+  useEffect(() => {
+    if (!answered.current) return;
+    answered.current = false;
+    (section.current?.querySelector<HTMLElement>("li:has(.primary-button)")
+      ?? document.getElementById("study-initial") ?? document.getElementById("consent-title"))?.focus();
+  }, [consents]);
+  const done = (next: StudyConsents) => { answered.current = true; onChange(next); };
   const kinds = (Object.keys(consentLabel) as ConsentKind[]).filter((kind) => consents.versions[kind]);
   const withdrawn = consents.history.some((row) => row.withdrawn_at && row.type in consentLabel);
 
   return (
-    <section className="panel panel-padded" aria-labelledby="consent-title" style={{ display: "grid", gap: 12 }}>
-      <h2 id="consent-title" style={sectionTitle}>ความยินยอม</h2>
+    <section ref={section} className="panel panel-padded" aria-labelledby="consent-title" style={{ display: "grid", gap: 12 }}>
+      <h2 id="consent-title" tabIndex={-1} style={sectionTitle}>ความยินยอม</h2>
       {!kinds.length && <p role="status">ขณะนี้ยังไม่เปิดการศึกษา</p>}
       {withdrawn && <p role="status">คุณถอนความยินยอมแล้ว จึงเข้าร่วมการศึกษานี้ต่อไม่ได้</p>}
       <ul style={{ display: "grid", gap: 10 }}>
@@ -153,7 +163,7 @@ function Consents({ consents, onChange }: { consents: StudyConsents; onChange: (
           const current = active.some((row) => row.version === version);
           if (!version && !active.length) return null;
           return (
-            <li key={kind} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+            <li key={kind} tabIndex={-1} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               <span>{consentLabel[kind]}{version && ` · ฉบับ ${version}`} · {current ? "ยินยอมแล้ว" : "ยังไม่ยินยอม"}</span>
               {version && notice && (
                 <details open={!current && !withdrawn} style={{ flexBasis: "100%" }}>
@@ -167,17 +177,17 @@ function Consents({ consents, onChange }: { consents: StudyConsents; onChange: (
                 <span role="status">ยังโหลดข้อความฉบับนี้ไม่ได้ จึงยังยินยอมไม่ได้</span>
               )}
               {version && notice && !current && !withdrawn && (
-                <button type="button" className="primary-button btn-sm" disabled={pending}
+                <button type="button" className="primary-button btn-sm" aria-disabled={pending}
                   aria-label={`ยินยอม ${consentLabel[kind]}`}
                   onClick={() => void run((signal) =>
-                    api.acceptConsent(kind, version, requestId(`${kind}:${version}`), signal), onChange)}>ยินยอม</button>
+                    api.acceptConsent(kind, version, requestId(`${kind}:${version}`), signal), done)}>ยินยอม</button>
               )}
               {active.map((row) => (
-                <button key={row.id} type="button" className="danger-ghost-button btn-sm" disabled={pending}
+                <button key={row.id} type="button" className="danger-ghost-button btn-sm" aria-disabled={pending}
                   aria-label={`ถอนความยินยอม ${consentLabel[kind]} ฉบับ ${row.version}`}
                   onClick={() => {
-                    if (!window.confirm("ถอนความยินยอมแล้ว ผลการศึกษาของคุณในระบบจะถูกลบถาวร และจะกลับมาเข้าร่วมอีกไม่ได้ ต้องการถอนหรือไม่?")) return;
-                    void run((signal) => api.withdrawConsent(row.id, requestId(`withdraw:${row.id}`), signal), onChange);
+                    if (pending || !window.confirm("ถอนความยินยอมแล้ว ผลการศึกษาของคุณในระบบจะถูกลบถาวร และจะกลับมาเข้าร่วมอีกไม่ได้ ต้องการถอนหรือไม่?")) return;
+                    void run((signal) => api.withdrawConsent(row.id, requestId(`withdraw:${row.id}`), signal), done);
                   }}>ถอนความยินยอม</button>
               ))}
             </li>
@@ -230,10 +240,20 @@ function Session({ phase, title, userId, session, setSession, error, refresh, on
   const actionError = action.error;
   useEffect(() => { if (denied(actionError)) onDenied(); }, [actionError, onDenied]);
   const headingId = `study-${phase}`;
+  // Start, Finish and the editor disappear when the round changes. Focus must not go back to the top of the page.
+  const seen = useRef<string>(undefined);
+  const state = session?.started_at ? session.state : undefined;
+  const loaded = session !== undefined;
+  useEffect(() => {
+    if (seen.current !== undefined && state && seen.current !== state && document.activeElement === document.body) {
+      document.getElementById(headingId)?.focus();
+    }
+    if (loaded) seen.current = state ?? "";
+  }, [loaded, state, headingId]);
   return (
     <section className="panel panel-padded" aria-labelledby={headingId}
       style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
-      <h2 id={headingId} style={sectionTitle}>{title}</h2>
+      <h2 id={headingId} tabIndex={-1} style={sectionTitle}>{title}</h2>
       {error != null ? <ApiNotice error={error} retry={refresh} /> : !session ? <ApiNotice error={undefined} /> : (
         <p role="status">{stateText[session.state]}</p>
       )}
@@ -244,7 +264,7 @@ function Session({ phase, title, userId, session, setSession, error, refresh, on
         <>
           <p>เมื่อกดเริ่ม เวลาจะเดินต่อเนื่องและเริ่มใหม่ไม่ได้ ส่งตรวจได้ 5 ครั้ง
             {phase === "follow_up" && " รอบนี้ไม่มีผู้ช่วย AI หรือคำใบ้ แต่เปิดเอกสารอ้างอิง C++ ได้"}</p>
-          <div><button type="button" className="primary-button" disabled={action.pending}
+          <div><button type="button" className="primary-button" aria-disabled={action.pending}
             onClick={() => void action.run((signal) => api.changeStudySession(phase, "start", signal), setSession)}>
             เริ่ม{title}</button></div>
         </>
@@ -280,12 +300,13 @@ function useStudyAttempt(phase: StudyPhase, kind: AttemptKind, latest: string | 
   }, [attempt, pollId, error, sending, onUpdate, onRefused]);
   useEffect(() => { if (sendError != null) onRefused(sendError); }, [sendError, onRefused]);
 
+  const busy = sending || (attempt !== undefined && isPending(attempt));
   return {
-    attempt, sending, error: error ?? sendError,
-    busy: sending || (attempt !== undefined && isPending(attempt)),
+    attempt, sending, error: error ?? sendError, busy,
     resume: () => setError(undefined),
     showHints: (id: string, hints: string[]) => setAttempt((now) => now?.id === id ? { ...now, hints } : now),
     start: (code: string, onQueued?: () => void) => {
+      if (busy) return; // the button stays pressable to keep focus, and a second press would spend a submission
       // Reusing the key after a lost reply returns the same attempt instead of spending another submission.
       const request = lastRequest.current?.code === code ? lastRequest.current : { code, id: crypto.randomUUID() };
       lastRequest.current = request;
@@ -332,6 +353,7 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action, h
   const code = draft ?? task.data?.starter_code ?? "";
   const bytes = new TextEncoder().encode(code).length;
   const cannotSend = !open || !task.data || !code.trim() || bytes > 32 * 1024;
+  const cannotSubmit = cannotSend || session.submissions_left === 0;
   const router = useRouter();
   const expired = () => router.push("/");
   const labels = !hideLabels && submission.attempt && !isPending(submission.attempt) ? submission.attempt.misconceptions : undefined;
@@ -350,17 +372,19 @@ function Work({ phase, userId, session, setSession, refresh, onDenied, action, h
           </div>
           {bytes > 32 * 1024 && <p role="status">ขนาดโค้ดเกิน 32 KiB กรุณาลดขนาดก่อนส่งตรวจ</p>}
           <div className="button-group">
-            <button type="button" className="secondary-button" disabled={cannotSend || run.busy}
-              onClick={() => run.start(code)}>รันตัวอย่าง</button>
+            <button type="button" className="secondary-button" aria-disabled={cannotSend || run.busy}
+              onClick={() => { if (!cannotSend) run.start(code); }}>รันตัวอย่าง</button>
             <button type="button" className="primary-button"
-              disabled={cannotSend || submission.busy || session.submissions_left === 0}
-              onClick={() => submission.start(code, () => {
-                setSubmitted(code);
-                storage((store) => store.setItem(sentKey(userId, phase), code));
-              })}>ส่งตรวจ</button>
-            <button type="button" className="ghost-button" disabled={action.pending}
+              aria-disabled={cannotSubmit || submission.busy}
               onClick={() => {
-                if (!window.confirm("จบรอบนี้แล้วจะส่งเพิ่มหรือกลับมาแก้ไม่ได้ ต้องการจบหรือไม่?")) return;
+                if (!cannotSubmit) submission.start(code, () => {
+                  setSubmitted(code);
+                  storage((store) => store.setItem(sentKey(userId, phase), code));
+                });
+              }}>ส่งตรวจ</button>
+            <button type="button" className="ghost-button" aria-disabled={action.pending}
+              onClick={() => {
+                if (action.pending || !window.confirm("จบรอบนี้แล้วจะส่งเพิ่มหรือกลับมาแก้ไม่ได้ ต้องการจบหรือไม่?")) return;
                 void action.run((signal) => api.changeStudySession(phase, "finish", signal), setSession);
               }}>จบรอบนี้</button>
           </div>
