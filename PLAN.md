@@ -10,7 +10,7 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 
 ### Where the project is
 
-2026-12-28. Everything built so far is merged into `develop`. "Merged" below means the code is in `develop` with passing checks. Its box stays empty until the Linear issue is updated too: Linear has had no connection since 2026-12-26. Text such as "live verification remains open" in an older entry describes that day; this list is the current one.
+2026-12-28 checkpoint. "Merged" below means the code is in `develop` with passing checks. Historical entries reflect the evidence and tracker access at the time. See the January 1 follow-up for current verification and Linear status.
 
 **Works against the real API and our own Judge0, with made-up content on the team laptop:** the Range Sum lab in C and C++ (check, lesson, Run, Submit, diagnosis, hints, Progress, recommendations, reload), and both study rounds with the three AI steps.
 
@@ -20,7 +20,17 @@ Completion requires a diff review, relevant checks, verified acceptance criteria
 - **Content:** the reviewed private Range Sum pack ([GRA-34](https://linear.app/graduate-project-ai-tutor/issue/GRA-34)). Only a made-up pack was used in the browser.
 - **Staging:** the V2 lab with a real account, Google sign-in and a phone ([GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13), [GRA-16](https://linear.app/graduate-project-ai-tutor/issue/GRA-16), [GRA-24](https://linear.app/graduate-project-ai-tutor/issue/GRA-24)).
 - **Accessibility:** a screen reader ([GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13)).
-- **Owner:** reconnect Linear.
+- **Tracking:** Linear reads and comments are available again. The follow-up below records the issue updates and remaining checks.
+
+#### Frontend follow-up verification · 2027-01-01
+
+Fetched `develop` at `bc5dcb6`. [PR #50](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/50) merged at `81b6de1` after all 96 Playwright tests passed. [CI on the merge commit](https://github.com/labspace-graduation-project/lab-tutor-fe/actions/runs/51968811423) passed and retained the report. [Current develop CI](https://github.com/labspace-graduation-project/lab-tutor-fe/actions/runs/52236420219) passed 150 tests and uploaded the report. [PR #31](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/31) is closed. Today's Practice remains deferred.
+
+- [ ] [GRA-30](https://linear.app/graduate-project-ai-tutor/issue/GRA-30) **In Progress** · Two focused tests passed twice in headed system Google Chrome with synthetic FastAPI responses. Each focused heading had the matching Thai hint as its accessible description, and Enter opened an earlier paid set and revealed its next step. Portable NVDA 2026.3.3 logged speech, with zero matches for the three fixture texts in either run. The January 1 rerun passed both headed Chrome checks with renderer accessibility enabled and document focus asserted at each hint. Portable NVDA recorded 234 speech entries with zero matches for the three hint texts or the Chrome window name. The Windows desktop and browser control hosts were unavailable, so Windows foreground focus and Speech Viewer contents remain unverified. Repeat with Chrome visibly in the foreground and confirm NVDA reads a known Chrome control before checking the hints. Staging omits `code_help_languages`. A release go decision and live model verification remain required.
+- [ ] [GRA-13](https://linear.app/graduate-project-ai-tutor/issue/GRA-13) **In Progress** · The December team-laptop rehearsal used real FastAPI and Judge0 with synthetic content. This session confirmed staging FastAPI health, a guest 401 from `/me`, and a redirect from the staging frontend. The capability response lists `chat: false` and `qwen_cpp_pilot: false` and omits V2 practice and code help. Staging needs an authorized test account, V2 deployment and published Range Sum content to verify Google sign-in, judging and hints. The physical phone check is still open.
+- [ ] [GRA-25](https://linear.app/graduate-project-ai-tutor/issue/GRA-25) **In Progress** · The December team-laptop rehearsal recorded Progress and recommendations with real judging and synthetic content. The retained Playwright evidence shows a queued Submit updating the solved count, history and Thai recommendation with fixture responses. Capture a before and after recommendation, with Thai reason, for the same authorized staging account after a real judged submission.
+- [ ] [GRA-43](https://linear.app/graduate-project-ai-tutor/issue/GRA-43) **In Progress** · [Frontend PR #52](https://github.com/labspace-graduation-project/lab-tutor-fe/pull/52) and [backend PR #65](https://github.com/labspace-graduation-project/lab-tutor-be/pull/65) are merged. The December team-laptop rehearsal exercised both synthetic study rounds. On current `develop`, the study access-loss handler covers 403 and 404. The December 30 Chromium probe showed a hint 401 leaving the task and Submit visible. Linear records a local fix and six focused Chromium checks, and the separate expiry worktree has uncommitted changes. Review that fix once submitted. Authenticated staging checks for task delivery, judging, timer, budget and consent are still open.
+- [ ] [GRA-51](https://linear.app/graduate-project-ai-tutor/issue/GRA-51) **In Progress** · Verified retained `playwright-report` uploads on PR #50 and current `develop`. Linear has the workflow verification and the CI links. Close when this plan record lands.
 
 ### Tracked changes
 
